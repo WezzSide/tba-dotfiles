@@ -1,0 +1,6 @@
+[Path]
+PathChanged=/usr/share/themes/TBA-Void-Black/gtk-3.0/gtk.css
+PathChanged=/usr/share/icons/TBA-Void-Black/index.theme
+
+[Install]
+WantedBy=default.target

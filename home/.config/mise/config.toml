@@ -1,0 +1,5 @@
+# TBA // OS mise: global tool versions. Per project, put a mise.toml (or .tool-versions) in the repo.
+# Example: `mise use node@lts` in a project writes it there.
+[settings]
+experimental = false
+idiomatic_version_file_enable_tools = ["node", "python"]

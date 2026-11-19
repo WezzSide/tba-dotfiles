@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+# TBA // OS terminal banner: skull mark + live system summary.
+# Usage: tba-banner [--compact]
+# Disable on shell start with: export TBA_BANNER=0 (in ~/.bashrc before the TBA block)
+
+R=$'\e[38;2;255;26;26m'   # accent
+G=$'\e[38;2;0;255;65m'    # status
+T=$'\e[38;2;229;231;235m' # text
+M=$'\e[38;2;185;156;160m' # muted
+D=$'\e[38;2;90;78;80m'    # dim
+Y=$'\e[38;2;255;189;102m' # warning
+B=$'\e[1m'
+Z=$'\e[0m'
+
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/tba"
+mark_src=/usr/share/tba-zorin/branding/void-black/mark-512.png
+mark="$cache/mark.ansi"
+if [[ ! -s $mark && -r $mark_src ]] && command -v chafa >/dev/null; then
+    mkdir -p "$cache"
+    chafa --format=symbols --symbols=block+border+space-wide --colors=full --size=22x11 \
+        --work=9 "$mark_src" 2>/dev/null | sed $'s/\e\\[?25[lh]//g' > "$mark"
+fi
+
+bar() { # bar <percent> <width>
+    local p=$1 w=$2 f c
+    (( f = p * w / 100 ))
+    (( p >= 85 )) && c=$R || { (( p >= 60 )) && c=$Y || c=$G; }
+    local on="" off="" i
+    for (( i = 0; i < f; i++ )); do on+="━"; done
+    for (( i = f; i < w; i++ )); do off+="─"; done
+    printf '%s%s%s%s%s' "$c" "$on" "$D" "$off" "$Z"
+}
+
+dot() { # dot <unit>: ● running, ◌ starts on demand (socket), ○ off
+    if systemctl is-active --quiet "$1" 2>/dev/null; then printf '%s●%s %s' "$G" "$Z" "$1"
+    elif systemctl is-active --quiet "$1.socket" 2>/dev/null; then printf '%s◌%s %s %s(on demand)%s' "$M" "$Z" "$1" "$D" "$Z"
+    else printf '%s○%s %s' "$D" "$Z" "$1"; fi
+}
+
+# --- facts (all from /proc and /sys, so this stays fast)
+. /etc/os-release
+kernel=$(uname -r)
+read -r up _ < /proc/uptime; up=${up%.*}
+(( d = up / 86400, h = up % 86400 / 3600, m = up % 3600 / 60 ))
+uptime_s=$( (( d )) && printf '%dd %dh %dm' $d $h $m || printf '%dh %dm' $h $m )
+read -r l1 l2 l3 _ < /proc/loadavg
+while read -r k v _; do
+    case $k in MemTotal:) mt=$v ;; MemAvailable:) ma=$v ;; esac
+done < /proc/meminfo
+(( mu = mt - ma, mp = mu * 100 / mt ))
+mem_s=$(awk -v u="$mu" -v t="$mt" 'BEGIN{printf "%.1f / %.1f GiB", u/1048576, t/1048576}')
+read -r _ dsize dused _ dpct _ < <(df -Pk / | tail -1); dpct=${dpct%\%}
+disk_s=$(awk -v u="$dused" -v t="$dsize" 'BEGIN{printf "%.0f / %.0f GiB", u/1048576, t/1048576}')
+bat_s=""
+for b in /sys/class/power_supply/BAT*; do
+    [[ -r $b/status ]] || continue
+    st=$(<"$b/status"); cap=""
+    [[ -r $b/capacity ]] && cap="$(<"$b/capacity")% "
+    case $st in Charging) ico="${G}⚡${Z}" ;; Full) ico="${G}■${Z}" ;; *) ico="${M}▮${Z}" ;; esac
+    lim=""
+    [[ -r $b/charge_control_end_threshold ]] && lim=" ${D}· limit $(<"$b/charge_control_end_threshold")%${Z}"
+    bat_s="$cap$ico ${D}${st,,}${Z}$lim"
+done
+ip_s=$(ip -4 -o route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<NF;i++) if($i=="src"){print $(i+1); exit}}')
+lock_s="${D}unencrypted${Z}"
+lsblk -rno TYPE 2>/dev/null | grep -qx crypt && lock_s="${G}LUKS sealed${Z}"
+
+tips=(
+    "z <dir>  jumps to a frequent directory (zoxide)"
+    "Ctrl+R  fuzzy history search · Ctrl+T  fuzzy file picker"
+    "ll  long listing with git status · lt  tree view"
+    "bat <file>  syntax-highlighted cat in TBA colours"
+    "tldr <cmd>  short practical examples for any command"
+    "btop  live system monitor in Void Black"
+    "tba  lists every TBA helper (boot theme, updates, banner)"
+    "git diff  is rendered by delta, side by side"
+    "Ctrl+R  opens atuin: full-text history with exit codes and directories"
+    "y  opens yazi and cds to wherever you quit · lg  opens lazygit"
+    "mise use node@lts  pins a Node version for the current project"
+    "direnv: put env vars in .envrc, run direnv allow, they load on cd"
+)
+tip=${tips[RANDOM % ${#tips[@]}]}
+
+if [[ $1 == --compact ]]; then
+    printf '%s%s▌ TBA // OS%s %s%s@%s%s  %s·%s up %s  %s·%s mem %s%%  %s·%s %s\n' \
+        "$R" "$B" "$Z" "$T" "$USER" "${HOSTNAME%%.*}" "$Z" "$D" "$Z" "$uptime_s" "$D" "$Z" "$mp" "$D" "$Z" "$lock_s"
+    exit 0
+fi
+
+info=(
+    "${R}${B}TBA // OS${Z}  ${D}·${Z}  ${M}THE BLACK AGENCY${Z}"
+    "${D}────────────────────────────────────────────${Z}"
+    "${M}agent ${Z} ${T}${B}$USER${Z}${D}@${Z}${T}${HOSTNAME%%.*}${Z}   ${D}session $(date +%H:%M) · ${XDG_SESSION_TYPE:-tty}${Z}"
+    "${M}system${Z} ${T}$PRETTY_NAME${Z} ${D}· kernel ${kernel%%-generic}${Z}"
+    "${M}uptime${Z} ${T}$uptime_s${Z}   ${D}load $l1 $l2 $l3${Z}"
+    "${M}memory${Z} $(bar "$mp" 16) ${T}$mem_s${Z}"
+    "${M}disk  ${Z} $(bar "$dpct" 16) ${T}$disk_s${Z}  ${D}·${Z} $lock_s"
+    "${M}power ${Z} ${T}${bat_s:-n/a}${Z}   ${M}net${Z} ${T}${ip_s:-offline}${Z}"
+    "${M}agents${Z} $(dot docker)  $(dot ollama)"
+    ""
+    "${R}›${Z} ${D}$tip${Z}"
+)
+
+# kitty can show the real logo; everything else gets the block-character version
+if [[ -n ${KITTY_WINDOW_ID:-} && -r $mark_src ]] && command -v chafa >/dev/null; then
+    kmark="$cache/mark-22x11.kitty"
+    [[ -s $kmark ]] || { mkdir -p "$cache"; chafa --format=kitty --size=22x11 "$mark_src" > "$kmark" 2>/dev/null; }
+    rows=$(( ${#info[@]} > 11 ? ${#info[@]} : 11 ))
+    echo
+    for (( i = 0; i < rows; i++ )); do echo; done
+    printf '\e[%dA\e7 ' "$rows"; cat "$kmark"; printf '\e8'
+    for (( i = 0; i < rows; i++ )); do printf '\e[26C%s\n' "${info[i]}"; done
+    echo
+    exit 0
+fi
+
+mapfile -t art < "$mark" 2>/dev/null
+rows=$(( ${#art[@]} > ${#info[@]} ? ${#art[@]} : ${#info[@]} ))
+echo
+for (( i = 0; i < rows; i++ )); do
+    if (( i < ${#art[@]} )); then printf ' %s%s' "${art[i]}" "$Z"; else printf ' %22s' ''; fi
+    printf '   %s\n' "${info[i]}"
+done
+echo

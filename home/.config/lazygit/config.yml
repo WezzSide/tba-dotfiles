@@ -1,0 +1,21 @@
+# TBA // OS lazygit: Void Black colours, diffs rendered by delta.
+gui:
+  nerdFontsVersion: "3"
+  border: single
+  showRandomTip: false
+  theme:
+    activeBorderColor: ['#ff1a1a', bold]
+    inactiveBorderColor: ['#31191c']
+    searchingActiveBorderColor: ['#00ff41', bold]
+    optionsTextColor: ['#b99ca0']
+    selectedLineBgColor: ['#3a1014']
+    inactiveViewSelectedLineBgColor: ['#1a0d0f']
+    cherryPickedCommitFgColor: ['#0a0a0a']
+    cherryPickedCommitBgColor: ['#00ff41']
+    markedBaseCommitFgColor: ['#0a0a0a']
+    markedBaseCommitBgColor: ['#ffbd66']
+    unstagedChangesColor: ['#ff526f']
+    defaultFgColor: ['#e5e7eb']
+git:
+  diffRenderers:
+    - command: delta --dark --paging=never

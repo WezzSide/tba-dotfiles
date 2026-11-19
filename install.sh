@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# TBA // OS user layer installer. Links everything under home/ into $HOME, wires up
+# bash and git, loads the desktop settings and enables the user units.
+# Safe to run again: existing links are left alone, other files are backed up first.
+#   ./install.sh          install / repair
+#   ./install.sh --check  only show what would change
+set -euo pipefail
+
+REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+CHECK=0; [[ ${1:-} == --check ]] && CHECK=1
+R=$'\e[38;2;255;26;26m' G=$'\e[38;2;0;255;65m' D=$'\e[38;2;90;78;80m' Z=$'\e[0m'
+
+say() { printf '%s›%s %s\n' "$R" "$Z" "$*"; }
+ok() { printf '%s✔%s %s\n' "$G" "$Z" "$*"; }
+run() { if ((CHECK)); then printf '%s  would: %s%s\n' "$D" "$*" "$Z"; else "$@"; fi; }
+
+dpkg -s tba-zorin-assets >/dev/null 2>&1 \
+    || say "package tba-zorin-assets is not installed; themes, icons and wallpapers will be missing"
+
+say "linking files"
+changed=0
+while IFS= read -r -d '' src; do
+    rel=${src#"$REPO/home/"} dst=$HOME/$rel
+    [[ -L $dst && $(readlink -f "$dst") == "$src" ]] && continue
+    run mkdir -p "$(dirname "$dst")"
+    if [[ -e $dst || -L $dst ]]; then
+        if cmp -s "$src" "$dst"; then run rm -f "$dst"
+        else run mv "$dst" "$dst.voor-tba-dotfiles"; say "backed up ~/$rel"; fi
+    fi
+    run ln -s "$src" "$dst"; changed=$((changed + 1))
+done < <(find "$REPO/home" \( -type f -o -type l \) -print0)
+ok "$changed file(s) linked"
+
+say "bash and git"
+if ! grep -q 'config/tba/shell.bash' ~/.bashrc 2>/dev/null; then
+    ((CHECK)) && echo "  would append the TBA shell layer to ~/.bashrc" || cat >> ~/.bashrc <<'EOF'
+
+# TBA // OS shell layer (banner, tools, colours); must come before starship
+[ -f ~/.config/tba/shell.bash ] && . ~/.config/tba/shell.bash
+command -v starship >/dev/null && eval "$(starship init bash)"
+EOF
+fi
+git config --global --get-all include.path 2>/dev/null | grep -qx '~/.config/git/tba.gitconfig' \
+    || run git config --global --add include.path '~/.config/git/tba.gitconfig'
+
+say "desktop settings"
+run dconf load / < "$REPO/dconf/desktop.ini"
+P=/org/gnome/terminal/legacy/profiles:
+UUID=1c6cc4b5-337a-4598-99c0-0d083e494fba
+run dconf load "$P/:$UUID/" < "$REPO/dconf/terminal-profile.ini"
+list=$(dconf read "$P/list" || true)
+if [[ $list != *$UUID* ]]; then
+    list=${list:-[]}; list=${list%]}; [[ $list == '[' ]] && list="['$UUID']" || list="$list, '$UUID']"
+    run dconf write "$P/list" "$list"
+fi
+run dconf write "$P/default" "'$UUID'"
+[[ -r $REPO/dconf/astra-monitor.ini ]] && run dconf load / < "$REPO/dconf/astra-monitor.ini"
+ext=$(gsettings get org.gnome.shell enabled-extensions)
+[[ $ext == *astraext* ]] || run gsettings set org.gnome.shell enabled-extensions "${ext%]}, 'monitor@astraext.github.io']"
+
+say "tools outside apt (atuin, lazygit, yazi, mise, Nerd Font, Astra Monitor)"
+if ((CHECK)); then "$HOME/.local/libexec/tba/tools.sh" --check; else "$HOME/.local/libexec/tba/tools.sh"; fi
+run "$HOME/.local/bin/tba" wallpaper day
+
+say "caches and services"
+command -v bat >/dev/null && run bat cache --build >/dev/null
+command -v fc-cache >/dev/null && run fc-cache -f >/dev/null
+run systemctl --user daemon-reload
+for unit in "$REPO"/home/.config/systemd/user/*.{path,timer}; do
+    if [[ -e $unit ]]; then run systemctl --user enable --now "$(basename "$unit")"; fi
+done
+
+if ((CHECK)); then ok "check done, nothing changed"; else ok "TBA // OS user layer is in place"; fi

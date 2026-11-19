@@ -1,0 +1,63 @@
+# TBA // OS Void Black for yazi. Only overrides colours; layout stays Yazi's own.
+[mgr]
+cwd            = { fg = "#ff1a1a", bold = true }
+find_keyword   = { fg = "#ff1a1a", bold = true, underline = true }
+find_position  = { fg = "#b99ca0", bg = "reset", italic = true }
+marker_copied   = { fg = "#00ff41", bg = "#00ff41" }
+marker_cut      = { fg = "#ff1a1a", bg = "#ff1a1a" }
+marker_marked   = { fg = "#b99ca0", bg = "#b99ca0" }
+marker_selected = { fg = "#ffbd66", bg = "#ffbd66" }
+count_copied   = { fg = "#0a0a0a", bg = "#00ff41" }
+count_cut      = { fg = "#0a0a0a", bg = "#ff1a1a" }
+count_selected = { fg = "#0a0a0a", bg = "#ffbd66" }
+border_style   = { fg = "#31191c" }
+syntect_theme  = "~/.config/bat/themes/TBA-Void-Black.tmTheme"
+
+[tabs]
+active   = { fg = "#0a0a0a", bg = "#ff1a1a", bold = true }
+inactive = { fg = "#b99ca0", bg = "#1a0d0f" }
+
+[mode]
+normal_main = { fg = "#0a0a0a", bg = "#ff1a1a", bold = true }
+normal_alt  = { fg = "#ff1a1a", bg = "#1a0d0f" }
+select_main = { fg = "#0a0a0a", bg = "#00ff41", bold = true }
+select_alt  = { fg = "#00ff41", bg = "#1a0d0f" }
+unset_main  = { fg = "#0a0a0a", bg = "#ffbd66", bold = true }
+unset_alt   = { fg = "#ffbd66", bg = "#1a0d0f" }
+
+[indicator]
+parent  = { fg = "#e5e7eb", bg = "#31191c" }
+current = { fg = "#e5e7eb", bg = "#3a1014", bold = true }
+preview = { underline = true }
+
+[status]
+perm_sep   = { fg = "#5a4e50" }
+perm_type  = { fg = "#ff1a1a" }
+perm_read  = { fg = "#ffbd66" }
+perm_write = { fg = "#ff526f" }
+perm_exec  = { fg = "#00ff41" }
+progress_label  = { fg = "#e5e7eb", bold = true }
+progress_normal = { fg = "#ff1a1a", bg = "#1a0d0f" }
+progress_error  = { fg = "#ffbd66", bg = "#5a1218" }
+
+[which]
+border          = { fg = "#ff1a1a" }
+cand            = { fg = "#ff1a1a" }
+rest            = { fg = "#5a4e50" }
+desc            = { fg = "#b99ca0" }
+separator_style = { fg = "#5a4e50" }
+
+[filetype]
+rules = [
+	{ mime = "**/image/*", fg = "#ffbd66" },
+	{ mime = "**/{audio,video}/*", fg = "#c49bff" },
+	{ mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#ff526f" },
+	{ mime = "**/application/{pdf,doc,rtf}", fg = "#82b7ff" },
+	{ mime = "vfs/{absent,stale}", fg = "#5a4e50" },
+	{ url = "*", is = "orphan", bg = "#5a1218" },
+	{ url = "*", is = "exec", fg = "#00ff41" },
+	{ url = "*", is = "dummy", bg = "#5a1218" },
+	{ url = "*/", is = "dummy", bg = "#5a1218" },
+	{ url = "*/", fg = "#ff1a1a", bold = true },
+	{ url = "*", fg = "#e5e7eb" },
+]

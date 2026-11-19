@@ -1,0 +1,18 @@
+# TBA // OS git styling (delta). Included from ~/.gitconfig.
+[core]
+	pager = delta
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+	line-numbers = true
+	syntax-theme = TBA-Void-Black
+	minus-style = "syntax \"#2a0d10\""
+	minus-emph-style = "syntax \"#5a1218\""
+	plus-style = "syntax \"#0b2414\""
+	plus-emph-style = "syntax \"#124a24\""
+	file-style = "bold \"#ff1a1a\""
+	hunk-header-style = "file line-number \"#b99ca0\""
+	line-numbers-zero-style = "#5a4e50"
+[merge]
+	conflictStyle = zdiff3

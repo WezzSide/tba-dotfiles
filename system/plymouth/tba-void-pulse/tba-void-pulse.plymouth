@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=TBA Void Pulse
+Description=Animated TBA // OS boot screen: heartbeat mark, glitch, scan line, live boot log and TBA passphrase dialog
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/tba-void-pulse
+ScriptFile=/usr/share/plymouth/themes/tba-void-pulse/tba-void-pulse.script

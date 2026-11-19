@@ -1,0 +1,440 @@
+# TBA Void Pulse: animated Plymouth splash for THE BLACK AGENCY (Void Black)
+# Base layout is 1080p; everything is scaled by sc on other resolutions.
+
+Window.SetBackgroundTopColor(0.039, 0.039, 0.039);
+Window.SetBackgroundBottomColor(0.039, 0.039, 0.039);
+
+W = Window.GetWidth();
+H = Window.GetHeight();
+X0 = Window.GetX();
+Y0 = Window.GetY();
+sc = H / 1080;
+if (sc < 0.5) sc = 0.5;
+cx = X0 + W / 2;
+
+FPS = 50;
+frame = 0;
+t = 0;
+mode = Plymouth.GetMode();
+
+fun load(name) {
+    local.img = Image(name);
+    if (global.sc != 1)
+        local.img = local.img.Scale(Math.Int(local.img.GetWidth() * global.sc + 0.5), Math.Int(local.img.GetHeight() * global.sc + 0.5));
+    return local.img;
+}
+
+fun place(img, x, y, z) {
+    local.s = Sprite(img);
+    local.s.SetPosition(x, y, z);
+    return local.s;
+}
+
+fun pad2(n) {
+    if (n < 10) return "0" + n;
+    return "" + n;
+}
+
+fun fmod(a, b) {
+    return a - Math.Int(a / b) * b;
+}
+
+# ---------------------------------------------------------------- mark block
+markImg = load("mark.png");
+markX = cx - markImg.GetWidth() / 2;
+markY = Y0 + H * 0.40 - markImg.GetHeight() / 2;
+mark = place(markImg, markX, markY, 20);
+
+glowImg = load("glow.png");
+glow = place(glowImg, cx - glowImg.GetWidth() / 2, markY + markImg.GetHeight() / 2 - glowImg.GetHeight() / 2, 10);
+
+glitchImg = load("glitch.png");
+glitch = place(glitchImg, markX - 20 * sc, markY, 21);
+glitch.SetOpacity(0);
+
+cornersImg = load("corners.png");
+corners = place(cornersImg, cx - cornersImg.GetWidth() / 2, markY + markImg.GetHeight() / 2 - cornersImg.GetHeight() / 2, 15);
+
+scanImg = load("scan.png");
+scan = place(scanImg, cx - scanImg.GetWidth() / 2, markY, 22);
+
+sweepImg = Image("sweep.png").Scale(W, Math.Int(160 * sc));
+sweep = place(sweepImg, X0, Y0 - 160 * sc, 1);
+
+wordImg = load("wordmark.png");
+word = place(wordImg, cx - wordImg.GetWidth() / 2, Y0 + H * 0.40 + 150 * sc, 20);
+tagImg = load("tagline.png");
+tag = place(tagImg, cx - tagImg.GetWidth() / 2, Y0 + H * 0.40 + 214 * sc, 20);
+
+# ---------------------------------------------------------------- HUD
+recImg = load("rec.png");
+rec = place(recImg, X0 + 32 * sc, Y0 + 28 * sc, 30);
+hudTlImg = load("hud-tl.png");
+hudTl = place(hudTlImg, X0 + 32 * sc + recImg.GetWidth() + 8 * sc, Y0 + 28 * sc, 30);
+hudBrImg = load("hud-br.png");
+hudBr = place(hudBrImg, X0 + W - hudBrImg.GetWidth() - 32 * sc, Y0 + H - hudBrImg.GetHeight() - 28 * sc, 30);
+clock = Sprite();
+clock.SetPosition(X0 + 32 * sc, Y0 + H - 44 * sc, 30);
+
+# ---------------------------------------------------------------- progress bar
+barTrackImg = load("bar-track.png");
+BW = barTrackImg.GetWidth();
+barX = cx - BW / 2;
+barY = Y0 + H * 0.40 + 274 * sc;
+barTrack = place(barTrackImg, barX, barY, 20);
+barFillSrc = Image("bar-fill.png");
+barFill = Sprite();
+barFill.SetPosition(barX, barY, 21);
+barFillW = 0;
+headImg = load("bar-head.png");
+head = place(headImg, barX - headImg.GetWidth() / 2, barY + barTrackImg.GetHeight() / 2 - headImg.GetHeight() / 2, 22);
+pct = Sprite();
+pct.SetPosition(barX + BW + 14 * sc, barY - 9 * sc, 22);
+pctShown = -1;
+progress = 0;
+shown = 0;
+
+tickImg = load("tick.png");
+for (i = 0; i <= 10; i++) {
+    tk[i] = place(tickImg, barX + BW * i / 10, barY - 10 * sc, 19);
+}
+
+# ---------------------------------------------------------------- boot log
+N = 6;
+lineH = 24 * sc;
+logY = barY + 30 * sc;
+labelX = barX + 50 * sc;
+okImg = load("ok.png");
+busyImg = load("busy.png");
+statusX = barX + BW - okImg.GetWidth();
+maskImg = load("mask.png");
+cursorImg = load("cursor.png");
+for (i = 0; i < N; i++) {
+    stIdImg[i] = load("stage-id-" + i + ".png");
+    stImg[i] = load("stage-" + i + ".png");
+    stActImg[i] = load("stage-active-" + i + ".png");
+    stId[i] = place(stIdImg[i], barX, logY + i * lineH, 20);
+    stLbl[i] = place(stActImg[i], labelX, logY + i * lineH, 20);
+    stMask[i] = place(maskImg.Scale(stActImg[i].GetWidth() + 40 * sc, Math.Int(lineH)), labelX, logY + i * lineH, 21);
+    stStat[i] = place(busyImg, statusX, logY + i * lineH, 20);
+    stShown[i] = 0;
+    stStart[i] = -1;
+    stState[i] = "";
+    stId[i].SetOpacity(0);
+    stLbl[i].SetOpacity(0);
+    stMask[i].SetOpacity(0);
+    stStat[i].SetOpacity(0);
+}
+cursor = place(cursorImg, labelX, logY, 23);
+cursor.SetOpacity(0);
+active = -1;
+minStage = 0;
+REVEAL = 520 * sc;   # typewriter speed in px/s
+
+# ---------------------------------------------------------------- dialog
+lockTitleImg = load("lock-title.png");
+lockSubImg = load("lock-sub.png");
+lockIconImg = load("lock.png");
+entryImg = load("entry.png");
+bulletImg = load("bullet.png");
+dlgY = barY + 34 * sc;
+lockTitle = place(lockTitleImg, cx - lockTitleImg.GetWidth() / 2 + 16 * sc, dlgY, 40);
+lockIcon = place(lockIconImg, cx - lockTitleImg.GetWidth() / 2 - 18 * sc, dlgY - 3 * sc, 40);
+lockSub = place(lockSubImg, cx - lockSubImg.GetWidth() / 2, dlgY + 30 * sc, 40);
+entryX = cx - entryImg.GetWidth() / 2;
+entryY = dlgY + 58 * sc;
+entry = place(entryImg, entryX, entryY, 40);
+prompt = Sprite();
+prompt.SetPosition(entryX, entryY + entryImg.GetHeight() + 14 * sc, 40);
+caps = Sprite();
+caps.SetPosition(entryX + entryImg.GetWidth() - 120 * sc, entryY + entryImg.GetHeight() + 14 * sc, 40);
+answer = Sprite();
+answer.SetPosition(entryX + 20 * sc, entryY + 12 * sc, 41);
+caret = place(cursorImg, entryX + 20 * sc, entryY + entryImg.GetHeight() / 2 - cursorImg.GetHeight() / 2, 42);
+nBullets = 0;
+dialog = 0;
+capsShown = -1;
+
+fun dialogOpacity(o) {
+    global.lockTitle.SetOpacity(o);
+    global.lockIcon.SetOpacity(o);
+    global.lockSub.SetOpacity(o);
+    global.entry.SetOpacity(o);
+    global.prompt.SetOpacity(o);
+    global.answer.SetOpacity(o);
+    global.caret.SetOpacity(o);
+    global.caps.SetOpacity(o);
+    for (local.i = 0; local.i < global.nBullets; local.i++)
+        global.bullet[local.i].SetOpacity(o);
+}
+dialogOpacity(0);
+
+fun setBullets(n) {
+    if (n > 30) n = 30;
+    for (local.i = 0; local.i < n; local.i++) {
+        if (!global.bullet[local.i]) {
+            global.bullet[local.i] = Sprite(global.bulletImg);
+        }
+        global.bullet[local.i].SetPosition(global.entryX + 20 * global.sc + local.i * 14 * global.sc, global.entryY + global.entryImg.GetHeight() / 2 - global.bulletImg.GetHeight() / 2, 41);
+        global.bullet[local.i].SetOpacity(1);
+    }
+    for (local.i = n; local.i < global.nBullets; local.i++)
+        global.bullet[local.i].SetOpacity(0);
+    if (n > global.nBullets) global.nBullets = n;
+    global.caret.SetX(global.entryX + 20 * global.sc + n * 14 * global.sc);
+}
+
+fun logOpacity(o) {
+    for (local.i = 0; local.i < global.N; local.i++) {
+        if (global.stShown[local.i]) {
+            global.stId[local.i].SetOpacity(o);
+            global.stLbl[local.i].SetOpacity(o);
+            if (global.stState[local.i] != "") global.stStat[local.i].SetOpacity(o);
+        }
+    }
+    if (o == 0) global.cursor.SetOpacity(0);
+}
+
+fun showPassword(text, bullets) {
+    global.dialog = 1;
+    if (global.minStage < 1) global.minStage = 1;
+    global.wasLocked = 1;
+    logOpacity(0);
+    dialogOpacity(1);
+    global.answer.SetOpacity(0);
+    global.prompt.SetImage(Image.Text(text, 0.725, 0.612, 0.627, 1, "Ubuntu Mono 13"));
+    setBullets(bullets);
+}
+
+fun showQuestion(text, ans) {
+    global.dialog = 1;
+    logOpacity(0);
+    dialogOpacity(1);
+    setBullets(0);
+    global.prompt.SetImage(Image.Text(text, 0.725, 0.612, 0.627, 1, "Ubuntu Mono 13"));
+    global.answer.SetImage(Image.Text(ans, 0.898, 0.906, 0.922, 1, "Ubuntu Mono 15"));
+    global.caret.SetX(global.entryX + 24 * global.sc + global.answer.GetImage().GetWidth());
+}
+
+fun showNormal() {
+    if (global.wasLocked && global.minStage < 2) global.minStage = 2;
+    global.dialog = 0;
+    dialogOpacity(0);
+    logOpacity(1);
+}
+
+Plymouth.SetDisplayPasswordFunction(showPassword);
+Plymouth.SetDisplayQuestionFunction(showQuestion);
+Plymouth.SetDisplayNormalFunction(showNormal);
+
+# ---------------------------------------------------------------- messages
+msg = Sprite();
+msg.SetPosition(cx, Y0 + H - 78 * sc, 30);
+fun showMessage(text) {
+    local.img = Image.Text(text, 0.725, 0.612, 0.627, 1, "Ubuntu Mono 13");
+    global.msg.SetImage(local.img);
+    global.msg.SetX(global.cx - local.img.GetWidth() / 2);
+    global.msg.SetOpacity(1);
+}
+fun hideMessage(text) {
+    global.msg.SetOpacity(0);
+}
+Plymouth.SetDisplayMessageFunction(showMessage);
+Plymouth.SetHideMessageFunction(hideMessage);
+
+fun onProgress(duration, p) {
+    if (global.boot || global.indeterminate) global.progress = p;
+}
+Plymouth.SetBootProgressFunction(onProgress);
+
+fun onSystemUpdate(p) {
+    if (p > 1) p = p / 100;
+    global.progress = p;
+}
+Plymouth.SetSystemUpdateFunction(onSystemUpdate);
+
+# ---------------------------------------------------------------- modes
+modeLabel = Sprite();
+modeSub = Sprite();
+boot = 1;
+indeterminate = 0;
+if (mode == "shutdown" || mode == "reboot" || mode == "suspend" || mode == "resume" || mode == "hibernate") {
+    boot = 0;
+    indeterminate = 1;
+}
+if (mode == "updates" || mode == "system-upgrade" || mode == "firmware-upgrade") boot = 0;
+
+if (!boot) {
+    name = "shutdown";
+    if (mode == "reboot") name = "reboot";
+    if (mode == "updates") name = "updates";
+    if (mode == "system-upgrade") name = "upgrade";
+    if (mode == "firmware-upgrade") name = "firmware";
+    if (mode == "resume") name = "resume";
+    mImg = load("mode-" + name + ".png");
+    modeLabel.SetImage(mImg);
+    modeLabel.SetPosition(cx - mImg.GetWidth() / 2, barY + 30 * sc, 20);
+    sImg = load("mode-sub.png");
+    modeSub.SetImage(sImg);
+    modeSub.SetPosition(cx - sImg.GetWidth() / 2, barY + 60 * sc, 20);
+}
+if (indeterminate) pct.SetOpacity(0);
+
+# ---------------------------------------------------------------- animation
+nextGlitch = 2.2;
+glitchUntil = -1;
+
+fun setStage(i, state) {
+    if (global.stState[i] == state) return;
+    global.stState[i] = state;
+    if (state == "ok") {
+        global.stStat[i].SetImage(global.okImg);
+        global.stLbl[i].SetImage(global.stImg[i]);
+    } else {
+        global.stStat[i].SetImage(global.busyImg);
+        global.stLbl[i].SetImage(global.stActImg[i]);
+    }
+}
+
+fun refresh() {
+    global.frame++;
+    global.t = global.frame / global.FPS;
+    t = global.t;
+
+    fade = Math.Min(1, t / 0.9);
+    word.SetOpacity(fade);
+    tag.SetOpacity(fade * 0.9);
+    corners.SetOpacity(fade * (0.55 + 0.25 * Math.Sin(t * 2.1)));
+    hudTl.SetOpacity(fade);
+    hudBr.SetOpacity(fade);
+    barTrack.SetOpacity(fade);
+    for (i = 0; i <= 10; i++) tk[i].SetOpacity(fade * 0.8);
+    if (fmod(t, 1.2) < 0.7) rec.SetOpacity(fade); else rec.SetOpacity(0.15);
+
+    # heartbeat glow: double pulse every 1.6 s
+    ph = fmod(t, 1.6);
+    b1 = Math.Max(0, 1 - Math.Abs(ph - 0.12) / 0.13);
+    b2 = Math.Max(0, 1 - Math.Abs(ph - 0.40) / 0.16) * 0.7;
+    glow.SetOpacity(fade * (0.16 + 0.6 * Math.Max(b1, b2)));
+
+    # glitch bursts
+    if (t > global.nextGlitch) {
+        global.glitchUntil = t + 0.09 + Math.Random() * 0.08;
+        global.nextGlitch = t + 2.8 + Math.Random() * 4.5;
+    }
+    if (t < global.glitchUntil) {
+        mark.SetOpacity(0);
+        glitch.SetOpacity(1);
+        glitch.SetX(global.markX - 20 * global.sc + (Math.Random() - 0.5) * 14 * global.sc);
+        word.SetX(global.cx - global.wordImg.GetWidth() / 2 + (Math.Random() - 0.5) * 8 * global.sc);
+    } else {
+        mark.SetOpacity(fade);
+        glitch.SetOpacity(0);
+        word.SetX(global.cx - global.wordImg.GetWidth() / 2);
+    }
+
+    # scan line across the mark, full-screen sweep
+    sp = fmod(t, 2.6) / 2.6;
+    scan.SetY(global.markY - 40 * global.sc + sp * (global.markImg.GetHeight() + 80 * global.sc));
+    scan.SetOpacity(fade * Math.Sin(sp * 3.14159) * 0.85);
+    sw = fmod(t, 6) / 6;
+    sweep.SetY(global.Y0 - 160 * global.sc + sw * (global.H + 160 * global.sc));
+
+    # session clock
+    if (global.frame % 5 == 0) {
+        secs = Math.Int(t);
+        cs = Math.Int((t - secs) * 100);
+        clock.SetImage(Image.Text("T+" + pad2(Math.Int(secs / 60)) + ":" + pad2(secs % 60) + "." + pad2(cs), 0.35, 0.3, 0.31, 1, "Ubuntu Mono 12"));
+    }
+
+    # progress bar
+    if (global.indeterminate) {
+        k = fmod(t, 2.4) / 1.2;
+        if (k > 1) k = 2 - k;
+        k = k * k * (3 - 2 * k);
+        head.SetX(global.barX + k * global.BW - global.headImg.GetWidth() / 2);
+        head.SetOpacity(fade);
+        barFill.SetOpacity(0);
+    } else {
+        target = global.progress;
+        if (target > 1) target = 1;
+        global.shown = global.shown + (target - global.shown) * 0.06;
+        w = Math.Int(global.shown * global.BW);
+        if (w < 1) w = 1;
+        if (w != global.barFillW) {
+            global.barFillW = w;
+            barFill.SetImage(global.barFillSrc.Scale(w, global.barTrackImg.GetHeight()));
+        }
+        barFill.SetOpacity(fade);
+        head.SetX(global.barX + w - global.headImg.GetWidth() / 2);
+        head.SetOpacity(fade * (0.75 + 0.25 * Math.Sin(t * 9)));
+        p100 = Math.Int(global.shown * 100 + 0.5);
+        if (p100 != global.pctShown) {
+            global.pctShown = p100;
+            pct.SetImage(Image.Text(pad2(p100) + "%", 0.898, 0.906, 0.922, 1, "Ubuntu Mono Bold 13"));
+        }
+        pct.SetOpacity(fade);
+    }
+
+    if (!global.boot) {
+        modeLabel.SetOpacity(fade);
+        if (fmod(t, 1.4) < 0.9) modeSub.SetOpacity(fade); else modeSub.SetOpacity(fade * 0.35);
+        return;
+    }
+
+    # boot log: stage follows progress, pinned to VAULT while the disk is locked
+    st = Math.Int(global.shown * global.N * 1.08);
+    if (st > global.N - 1) st = global.N - 1;
+    if (st < global.minStage) st = global.minStage;
+    if (global.dialog && st > 1 && global.wasLocked && global.minStage < 2) st = 1;
+    if (st > global.active) global.active = st;
+
+    if (global.dialog) {
+        if (fmod(t, 1) < 0.55) global.caret.SetOpacity(1); else global.caret.SetOpacity(0);
+        c = Plymouth.GetCapslockState();
+        if (c != global.capsShown) {
+            global.capsShown = c;
+            if (c) global.caps.SetImage(Image.Text("CAPS LOCK", 1, 0.74, 0.4, 1, "Ubuntu Mono Bold 12"));
+            else global.caps.SetImage(Image.Text(" ", 0, 0, 0, 0, "Ubuntu Mono 12"));
+        }
+        return;
+    }
+
+    for (i = 0; i <= global.active; i++) {
+        if (!global.stShown[i]) {
+            global.stShown[i] = 1;
+            global.stStart[i] = t;
+            global.stId[i].SetOpacity(1);
+            global.stLbl[i].SetOpacity(1);
+            global.stMask[i].SetOpacity(1);
+        }
+        rv = (t - global.stStart[i]) * global.REVEAL;
+        lw = global.stActImg[i].GetWidth();
+        if (rv < lw) {
+            global.stMask[i].SetX(global.labelX + rv);
+            global.cursor.SetPosition(global.labelX + rv, global.logY + i * global.lineH, 23);
+            global.cursor.SetOpacity(1);
+        } else {
+            global.stMask[i].SetOpacity(0);
+            if (i < global.active) setStage(i, "ok"); else setStage(i, "busy");
+            if (global.stState[i] == "busy") {
+                global.stStat[i].SetOpacity(0.45 + 0.55 * Math.Abs(Math.Sin(t * 4)));
+                global.cursor.SetPosition(global.labelX + lw + 4 * global.sc, global.logY + i * global.lineH, 23);
+                if (fmod(t, 0.9) < 0.5) global.cursor.SetOpacity(1); else global.cursor.SetOpacity(0);
+            } else {
+                global.stStat[i].SetOpacity(1);
+            }
+        }
+    }
+}
+
+Plymouth.SetRefreshFunction(refresh);
+
+fun onQuit() {
+    for (i = 0; i < global.N; i++) {
+        if (global.stShown[i]) setStage(i, "ok");
+        global.stStat[i].SetOpacity(global.stShown[i]);
+    }
+    global.cursor.SetOpacity(0);
+}
+Plymouth.SetQuitFunction(onQuit);

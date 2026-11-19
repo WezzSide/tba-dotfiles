@@ -1,0 +1,13 @@
+# TBA // OS atuin. Ctrl+R opens the search; the up arrow stays plain bash history.
+# Sync is off until you run `atuin register` or `atuin login` (history is end-to-end encrypted).
+auto_sync = false
+update_check = false
+style = "compact"
+inline_height = 20
+show_help = true
+enter_accept = false
+filter_mode_shell_up_key_binding = "session"
+secrets_filter = true
+
+[theme]
+name = "tba-void-black"

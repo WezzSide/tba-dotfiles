@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Geeft Flatpak-apps het TBA Void Black-thema (GTK 3, GTK 4/libadwaita, iconen, cursor).
+# Flatpak kan /usr/share niet zien, dus kopieert dit script de thema's naar ~/.local/share.
+# Draai het opnieuw na een update van tba-zorin-assets.
+# Terugdraaien: flatpak override --user --reset
+set -euo pipefail
+
+THEME=TBA-Void-Black
+mkdir -p ~/.local/share/themes ~/.local/share/icons
+
+rm -rf ~/.local/share/themes/"$THEME" ~/.local/share/icons/"$THEME"
+cp -r /usr/share/themes/"$THEME" ~/.local/share/themes/
+cp -r /usr/share/icons/"$THEME" ~/.local/share/icons/
+
+flatpak override --user \
+  --filesystem=xdg-data/themes:ro \
+  --filesystem=xdg-data/icons:ro \
+  --filesystem=xdg-config/gtk-3.0:ro \
+  --filesystem=xdg-config/gtk-4.0:ro \
+  --env=XCURSOR_THEME="$THEME"
+
+echo "Klaar: $THEME beschikbaar voor Flatpak-apps (herstart open apps)."

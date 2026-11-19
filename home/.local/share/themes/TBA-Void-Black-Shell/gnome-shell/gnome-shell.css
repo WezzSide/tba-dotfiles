@@ -1,0 +1,30 @@
+/* TBA // OS shell theme: a complete stylesheet. The packaged TBA-Void-Black shell CSS only holds
+ * overrides, so on its own the overview and app grid fall back to unstyled defaults (light, dotted).
+ * Base = Zorin's dark shell theme, then the packaged TBA overrides, then the fixes below. */
+@import url("file:///usr/share/themes/ZorinGrey-Dark/gnome-shell/gnome-shell.css");
+@import url("file:///usr/share/themes/TBA-Void-Black/gnome-shell/gnome-shell.css");
+
+/* overview, app grid and workspaces in Void Black */
+#overviewGroup, .overview-controls { background-color: #0a0a0a; }
+.workspace-background { background-color: #0a0a0a; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,.6); }
+.app-grid-icon, .overview-icon { color: #e5e7eb; }
+.app-well-app:focus .overview-icon, .app-well-app:selected .overview-icon { background-color: #31191c; box-shadow: inset 0 0 0 1px #ff1a1a; }
+.page-indicator .page-indicator-icon { background-color: #5a4e50; }
+.page-indicator:checked .page-indicator-icon { background-color: #ff1a1a; }
+.page-navigation-arrow { background-color: #1a0d0f; color: #ff1a1a; }
+.page-navigation-arrow:hover { background-color: #31191c; }
+
+/* search */
+.search-entry { background-color: #120a0b; color: #e5e7eb; border: 1px solid #31191c; }
+.search-entry:focus { border-color: #ff1a1a; }
+.search-entry .search-entry-icon { color: #b99ca0; }
+.search-section-content, .list-search-result:focus, .grid-search-result:focus { background-color: #1a0d0f; }
+
+/* window picker */
+.window-caption { background-color: #1a0d0f; color: #e5e7eb; }
+.window-clone-border { border-color: #ff1a1a; }
+
+/* accent everywhere Zorin used its own */
+.toggle-switch:checked, .check-box:checked StBin { background-color: #ff1a1a; }
+.slider { -slider-active-background-color: #ff1a1a; }
+.quick-toggle:checked { background-color: #ff1a1a; color: #0a0a0a; }

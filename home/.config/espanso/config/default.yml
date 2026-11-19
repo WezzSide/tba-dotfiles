@@ -1,0 +1,5 @@
+# TBA // OS espanso. Alt+Space opens the search bar for every snippet.
+search_shortcut: ALT+SPACE
+toggle_key: OFF
+show_notifications: false
+backend: Auto

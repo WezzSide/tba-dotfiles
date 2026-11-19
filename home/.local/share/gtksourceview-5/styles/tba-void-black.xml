@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- THE BLACK AGENCY Void Black voor GNOME Teksteditor en andere GtkSourceView 5-apps. -->
+<style-scheme id="tba-void-black" name="TBA Void Black" version="1.0">
+  <author>THE BLACK AGENCY</author>
+  <description>Void Black: canvas #0a0a0a, accent #ff1a1a, status #00ff41</description>
+  <metadata>
+    <property name="variant">dark</property>
+  </metadata>
+
+  <color name="canvas"  value="#0a0a0a"/>
+  <color name="surface" value="#121317"/>
+  <color name="raised"  value="#1B2029"/>
+  <color name="border"  value="#303641"/>
+  <color name="text"    value="#E5E7EB"/>
+  <color name="muted"   value="#9CA8B8"/>
+  <color name="faint"   value="#536070"/>
+  <color name="red"     value="#ff1a1a"/>
+  <color name="redsoft" value="#ff8080"/>
+  <color name="redbg"   value="#31191c"/>
+  <color name="green"   value="#00ff41"/>
+  <color name="mint"    value="#75D6A2"/>
+  <color name="amber"   value="#FFBD66"/>
+  <color name="pink"    value="#FF6B81"/>
+
+  <!-- Editor -->
+  <style name="text"                  foreground="text" background="canvas"/>
+  <style name="selection"             foreground="canvas" background="red"/>
+  <style name="selection-unfocused"   background="redbg"/>
+  <style name="cursor"                foreground="red"/>
+  <style name="secondary-cursor"      foreground="redsoft"/>
+  <style name="current-line"          background="surface"/>
+  <style name="current-line-number"   foreground="red" background="surface" bold="true"/>
+  <style name="line-numbers"          foreground="faint" background="canvas"/>
+  <style name="right-margin"          foreground="border" background="surface"/>
+  <style name="draw-spaces"           foreground="border"/>
+  <style name="background-pattern"    background="surface"/>
+  <style name="bracket-match"         foreground="green" background="raised" bold="true"/>
+  <style name="bracket-mismatch"      foreground="canvas" background="pink"/>
+  <style name="search-match"          foreground="canvas" background="amber"/>
+  <style name="map-overlay"           background="raised"/>
+
+  <!-- Syntax -->
+  <style name="def:comment"           foreground="muted" italic="true"/>
+  <style name="def:shebang"           foreground="muted" bold="true"/>
+  <style name="def:doc-comment-element" foreground="muted" bold="true"/>
+  <style name="def:keyword"           foreground="red" bold="true"/>
+  <style name="def:statement"         foreground="red" bold="true"/>
+  <style name="def:type"              foreground="amber"/>
+  <style name="def:builtin"           foreground="amber"/>
+  <style name="def:function"          foreground="mint"/>
+  <style name="def:identifier"        foreground="text"/>
+  <style name="def:preprocessor"      foreground="redsoft"/>
+  <style name="def:string"            foreground="green"/>
+  <style name="def:special-char"      foreground="mint" bold="true"/>
+  <style name="def:constant"          foreground="amber"/>
+  <style name="def:number"            foreground="amber"/>
+  <style name="def:boolean"           foreground="amber" bold="true"/>
+  <style name="def:special-constant"  foreground="amber" bold="true"/>
+  <style name="def:operator"          foreground="redsoft"/>
+  <style name="def:link-text"         foreground="mint" underline="single"/>
+  <style name="def:emphasis"          italic="true"/>
+  <style name="def:strong-emphasis"   bold="true"/>
+  <style name="def:heading"           foreground="red" bold="true"/>
+  <style name="def:inline-code"       foreground="green"/>
+  <style name="def:insertion"         foreground="green"/>
+  <style name="def:deletion"          foreground="pink" strikethrough="true"/>
+  <style name="def:error"             foreground="pink" underline="error"/>
+  <style name="def:warning"           foreground="amber" underline="error"/>
+  <style name="def:note"              foreground="canvas" background="amber" bold="true"/>
+  <style name="def:net-address"       foreground="mint" underline="single"/>
+
+  <!-- Diff -->
+  <style name="diff:added-line"       foreground="green"/>
+  <style name="diff:removed-line"     foreground="pink"/>
+  <style name="diff:changed-line"     foreground="amber"/>
+  <style name="diff:location"         foreground="red" bold="true"/>
+</style-scheme>

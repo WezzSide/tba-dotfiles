@@ -1,0 +1,54 @@
+# TBA // OS snippets. Type the trigger anywhere and it expands.
+# Placeholders marked TODO: replace them with the agency's real texts, then `espanso restart`.
+matches:
+  - trigger: ":tba"
+    replace: "THE BLACK AGENCY"
+
+  - trigger: ":sig"
+    replace: |
+      Met vriendelijke groet,
+
+      Wesley
+      THE BLACK AGENCY
+      wesley@bolk.dev
+
+  - trigger: ":thanks"
+    replace: |
+      Bedankt voor je bericht. Ik kom er uiterlijk {{deadline}} bij je op terug.
+    vars:
+      - name: deadline
+        type: date
+        params:
+          format: "%A %-d %B"
+          offset: 172800
+          locale: nl-NL
+
+  - trigger: ":offerte"
+    replace: |
+      Beste $|$,
+
+      In de bijlage vind je onze offerte voor {{form.project}}. TODO: vaste offertetekst.
+
+      Met vriendelijke groet,
+      Wesley — THE BLACK AGENCY
+    vars:
+      - name: form
+        type: form
+        params:
+          layout: "Project: [[project]]"
+
+  - trigger: ":date"
+    replace: "{{d}}"
+    vars:
+      - name: d
+        type: date
+        params:
+          format: "%d-%m-%Y"
+
+  - trigger: ":iso"
+    replace: "{{d}}"
+    vars:
+      - name: d
+        type: date
+        params:
+          format: "%Y-%m-%d"

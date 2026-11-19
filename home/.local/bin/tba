@@ -1,0 +1,226 @@
+#!/usr/bin/env bash
+# tba: THE BLACK AGENCY helper for this machine.
+set -euo pipefail
+
+R=$'\e[38;2;255;26;26m' G=$'\e[38;2;0;255;65m' T=$'\e[38;2;229;231;235m'
+M=$'\e[38;2;185;156;160m' D=$'\e[38;2;90;78;80m' B=$'\e[1m' Z=$'\e[0m'
+THEMES=/usr/share/plymouth/themes
+
+say() { printf '%s›%s %s\n' "$R" "$Z" "$*"; }
+ok() { printf '%s✔%s %s\n' "$G" "$Z" "$*"; }
+
+usage() {
+    cat <<EOF
+${R}${B}tba${Z} ${D}· THE BLACK AGENCY toolkit${Z}
+
+  ${T}tba banner${Z} ${D}[--compact]${Z}       show the terminal banner
+  ${T}tba tools${Z}                      cheat sheet for the CLI tools
+  ${T}tba boot${Z} ${D}status${Z}                which boot screen is active
+  ${T}tba boot${Z} ${D}pulse | classic${Z}       switch boot screen (animated / static) and rebuild initramfs
+  ${T}tba boot${Z} ${D}preview [theme]${Z}       play a boot screen in a window for 15 s
+  ${T}tba battery${Z} ${D}status | 60 | 80 | 100${Z}  charge limit (80 keeps the battery healthy)
+  ${T}tba update${Z}                     apt, Flatpak, Snap, uv and the TBA tools in one go
+  ${T}tba update-check${Z}               what is waiting (a weekly timer asks this for you)
+  ${T}tba sync${Z}                       reapply TBA theming to Flatpak apps
+  ${T}tba wallpaper${Z} ${D}day | static${Z}     Void Black that follows the time of day, or the plain one
+  ${T}tba present${Z} ${D}on | off | status${Z}  neutral Zorin look + do-not-disturb for client screen shares
+  ${T}tba webui${Z} ${D}[stop | upgrade <tag>]${Z}  Open WebUI on top of Ollama at http://localhost:3000
+EOF
+}
+
+tools() {
+    cat <<EOF
+${R}${B}TBA // OS tools${Z}
+  ${T}ll / lt / la${Z}     ${M}eza listings (git status, tree, hidden)${Z}
+  ${T}bat <file>${Z}       ${M}highlighted cat; also renders man pages${Z}
+  ${T}fd <name>${Z}        ${M}fast find${Z}           ${T}rg <text>${Z}  ${M}fast grep${Z}
+  ${T}z <dir>${Z}          ${M}jump to a frequent dir; zi = interactive${Z}
+  ${T}Ctrl+R${Z}           ${M}fuzzy history${Z}       ${T}Ctrl+T${Z}  ${M}fuzzy file + preview${Z}   ${T}Alt+C${Z}  ${M}fuzzy cd${Z}
+  ${T}btop${Z}             ${M}system monitor${Z}      ${T}tldr <cmd>${Z}  ${M}practical examples${Z}
+  ${T}git diff / log -p${Z} ${M}rendered by delta (n / N jumps between files)${Z}
+  ${T}chafa <image>${Z}    ${M}images in the terminal${Z}
+EOF
+}
+
+boot_status() {
+    local cur; cur=$(readlink -f "$THEMES/default.plymouth")
+    say "boot screen: ${T}$(basename "$cur" .plymouth)${Z}  ${D}($cur)${Z}"
+    (( $(lsinitramfs "/boot/initrd.img-$(uname -r)" 2>/dev/null | grep -c "themes/$(basename "$cur" .plymouth)/") > 0 )) \
+        && ok "initramfs contains it" || say "${R}initramfs does not match yet; run: tba boot $(basename "$cur" .plymouth | sed 's/tba-void-//;s/tba-void/classic/')${Z}"
+}
+
+boot_set() {
+    local name=$1 file
+    case $name in
+        pulse) file=$THEMES/tba-void-pulse/tba-void-pulse.plymouth ;;
+        classic) file=$THEMES/tba-void/tba-void.plymouth ;;
+        *) echo "unknown theme: $name (pulse | classic)" >&2; exit 2 ;;
+    esac
+    [[ -r $file ]] || { echo "missing: $file" >&2; exit 1; }
+    say "switching boot screen to $name (asks for your password)"
+    pkexec sh -c "update-alternatives --install $THEMES/default.plymouth default.plymouth '$file' 150 >/dev/null \
+        && update-alternatives --set default.plymouth '$file' && update-initramfs -u"
+    ok "active after the next boot"
+}
+
+boot_preview() {
+    local theme=${1:-tba-void-pulse}
+    [[ -x /usr/lib/x86_64-linux-gnu/plymouth/renderers/x11.so || -e /usr/lib/x86_64-linux-gnu/plymouth/renderers/x11.so ]] \
+        || { echo "needs package plymouth-x11" >&2; exit 1; }
+    local xa=${XAUTHORITY:-$(ls /run/user/$UID/.mutter-Xwaylandauth.* 2>/dev/null | head -1)}
+    say "playing $theme for 15 s (password needed to run plymouthd)"
+    pkexec env DISPLAY="${DISPLAY:-:0}" XAUTHORITY="$xa" sh -c "
+        plymouthd --no-daemon --kernel-command-line='quiet splash plymouth.splash=$theme' & P=\$!
+        sleep 1; plymouth --show-splash; sleep 7
+        plymouth display-message --text='preview: a message from the boot process'; sleep 7
+        plymouth --quit; sleep 1; kill \$P 2>/dev/null; true"
+}
+
+battery() {
+    local f=/sys/class/power_supply/BAT0/charge_control_end_threshold
+    [[ -e $f ]] || { echo "this laptop has no charge limit control" >&2; exit 1; }
+    case ${1:-status} in
+        status) say "charge limit: ${T}$(<"$f")%${Z}" ;;
+        60|80|100)
+            say "setting charge limit to $1% (persists across reboots)"
+            pkexec sh -c "cat > /etc/systemd/system/tba-battery-limit.service <<EOF
+[Unit]
+Description=TBA battery charge limit
+After=multi-user.target
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'echo $1 > $f'
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl daemon-reload && systemctl enable --now tba-battery-limit.service"
+            ok "limit is now $(<"$f")%" ;;
+        *) echo "use: tba battery status | 60 | 80 | 100" >&2; exit 2 ;;
+    esac
+}
+
+update() {
+    say "apt"; pkexec sh -c 'apt-get update -qq && apt-get -y full-upgrade && apt-get -y autoremove'
+    command -v flatpak >/dev/null && { say "flatpak"; flatpak update -y --noninteractive; }
+    command -v snap >/dev/null && { say "snap"; pkexec snap refresh; }
+    command -v uv >/dev/null && { say "uv tools"; uv tool upgrade --all; }
+    say "TBA tools (atuin, lazygit, yazi, mise, Nerd Font, Astra Monitor)"; "$HOME/.local/libexec/tba/tools.sh"
+    [[ -d $HOME/tba-dotfiles/.git ]] && git -C "$HOME/tba-dotfiles" pull --ff-only -q 2>/dev/null || true
+    ok "all up to date"
+}
+
+# weekly timer: count what is waiting and offer to run `tba update` (apt needs your password, so it never runs unattended)
+update_check() {
+    local apt flat tools n msg
+    apt=$(apt list --upgradable 2>/dev/null | grep -c upgradable || true)
+    flat=$(command -v flatpak >/dev/null && flatpak remote-ls --updates 2>/dev/null | wc -l || echo 0)
+    tools=$("$HOME/.local/libexec/tba/tools.sh" --check 2>/dev/null | grep -c '→' || true)
+    n=$((apt + flat + tools))
+    msg="$apt apt · $flat Flatpak · $tools TBA tools"
+    if [[ -t 1 ]]; then say "waiting: $msg"; return; fi
+    (( n )) || return 0
+    local term='gnome-terminal --'; command -v kitty >/dev/null && term='kitty'
+    [[ $(notify-send -a "TBA // OS" -i software-update-available -u normal \
+        -A update="Update now" "TBA // OS: $n updates waiting" "$msg") == update ]] \
+        && $term bash -c 'tba update; echo; read -rp "Done. Enter closes this window."'
+    return 0
+}
+
+wallpaper() {
+    local src=/usr/share/backgrounds/tba/void-black-vector-4k.png
+    local dir="${XDG_DATA_HOME:-$HOME/.local/share}/backgrounds/tba-void-day" uri
+    case ${1:-day} in
+        day)
+            say "rendering the four moods (night, dawn, day, dusk)"
+            uri=file://$(python3 "$HOME/.local/libexec/tba/wallpaper-day.py" "$src" "$dir") ;;
+        static) uri=file://$src ;;
+        *) echo "use: tba wallpaper day | static" >&2; exit 2 ;;
+    esac
+    gsettings set org.gnome.desktop.background picture-uri "$uri"
+    gsettings set org.gnome.desktop.background picture-uri-dark "$uri"
+    ok "wallpaper: ${1:-day}"
+}
+
+# settings that presentation mode swaps out; their TBA values are saved and restored as they were
+PRESENT_KEYS=(
+    "org.gnome.desktop.interface gtk-theme|'ZorinBlue-Light'"
+    "org.gnome.desktop.interface icon-theme|'ZorinBlue-Light'"
+    "org.gnome.desktop.interface cursor-theme|'Adwaita'"
+    "org.gnome.desktop.interface color-scheme|'default'"
+    "org.gnome.shell.extensions.user-theme name|''"
+    "org.gnome.desktop.background picture-uri|'file:///usr/share/backgrounds/Dolomites-by-Wirestock.jpg'"
+    "org.gnome.desktop.background picture-uri-dark|'file:///usr/share/backgrounds/Dolomites-by-Wirestock.jpg'"
+    "org.gnome.desktop.sound event-sounds|false"
+    "org.gnome.desktop.notifications show-banners|false"
+)
+
+present() {
+    local state="${XDG_STATE_HOME:-$HOME/.local/state}/tba/present.saved" css=$HOME/.config/gtk-4.0/gtk.css entry key val
+    case ${1:-status} in
+        on)
+            [[ -e $state ]] && { say "presentation mode is already on"; return; }
+            mkdir -p "$(dirname "$state")"; : > "$state"
+            for entry in "${PRESENT_KEYS[@]}"; do
+                key=${entry%%|*} val=${entry#*|}
+                printf '%s|%s\n' "$key" "$(gsettings get $key)" >> "$state"
+                gsettings set $key "$val"
+            done
+            [[ -e $css || -L $css ]] && mv "$css" "$css.presenting"
+            ok "presentation mode on: neutral look, notifications muted ${D}(tba present off to return)${Z}" ;;
+        off)
+            [[ -e $state ]] || { say "presentation mode is not on"; return; }
+            while IFS='|' read -r key val; do gsettings set $key "$val"; done < "$state"
+            [[ -e $css.presenting || -L $css.presenting ]] && mv "$css.presenting" "$css"
+            rm -f "$state"
+            ok "back to TBA // OS ${D}(reopen apps that were running to drop the neutral style)${Z}" ;;
+        status) [[ -e $state ]] && say "presentation mode: ${T}on${Z}" || say "presentation mode: ${T}off${Z}" ;;
+        *) echo "use: tba present on | off | status" >&2; exit 2 ;;
+    esac
+}
+
+WEBUI_TAG=v0.13.4
+webui() {
+    local css=$HOME/tba-dotfiles/apps/open-webui/custom.css
+    case ${1:-start} in
+        start)
+            if ! docker container inspect open-webui >/dev/null 2>&1; then
+                say "creating the Open WebUI container ($WEBUI_TAG, data in volume open-webui)"
+                # host network so it reaches Ollama on 127.0.0.1; the firewall keeps port 3000 local
+                docker run -d --name open-webui --network host -e PORT=3000 \
+                    -e OLLAMA_BASE_URL=http://127.0.0.1:11434 -e WEBUI_NAME="TBA // AI" \
+                    -v open-webui:/app/backend/data -v "$css:/app/build/static/custom.css:ro" \
+                    "ghcr.io/open-webui/open-webui:$WEBUI_TAG" >/dev/null
+            else
+                docker start open-webui >/dev/null
+            fi
+            say "waiting for http://localhost:3000"
+            for _ in $(seq 60); do curl -fs -o /dev/null http://localhost:3000/health && break; sleep 2; done
+            ok "Open WebUI is up"; xdg-open http://localhost:3000 >/dev/null 2>&1 & ;;
+        stop) docker stop open-webui >/dev/null && ok "Open WebUI stopped (chats are kept)" ;;
+        upgrade)
+            [[ -n ${2:-} ]] || { echo "use: tba webui upgrade <tag>, e.g. v0.14.0" >&2; exit 2; }
+            docker pull "ghcr.io/open-webui/open-webui:$2" && docker rm -f open-webui >/dev/null
+            sed -i "s/^WEBUI_TAG=.*/WEBUI_TAG=$2/" "$(readlink -f "$0")"; exec "$0" webui start ;;
+        *) echo "use: tba webui [start | stop | upgrade <tag>]" >&2; exit 2 ;;
+    esac
+}
+
+case ${1:-help} in
+    banner) shift; exec "$HOME/.local/bin/tba-banner" "$@" ;;
+    tools) tools ;;
+    boot)
+        case ${2:-status} in
+            status) boot_status ;;
+            preview) boot_preview "${3:-}" ;;
+            *) boot_set "$2" ;;
+        esac ;;
+    battery) battery "${2:-status}" ;;
+    update) update ;;
+    update-check) update_check ;;
+    sync) exec "$HOME/.local/bin/tba-flatpak-sync" ;;
+    wallpaper) wallpaper "${2:-day}" ;;
+    present) present "${2:-status}" ;;
+    webui) shift; webui "$@" ;;
+    help|-h|--help) usage ;;
+    *) usage; exit 2 ;;
+esac

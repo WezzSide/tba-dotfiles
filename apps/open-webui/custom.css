@@ -1,0 +1,33 @@
+/* TBA // OS Void Black for Open WebUI. Mounted over /app/build/static/custom.css (see tba webui). */
+:root {
+  --color-gray-50: #f5f7fa;
+  --color-gray-100: #e5e7eb;
+  --color-gray-200: #d2d8e2;
+  --color-gray-300: #b99ca0;
+  --color-gray-400: #9c8a8d;
+  --color-gray-500: #7a6a6c;
+  --color-gray-600: #5a4e50;
+  --color-gray-700: #3a2a2c;
+  --color-gray-800: #31191c;
+  --color-gray-850: #1a0d0f;
+  --color-gray-900: #120a0b;
+  --color-gray-950: #0a0a0a;
+  /* the accent ramp Open WebUI uses for links, toggles and focus */
+  --color-blue-50: #ffe5e5;
+  --color-blue-100: #ffc2c2;
+  --color-blue-200: #ff9494;
+  --color-blue-300: #ff6666;
+  --color-blue-400: #ff3d3d;
+  --color-blue-500: #ff1a1a;
+  --color-blue-600: #e01414;
+  --color-blue-700: #b80f0f;
+  --color-blue-900: #5a1218;
+  --color-blue-950: #2a0d10;
+}
+html.dark, html.dark body { background: #0a0a0a; }
+::selection { background: #ff1a1a; color: #0a0a0a; }
+html.dark *:focus-visible { outline-color: #ff1a1a; }
+/* the send button and primary buttons pick up the accent */
+html.dark button.bg-black, html.dark button.dark\:bg-white { background: #ff1a1a !important; color: #0a0a0a !important; }
+pre, code, kbd { font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace !important; }
+::-webkit-scrollbar-thumb { background: #31191c; }

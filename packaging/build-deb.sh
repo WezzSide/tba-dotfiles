@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# Builds tba-os-desktop_<version>_all.deb from this repo into dist/.
+# The package carries the TBA // OS user layer + Pulse boot splash + GRUB theme and applies the
+# user layer to every account at its next login (once; `tba-os-setup` re-runs it by hand).
+set -euo pipefail
+REPO=$(cd "$(dirname "$0")/.." && pwd)
+VERSION=${1:-1.2.0}
+B=$(mktemp -d); trap 'rm -rf "$B"' EXIT
+P=$B/tba-os-desktop
+
+mkdir -p "$P/DEBIAN" "$P/usr/share/tba-os" "$P/usr/bin" "$P/etc/xdg/autostart" "$P/usr/share/plymouth/themes"
+rsync -a --exclude .git --exclude dist --exclude packaging "$REPO/" "$P/usr/share/tba-os/dotfiles/"
+cp -a "$REPO/system/plymouth/tba-void-pulse" "$P/usr/share/plymouth/themes/"
+
+cat > "$P/usr/bin/tba-os-setup" <<'SH'
+#!/bin/sh
+# Applies the TBA // OS user layer to the current account. --first-login runs it only once.
+marker="${XDG_STATE_HOME:-$HOME/.local/state}/tba/os-setup.done"
+[ "${1:-}" = --first-login ] && [ -e "$marker" ] && exit 0
+# links point into a per-user copy, so the user can still edit and commit their own dotfiles
+[ -d "$HOME/tba-dotfiles" ] || cp -a /usr/share/tba-os/dotfiles "$HOME/tba-dotfiles"
+"$HOME/tba-dotfiles/install.sh" && mkdir -p "$(dirname "$marker")" && touch "$marker"
+SH
+chmod 755 "$P/usr/bin/tba-os-setup"
+
+cat > "$P/etc/xdg/autostart/tba-os-setup.desktop" <<'DT'
+[Desktop Entry]
+Type=Application
+Name=TBA // OS first-login setup
+Exec=/usr/bin/tba-os-setup --first-login
+OnlyShowIn=GNOME;zorin:GNOME;
+NoDisplay=true
+X-GNOME-Autostart-Delay=5
+DT
+
+cat > "$P/DEBIAN/control" <<CTL
+Package: tba-os-desktop
+Version: $VERSION
+Section: x11
+Priority: optional
+Architecture: all
+Maintainer: THE BLACK AGENCY <tba@localhost>
+Depends: tba-zorin-assets (>= 1.1.0), tba-zorin-boot (>= 1.1.0), plymouth, grub-common, python3-pil, chafa, eza, bat, fzf, zoxide, fd-find, btop, git-delta, kitty, direnv, gh, rsync, curl, unzip, libnotify-bin, gir1.2-gtop-2.0
+Recommends: docker.io | docker-ce, cubic
+Description: TBA // OS desktop layer (Void Black)
+ User layer (shell, banner, tool themes, kitty, Starship, atuin, lazygit, yazi, mise,
+ presentation mode, day-cycle wallpaper, weekly update check), the animated Pulse
+ boot splash and the Pulse GRUB theme. Every account gets the user layer at its next login.
+CTL
+
+cat > "$P/DEBIAN/postinst" <<'PI'
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+    T=/usr/share/plymouth/themes/tba-void-pulse/tba-void-pulse.plymouth
+    update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth "$T" 150
+    update-alternatives --set default.plymouth "$T"
+    /usr/share/tba-os/dotfiles/system/grub/install-theme.sh >/dev/null 2>&1 || echo "tba-os-desktop: GRUB theme not applied" >&2
+    update-initramfs -u >/dev/null 2>&1 || true
+fi
+PI
+cat > "$P/DEBIAN/prerm" <<'PR'
+#!/bin/sh
+set -e
+if [ "$1" = remove ]; then
+    update-alternatives --remove default.plymouth /usr/share/plymouth/themes/tba-void-pulse/tba-void-pulse.plymouth || true
+    rm -f /etc/default/grub.d/95-tba-pulse.cfg
+fi
+PR
+cat > "$P/DEBIAN/postrm" <<'PO'
+#!/bin/sh
+set -e
+if [ "$1" = remove ] || [ "$1" = purge ]; then
+    rm -rf /boot/grub/tba-void-pulse
+    command -v update-grub >/dev/null && update-grub >/dev/null 2>&1 || true
+    update-initramfs -u >/dev/null 2>&1 || true
+fi
+PO
+chmod 755 "$P/DEBIAN/postinst" "$P/DEBIAN/prerm" "$P/DEBIAN/postrm"
+
+mkdir -p "$REPO/dist"
+dpkg-deb --root-owner-group -Zxz --build "$P" "$REPO/dist/tba-os-desktop_${VERSION}_all.deb" >/dev/null
+echo "$REPO/dist/tba-os-desktop_${VERSION}_all.deb"

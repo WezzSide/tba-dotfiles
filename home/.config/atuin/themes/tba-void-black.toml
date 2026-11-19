@@ -1,0 +1,12 @@
+[theme]
+name = "tba-void-black"
+
+[colors]
+Base = "#e5e7eb"
+Title = "#ff1a1a"
+Important = "#ff1a1a"
+Guidance = "#b99ca0"
+Annotation = "#5a4e50"
+AlertInfo = "#00ff41"
+AlertWarn = "#ffbd66"
+AlertError = "#ff526f"

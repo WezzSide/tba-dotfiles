@@ -1,0 +1,10 @@
+[Unit]
+Description=TBA // OS weekly update check (Monday morning, or at the next login if the laptop was off)
+
+[Timer]
+OnCalendar=Mon *-*-* 09:30
+Persistent=true
+RandomizedDelaySec=15min
+
+[Install]
+WantedBy=timers.target
