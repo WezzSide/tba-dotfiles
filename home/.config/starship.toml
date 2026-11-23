@@ -1,6 +1,6 @@
 # TBA Void Black optional Starship preset. No shell startup file is modified.
 add_newline = true
-format = "[┌─ ](fg:#ff1a1a)$directory$git_branch$git_status$python$nodejs$rust$cmd_duration$line_break[└─ ](fg:#ff1a1a)$character"
+format = "[┌─ ](fg:#ff1744)$directory$git_branch$git_status$python$nodejs$rust$cmd_duration$line_break[└─ ](fg:#ff1744)$character"
 
 [directory]
 style = "bold fg:#E5E7EB"
@@ -10,7 +10,7 @@ read_only = " RO"
 
 [git_branch]
 symbol = " "
-style = "fg:#ff1a1a"
+style = "fg:#ff1744"
 format = " [$symbol$branch]($style)"
 
 [git_status]
@@ -34,5 +34,5 @@ min_time = 2000
 format = " [$duration](fg:#9CA8B8)"
 
 [character]
-success_symbol = "[>](bold fg:#ff1a1a)"
+success_symbol = "[>](bold fg:#ff1744)"
 error_symbol = "[>](bold fg:#FF6B81)"

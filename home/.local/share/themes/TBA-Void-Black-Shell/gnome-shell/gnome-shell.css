@@ -5,29 +5,29 @@
 @import url("file:///usr/share/themes/TBA-Void-Black/gnome-shell/gnome-shell.css");
 
 /* overview, app grid and workspaces in Void Black */
-#overviewGroup, .overview-controls { background-color: #0a0a0a; }
-.workspace-background { background-color: #0a0a0a; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,.6); }
+#overviewGroup, .overview-controls { background-color: #050608; }
+.workspace-background { background-color: #050608; border-radius: 14px; box-shadow: 0 4px 16px rgba(0,0,0,.6); }
 .app-grid-icon, .overview-icon { color: #e5e7eb; }
-.app-well-app:focus .overview-icon, .app-well-app:selected .overview-icon { background-color: #31191c; box-shadow: inset 0 0 0 1px #ff1a1a; }
-.page-indicator .page-indicator-icon { background-color: #5a4e50; }
-.page-indicator:checked .page-indicator-icon { background-color: #ff1a1a; }
-.page-navigation-arrow { background-color: #1a0d0f; color: #ff1a1a; }
-.page-navigation-arrow:hover { background-color: #31191c; }
+.app-well-app:focus .overview-icon, .app-well-app:selected .overview-icon { background-color: #2a2d35; box-shadow: inset 0 0 0 1px #ff1744; }
+.page-indicator .page-indicator-icon { background-color: #6b7280; }
+.page-indicator:checked .page-indicator-icon { background-color: #ff1744; }
+.page-navigation-arrow { background-color: #121317; color: #ff1744; }
+.page-navigation-arrow:hover { background-color: #2a2d35; }
 
 /* search */
-.search-entry { background-color: #120a0b; color: #e5e7eb; border: 1px solid #31191c; }
-.search-entry:focus { border-color: #ff1a1a; }
-.search-entry .search-entry-icon { color: #b99ca0; }
-.search-section-content, .list-search-result:focus, .grid-search-result:focus { background-color: #1a0d0f; }
+.search-entry { background-color: #0b0c0f; color: #e5e7eb; border: 1px solid #2a2d35; }
+.search-entry:focus { border-color: #ff1744; }
+.search-entry .search-entry-icon { color: #9ca3af; }
+.search-section-content, .list-search-result:focus, .grid-search-result:focus { background-color: #121317; }
 
 /* window picker */
-.window-caption { background-color: #1a0d0f; color: #e5e7eb; }
-.window-clone-border { border-color: #ff1a1a; }
+.window-caption { background-color: #121317; color: #e5e7eb; }
+.window-clone-border { border-color: #ff1744; }
 
 /* accent everywhere Zorin used its own */
-.toggle-switch:checked, .check-box:checked StBin { background-color: #ff1a1a; }
-.slider { -slider-active-background-color: #ff1a1a; }
-.quick-toggle:checked { background-color: #ff1a1a; color: #0a0a0a; }
+.toggle-switch:checked, .check-box:checked StBin { background-color: #ff1744; }
+.slider { -slider-active-background-color: #ff1744; }
+.quick-toggle:checked { background-color: #ff1744; color: #050608; }
 
 /* taskbar: dark grey with a carbon-fibre grid. Zorin Taskbar applies the 40 % opacity to
  * background-color (trans-panel-opacity); the carbon tile has its own alpha on top of that. */

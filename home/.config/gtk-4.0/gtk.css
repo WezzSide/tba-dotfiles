@@ -2,27 +2,27 @@
  * Gebaseerd op /usr/share/themes/TBA-Void-Black/gtk-4.0/gtk.css, maar zonder
  * de @import van Default-dark: die zou de eigen stijl van libadwaita vervangen.
  * Verwijder dit bestand om terug te gaan naar standaard Adwaita. */
-@define-color accent_bg_color #ff1a1a;
-@define-color accent_color #ff1a1a;
-@define-color accent_fg_color #0a0a0a;
-@define-color window_bg_color #0a0a0a;
+@define-color accent_bg_color #ff1744;
+@define-color accent_color #ff1744;
+@define-color accent_fg_color #050608;
+@define-color window_bg_color #050608;
 @define-color window_fg_color #E5E7EB;
 @define-color view_bg_color #0B0E13;
 @define-color view_fg_color #E5E7EB;
 @define-color headerbar_bg_color #121317;
 @define-color headerbar_fg_color #E5E7EB;
-@define-color headerbar_backdrop_color #0a0a0a;
+@define-color headerbar_backdrop_color #050608;
 @define-color sidebar_bg_color #121317;
 @define-color sidebar_fg_color #E5E7EB;
-@define-color sidebar_backdrop_color #0a0a0a;
+@define-color sidebar_backdrop_color #050608;
 @define-color card_bg_color #121317;
 @define-color card_fg_color #E5E7EB;
 @define-color dialog_bg_color #121317;
 @define-color dialog_fg_color #E5E7EB;
 @define-color popover_bg_color #121317;
 @define-color popover_fg_color #E5E7EB;
-@define-color success_color #00ff41;
-@define-color success_bg_color #00ff41;
-@define-color success_fg_color #0a0a0a;
+@define-color success_color #43f05d;
+@define-color success_bg_color #43f05d;
+@define-color success_fg_color #050608;
 @define-color warning_color #FFBD66;
 @define-color error_color #FF6B81;

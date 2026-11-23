@@ -8,7 +8,7 @@ set -euo pipefail
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 CHECK=0; [[ ${1:-} == --check ]] && CHECK=1
-R=$'\e[38;2;255;26;26m' G=$'\e[38;2;0;255;65m' D=$'\e[38;2;90;78;80m' Z=$'\e[0m'
+R=$'\e[38;2;255;23;68m' G=$'\e[38;2;67;240;93m' D=$'\e[38;2;107;114;128m' Z=$'\e[0m'
 
 say() { printf '%s›%s %s\n' "$R" "$Z" "$*"; }
 ok() { printf '%s✔%s %s\n' "$G" "$Z" "$*"; }

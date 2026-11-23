@@ -7,13 +7,13 @@
 	navigate = true
 	line-numbers = true
 	syntax-theme = TBA-Void-Black
-	minus-style = "syntax \"#2a0d10\""
-	minus-emph-style = "syntax \"#5a1218\""
+	minus-style = "syntax \"#2a0d13\""
+	minus-emph-style = "syntax \"#5a1220\""
 	plus-style = "syntax \"#0b2414\""
 	plus-emph-style = "syntax \"#124a24\""
-	file-style = "bold \"#ff1a1a\""
-	hunk-header-style = "file line-number \"#b99ca0\""
-	line-numbers-zero-style = "#5a4e50"
+	file-style = "bold \"#ff1744\""
+	hunk-header-style = "file line-number \"#9ca3af\""
+	line-numbers-zero-style = "#6b7280"
 [merge]
 	conflictStyle = zdiff3
 [core]

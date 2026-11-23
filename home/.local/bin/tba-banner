@@ -3,11 +3,11 @@
 # Usage: tba-banner [--compact]
 # Disable on shell start with: export TBA_BANNER=0 (in ~/.bashrc before the TBA block)
 
-R=$'\e[38;2;255;26;26m'   # accent
-G=$'\e[38;2;0;255;65m'    # status
+R=$'\e[38;2;255;23;68m'   # accent
+G=$'\e[38;2;67;240;93m'    # status
 T=$'\e[38;2;229;231;235m' # text
-M=$'\e[38;2;185;156;160m' # muted
-D=$'\e[38;2;90;78;80m'    # dim
+M=$'\e[38;2;156;163;175m' # muted
+D=$'\e[38;2;107;114;128m'    # dim
 Y=$'\e[38;2;255;189;102m' # warning
 B=$'\e[1m'
 Z=$'\e[0m'

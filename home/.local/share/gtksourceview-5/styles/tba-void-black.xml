@@ -2,22 +2,22 @@
 <!-- THE BLACK AGENCY Void Black voor GNOME Teksteditor en andere GtkSourceView 5-apps. -->
 <style-scheme id="tba-void-black" name="TBA Void Black" version="1.0">
   <author>THE BLACK AGENCY</author>
-  <description>Void Black: canvas #0a0a0a, accent #ff1a1a, status #00ff41</description>
+  <description>Void Black: canvas #050608, accent #ff1744, status #43f05d</description>
   <metadata>
     <property name="variant">dark</property>
   </metadata>
 
-  <color name="canvas"  value="#0a0a0a"/>
+  <color name="canvas"  value="#050608"/>
   <color name="surface" value="#121317"/>
   <color name="raised"  value="#1B2029"/>
   <color name="border"  value="#303641"/>
   <color name="text"    value="#E5E7EB"/>
   <color name="muted"   value="#9CA8B8"/>
   <color name="faint"   value="#536070"/>
-  <color name="red"     value="#ff1a1a"/>
-  <color name="redsoft" value="#ff8080"/>
-  <color name="redbg"   value="#31191c"/>
-  <color name="green"   value="#00ff41"/>
+  <color name="red"     value="#ff1744"/>
+  <color name="redsoft" value="#ff8099"/>
+  <color name="redbg"   value="#2a2d35"/>
+  <color name="green"   value="#43f05d"/>
   <color name="mint"    value="#75D6A2"/>
   <color name="amber"   value="#FFBD66"/>
   <color name="pink"    value="#FF6B81"/>

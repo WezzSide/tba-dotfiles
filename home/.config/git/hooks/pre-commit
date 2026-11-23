@@ -4,7 +4,7 @@
 # Skip once with: SKIP_GITLEAKS=1 git commit ...   Turn off for good: git config --global --unset core.hooksPath
 if [[ -z ${SKIP_GITLEAKS:-} ]] && command -v gitleaks >/dev/null; then
     gitleaks git --staged --redact --no-banner --verbose || {
-        printf '\n\e[38;2;255;26;26m✘ gitleaks found possible secrets in the staged changes. Commit blocked.\e[0m\n' >&2
+        printf '\n\e[38;2;255;23;68m✘ gitleaks found possible secrets in the staged changes. Commit blocked.\e[0m\n' >&2
         exit 1
     }
 fi
