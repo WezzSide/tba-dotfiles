@@ -16,3 +16,5 @@
 	line-numbers-zero-style = "#5a4e50"
 [merge]
 	conflictStyle = zdiff3
+[core]
+	hooksPath = ~/.config/git/hooks

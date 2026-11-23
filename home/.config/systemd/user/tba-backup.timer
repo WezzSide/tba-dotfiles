@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily TBA // OS cloud back-up
+
+[Timer]
+OnCalendar=*-*-* 12:30
+RandomizedDelaySec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

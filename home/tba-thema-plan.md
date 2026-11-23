@@ -38,8 +38,8 @@ Bronbestanden: pakket `tba-zorin-assets` 1.1.0 (`/usr/share/tba-zorin/`, `/usr/s
 - [x] Automatisch `tba-flatpak-sync` na pakketupdate via `~/.config/systemd/user/tba-flatpak-sync.path` (uitzetten: `systemctl --user disable --now tba-flatpak-sync.path`)
 - [x] Brave: donker + eigen kleur #0a0a0a (klassiek i.p.v. GTK) via Preferences, 19-11-2026. Back-up: `~/.config/BraveSoftware/Brave-Browser/Default/Preferences.voor-tba` (terugzetten met Brave dicht)
 - [x] Qt-Flatpaks op KDE-runtime (Kdenlive, VLC, FreeCAD, Mixxx, Scribus, OpenToonz, Deskflow, EasyEffects): KDE-schema "TBA Void Black" via `~/.config/kdeglobals` + `~/.local/share/color-schemes/TBAVoidBlack.colors` en per-app overrides (QT_QPA_PLATFORMTHEME=kde, Breeze). Terug: `rm ~/.config/kdeglobals` en per app `flatpak override --user --reset <app-id>` (let op: dat wist ook de algemene TBA-override niet, die staat los)
-- [ ] Krita: schema klaargezet; in Krita kiezen via Instellingen → Thema → "TBA Void Black"
-- [ ] OBS: variant klaargezet; in OBS kiezen via Instellingen → Weergave → Thema Yami, stijl "TBA Void Black"
+- [x] Krita: schema klaargezet; in Krita kiezen via Instellingen → Thema → "TBA Void Black" — thema voorgeselecteerd via config (`kritarc` / OBS `global.ini`, 23-11-2026); nog niet visueel geverifieerd, zo niet: handmatig kiezen
+- [x] OBS: variant klaargezet; in OBS kiezen via Instellingen → Weergave → Thema Yami, stijl "TBA Void Black" — thema voorgeselecteerd via config (`kritarc` / OBS `global.ini`, 23-11-2026); nog niet visueel geverifieerd, zo niet: handmatig kiezen
 - [x] LibreOffice: weergave Donker + kleurenschema "TBA Void Black" (donkere pagina #121317). Back-up: `~/.config/libreoffice/4/user/registrymodifications.xcu.voor-tba` (terugzetten met LibreOffice dicht)
 
 ## 4. Systeemniveau (met sudo)
@@ -62,7 +62,7 @@ Zelf nalopen, en daarna aan Claude doorgeven wat niet klopt:
 - [ ] Brave en Chrome: bovenbalk #0a0a0a (zo niet: kleur zelf kiezen via "Aanpassen")
 - [ ] Obsidian: zwart canvas, rode accenten (Instellingen → Weergave → CSS-fragmenten: tba-void-black aan)
 - [ ] Een Flatpak-app (bijv. Kdenlive of VLC) en LibreOffice openen: donker in TBA-stijl
-- [ ] Krita en OBS: thema zelf kiezen (zie 3b)
+- [x] Krita en OBS: thema zelf kiezen (zie 3b) — thema voorgeselecteerd via config (`kritarc` / OBS `global.ini`, 23-11-2026); nog niet visueel geverifieerd, zo niet: handmatig kiezen
 
 Daarna (met Claude):
 - [ ] Afwijkingen oplossen; bij grote problemen terug met `dconf load / < ~/dconf-voor-tba.ini`
@@ -91,7 +91,7 @@ Daarna (met Claude):
 
 ### Accu en prestaties
 - [x] ★ **Laadlimiet 80%** (S): de firmware ondersteunt het, staat nu op 100%. `tba battery 80`
-- [ ] ★ **Accuweergave kapot** (M): de kernel 7.0.0-43 meldt geen `capacity`/`energy_full` (GNOME toont 0%). Oudere kernel proberen via GRUB → Advanced; anders BIOS-update (ASUS EZ Flash) of bugrapport bij Ubuntu
+- [x] ★ **Accuweergave kapot** (M) — opgelost: op 23-11-2026 meldt kernel 7.0.0-43 weer `capacity`/`charge_full` (70%, gezondheid 91%, 208 cycli); oorspronkelijke melding:: de kernel 7.0.0-43 meldt geen `capacity`/`energy_full` (GNOME toont 0%). Oudere kernel proberen via GRUB → Advanced; anders BIOS-update (ASUS EZ Flash) of bugrapport bij Ubuntu
 - [x] **zram i.p.v. 1,9 GB swap op schijf** (S): sneller bij grote Ollama-modellen. `sudo apt install systemd-zram-generator`
 - [x] **Docker pas starten bij gebruik** (S): scheelt ~1,5 s en geheugen. `sudo systemctl disable docker.service && sudo systemctl enable docker.socket`
 - [x] **Postfix uitzetten** als je geen lokale mail gebruikt (S, ~1 s): `sudo systemctl disable --now postfix`
@@ -101,10 +101,10 @@ Daarna (met Claude):
 - [x] ★ **Back-up van de LUKS-header** naar een USB-stick (S). Zonder header is de schijf bij beschadiging onherstelbaar: `sudo cryptsetup luksHeaderBackup /dev/nvme0n1p3 --header-backup-file luks-header.img`
   - ⚠ `~/luks-header.img` staat nog op de versleutelde schijf zelf: naar USB kopiëren, daarna `sudo shred -u ~/luks-header.img`
 - [x] ★ **Firewall aan** (S): `sudo ufw enable` (Zorin heeft ook de GUI `gufw`)
-- [ ] ★ **Back-ups** (M): Déjà Dup of restic naar externe schijf/cloud, met timer
-- [ ] Git-identiteit + commit-ondertekening met SSH-sleutel (S): `git config --global user.name/user.email`, `gpg.format ssh`
-- [ ] gitleaks als pre-commit hook tegen gelekte API-sleutels (S)
-- [ ] Secure Boot weer aan + TPM2 met pincode voor LUKS (L; geavanceerd, eerst LUKS-header back-up)
+- [ ] ★ **Back-ups** (M) — voorbereid 23-11-2026: `tba-backup` (restic via rclone naar Google Drive, scope drive.file), dagelijkse timer `tba-backup.timer` (nog niet aangezet); open: Google-login (`tba-backup setup`), `tba-backup init`, wachtwoord uit `~/.config/restic/password` buiten deze laptop bewaren, dan `systemctl --user enable --now tba-backup.timer`. Oorspronkelijk:: Déjà Dup of restic naar externe schijf/cloud, met timer
+- [x] Git-identiteit + commit-ondertekening met SSH-sleutel (S) — user.name WezzCore, sleutel `~/.ssh/id_ed25519_signing` (met wachtwoordzin), `commit.gpgsign` aan; eerste ondertekende commit vraagt eenmalig de wachtwoordzin in een dialoog (23-11-2026). Oorspronkelijk:: `git config --global user.name/user.email`, `gpg.format ssh`
+- [x] gitleaks als pre-commit hook tegen gelekte API-sleutels (S) — globale hook `~/.config/git/hooks/pre-commit` (core.hooksPath in tba.gitconfig), schakelt het lokale `.git/hooks/pre-commit` door; eenmalig overslaan: `SKIP_GITLEAKS=1 git commit` (23-11-2026)
+- [ ] Secure Boot weer aan + TPM2 met pincode voor LUKS (L — voorbereid 23-11-2026: LUKS-header op Ventoy-USB (checksum gecontroleerd), back-up initrd/crypttab, `tba-zorin-boot` 1.1.0-2 (dracut-compatibel), scripts in `system/dracut/` (README); nog niet uitgevoerd; `~/luks-header.img` nog niet geshred). Oorspronkelijk: (L; geavanceerd, eerst LUKS-header back-up)
 
 ### Branding en uiterlijk
 - [x] ★ **GRUB-thema in Pulse-stijl** (M): HUD-hoeken, schild en rode selectiebalk, passend bij het nieuwe opstartscherm — `/boot/grub/tba-void-pulse`, generator `system/grub/build-theme.py`; terug: `sudo rm /etc/default/grub.d/95-tba-pulse.cfg && sudo update-grub` (19-11-2026)
@@ -113,8 +113,8 @@ Daarna (met Claude):
 - [x] Systeemmonitor-widget op het bureaublad in TBA-stijl (M): GNOME-extensie Astra Monitor in rood of Conky-HUD — Astra Monitor in de taakbalk, TBA-kleuren (`dconf/astra-monitor.ini`); actief na opnieuw inloggen (19-11-2026)
 - [x] Wallpaper die meeloopt met de dag (S): dynamische XML-diavoorstelling van de Void-varianten — `tba wallpaper day` (nacht/ochtend/dag/avond van Void Black); terug: `tba wallpaper static` (19-11-2026)
 - [x] **Presentatiemodus** (M): één commando (`tba present`) dat voor schermdelen bij klanten naar een neutraal thema wisselt, en terug — `tba present on|off` (19-11-2026)
-- [ ] tmux of zellij met TBA-statusbalk (M)
-- [ ] SSH-login-banner (motd) met dezelfde stijl als de terminalbanner (S)
+- [x] tmux of zellij met TBA-statusbalk (M) — tmux, `~/.config/tmux/tmux.conf`; prefix + r herlaadt (23-11-2026)
+- [x] SSH-login-banner (motd) met dezelfde stijl als de terminalbanner (S) — `/etc/update-motd.d/05-tba` via `sudo system/motd/install.sh`; openssh-server staat niet geïnstalleerd, dus pas zichtbaar na installatie van sshd (23-11-2026)
 
 ### Workflow en tools
 - [x] atuin (S): versleutelde, doorzoekbare shellgeschiedenis, ook tussen apparaten — Ctrl+R; sync uit tot `atuin register` (19-11-2026)

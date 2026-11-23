@@ -1,0 +1,304 @@
+#!/usr/bin/env python3
+"""tba-ops: TBA // OS operations layer (build 2.0, slice 1).
+
+Compartmented case workspaces on the encrypted data disk, evidence intake with
+SHA-256 and a hash-chained custody log, report scaffolding and a posture check.
+Stdlib only. Root: $TBA_OPS_ROOT or ~/Data/ops.
+"""
+import argparse, datetime, getpass, hashlib, json, os, re, shutil, socket, subprocess, sys
+from pathlib import Path
+
+VERSION = "2.0.0-slice1"
+ROOT = Path(os.environ.get("TBA_OPS_ROOT", Path.home() / "Data" / "ops"))
+CASES = ROOT / "cases"
+DIRS = ["00-tasking", "10-collection", "20-evidence", "30-analysis", "40-reporting"]
+MARKINGS = ["TBA-INTERNAL", "TBA-CONFIDENTIAL", "TBA-RESTRICTED"]
+TTY = sys.stdout.isatty()
+R, G, A, D, T, Z = [(c if TTY else "") for c in (
+    "\033[38;2;255;26;26m", "\033[38;2;0;255;65m", "\033[38;2;255;189;102m",
+    "\033[38;2;90;78;80m", "\033[38;2;229;231;235m", "\033[0m")]
+
+
+def say(m): print(f"{R}›{Z} {m}")
+def ok(m): print(f"{G}✔{Z} {m}")
+def die(m, code=1): print(f"{R}✖{Z} {m}", file=sys.stderr); sys.exit(code)
+def now(): return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+def sh(*a):
+    try: return subprocess.run(a, capture_output=True, text=True, timeout=10).stdout.strip()
+    except Exception: return ""
+
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""): h.update(chunk)
+    return h.hexdigest()
+
+
+def on_luks(path):
+    """True when the filesystem holding `path` sits on a dm-crypt device."""
+    p = Path(path)
+    while not p.exists(): p = p.parent
+    src = sh("findmnt", "-no", "SOURCE", "-T", str(p))
+    return bool(src) and "crypt" in sh("lsblk", "-s", "-no", "TYPE", src).split()
+
+
+def require_root():
+    if not ROOT.is_dir(): die(f"ops root {ROOT} is missing; run: tba-ops setup")
+
+
+# ---------------------------------------------------------------- custody chain
+def entry_hash(e):
+    body = {k: v for k, v in e.items() if k != "hash"}
+    return hashlib.sha256(json.dumps(body, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def read_chain(log):
+    return [json.loads(l) for l in log.read_text().splitlines() if l.strip()] if log.exists() else []
+
+
+def append(case_dir, event, **data):
+    log = case_dir / "custody.jsonl"
+    chain = read_chain(log)
+    e = {"seq": len(chain) + 1, "ts": now(), "actor": getpass.getuser(), "host": socket.gethostname(),
+         "event": event, "data": data, "prev": chain[-1]["hash"] if chain else "0" * 64}
+    e["hash"] = entry_hash(e)
+    with open(log, "a") as f: f.write(json.dumps(e, sort_keys=True) + "\n")
+    return e
+
+
+def verify_chain(case_dir):
+    prev, bad = "0" * 64, []
+    chain = read_chain(case_dir / "custody.jsonl")
+    for i, e in enumerate(chain, 1):
+        if e.get("seq") != i or e.get("prev") != prev or entry_hash(e) != e.get("hash"): bad.append(i)
+        prev = e.get("hash")
+    return chain, bad
+
+
+# ---------------------------------------------------------------- cases
+def find_case(key):
+    require_root()
+    hits = [d for d in sorted(CASES.iterdir()) if d.is_dir() and key.upper() in d.name.upper()] if CASES.is_dir() else []
+    if len(hits) != 1: die(f"case '{key}' matches {len(hits)} workspaces" + (": " + ", ".join(h.name for h in hits) if hits else ""))
+    return hits[0], json.loads((hits[0] / "case.json").read_text())
+
+
+def cmd_init(a):
+    if not on_luks(ROOT) and os.environ.get("TBA_OPS_ALLOW_PLAIN") != "1":
+        die(f"{ROOT} is not on an encrypted (LUKS) volume. Mount the data disk, or set TBA_OPS_ALLOW_PLAIN=1 for tests.")
+    CASES.mkdir(parents=True, exist_ok=True)
+    os.chmod(ROOT, 0o700); os.chmod(CASES, 0o700)
+    ok(f"ops root ready: {ROOT} {D}(0700, encrypted: {on_luks(ROOT)}){Z}")
+
+
+def cmd_case_new(a):
+    require_root()
+    code = re.sub(r"[^A-Z0-9]+", "-", a.codename.upper()).strip("-")
+    if not code: die("codename must contain letters or digits")
+    year = datetime.date.today().year
+    n = 1 + max([int(m.group(1)) for d in CASES.iterdir() if (m := re.match(rf"TBA-{year}-(\d{{4}})-", d.name))] or [0])
+    cid = f"TBA-{year}-{n:04d}-{code}"
+    cdir = CASES / cid
+    cdir.mkdir(mode=0o700)
+    for d in DIRS: (cdir / d).mkdir(mode=0o700)
+    meta = {"id": cid, "codename": code, "client": a.client, "marking": a.marking, "status": "open",
+            "opened": now(), "lead": getpass.getuser(), "authority": a.authority, "scope": a.scope}
+    (cdir / "case.json").write_text(json.dumps(meta, indent=2) + "\n")
+    (cdir / "00-tasking" / "tasking.md").write_text(f"""---
+case: {cid}
+marking: {a.marking}
+client: {a.client}
+status: open
+opened: {meta['opened']}
+---
+# {cid} · Tasking
+
+## 1. Authority
+{a.authority}
+
+## 2. Scope (in / out)
+{a.scope}
+
+## 3. Intelligence requirements
+1.
+
+## 4. Constraints
+- Lawful basis and retention period recorded before collection starts.
+- Collection stays inside the scope above; anything outside goes back to the client first.
+""")
+    append(cdir, "case.opened", client=a.client, marking=a.marking, authority=a.authority, scope=a.scope)
+    ok(f"case opened: {T}{cid}{Z} {D}{cdir}{Z}")
+
+
+def cmd_case_list(a):
+    require_root()
+    rows = [json.loads((d / "case.json").read_text()) for d in sorted(CASES.iterdir()) if (d / "case.json").exists()]
+    if not rows: return say("no cases yet")
+    for m in rows:
+        ev = len(list((CASES / m["id"] / "20-evidence").iterdir()))
+        col = G if m["status"] == "open" else D
+        print(f"  {T}{m['id']:<34}{Z} {col}{m['status']:<7}{Z} {A}{m['marking']:<17}{Z} {D}{m['client']} · {ev} exhibit(s){Z}")
+
+
+def cmd_case_close(a):
+    cdir, meta = find_case(a.case)
+    meta.update(status="closed", closed=now())
+    (cdir / "case.json").write_text(json.dumps(meta, indent=2) + "\n")
+    append(cdir, "case.closed", reason=a.reason)
+    ok(f"case closed: {meta['id']}")
+
+
+# ---------------------------------------------------------------- evidence
+def manifest(cdir):
+    return [e for e in read_chain(cdir / "custody.jsonl") if e["event"] == "evidence.acquired"]
+
+
+def cmd_evidence_add(a):
+    cdir, meta = find_case(a.case)
+    if meta["status"] != "open": die("case is closed")
+    for src in map(Path, a.files):
+        if not src.is_file(): die(f"not a file: {src}")
+        digest = sha256(src)
+        if any(e["data"]["sha256"] == digest for e in manifest(cdir)):
+            say(f"{src.name}: already an exhibit (same SHA-256), skipped"); continue
+        eid = f"E-{len(manifest(cdir)) + 1:04d}"
+        dst = cdir / "20-evidence" / f"{eid}_{re.sub(r'[^A-Za-z0-9._-]+', '_', src.name)}"
+        shutil.copy2(src, dst)
+        if sha256(dst) != digest: dst.unlink(); die(f"{src.name}: copy does not match the original")
+        os.chmod(dst, 0o400)
+        st = src.stat()
+        append(cdir, "evidence.acquired", exhibit=eid, file=dst.name, sha256=digest, size=st.st_size,
+               original_path=str(src.resolve()), source=a.source, note=a.note,
+               original_mtime=datetime.datetime.fromtimestamp(st.st_mtime, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+        ok(f"{eid} {T}{dst.name}{Z} {D}sha256 {digest[:16]}… {st.st_size} B{Z}")
+
+
+def cmd_verify(a):
+    cdir, meta = find_case(a.case)
+    chain, bad = verify_chain(cdir)
+    fails = len(bad)
+    if bad: print(f"{R}✖{Z} custody log broken at entr{'y' if len(bad) == 1 else 'ies'} {bad}")
+    else: ok(f"custody log intact: {len(chain)} entries, head {chain[-1]['hash'][:16]}…")
+    listed = set()
+    for e in manifest(cdir):
+        d = e["data"]; f = cdir / "20-evidence" / d["file"]; listed.add(d["file"])
+        if not f.exists(): print(f"{R}✖{Z} {d['exhibit']} missing: {d['file']}"); fails += 1
+        elif sha256(f) != d["sha256"]: print(f"{R}✖{Z} {d['exhibit']} ALTERED: {d['file']}"); fails += 1
+        else: ok(f"{d['exhibit']} {d['file']}")
+    for f in sorted((cdir / "20-evidence").iterdir()):
+        if f.name not in listed: print(f"{R}✖{Z} unlogged file in evidence: {f.name}"); fails += 1
+    if not a.quiet: append(cdir, "integrity.verified", result="fail" if fails else "pass", failures=fails)
+    sys.exit(1 if fails else 0)
+
+
+def cmd_log(a):
+    cdir, _ = find_case(a.case)
+    for e in read_chain(cdir / "custody.jsonl"):
+        d = e["data"]; what = d.get("exhibit", "") + " " + d.get("file", d.get("result", d.get("reason", "") or ""))
+        print(f"  {D}{e['seq']:>3} {e['ts']}{Z} {T}{e['event']:<20}{Z} {what.strip()} {D}{e['actor']}@{e['host']} {e['hash'][:10]}{Z}")
+
+
+def cmd_report(a):
+    cdir, meta = find_case(a.case)
+    out = cdir / "40-reporting" / f"{datetime.date.today():%Y%m%d}-{a.kind}.md"
+    if out.exists(): die(f"{out.name} exists already")
+    rows = "\n".join(f"| {e['data']['exhibit']} | {e['data']['file']} | `{e['data']['sha256'][:16]}…` | {e['ts']} | {e['data'].get('source') or ''} |"
+                     for e in manifest(cdir)) or "| – | – | – | – | – |"
+    out.write_text(f"""---
+case: {meta['id']}
+type: {a.kind}
+marking: {meta['marking']}
+date: {datetime.date.today()}
+author: {getpass.getuser()}
+---
+> **{meta['marking']}** · {meta['id']} · client: {meta['client']}
+
+# 1. Bottom line up front
+
+# 2. Key judgements
+| # | Judgement | Confidence (low / moderate / high) | Based on |
+|---|---|---|---|
+| 1 | | | |
+
+# 3. Findings
+## 3.1
+
+# 4. Gaps and next collection
+
+# 5. Exhibits
+| Exhibit | File | SHA-256 | Acquired (UTC) | Source |
+|---|---|---|---|---|
+{rows}
+
+> **{meta['marking']}** · handle per case tasking · custody head `{read_chain(cdir / 'custody.jsonl')[-1]['hash'][:16]}…`
+""")
+    append(cdir, "report.drafted", file=out.name, kind=a.kind)
+    ok(f"report scaffold: {out}")
+
+
+# ---------------------------------------------------------------- posture
+def cmd_posture(a):
+    home = Path.home()
+    have = lambda t: shutil.which(t) is not None
+    active = lambda u: sh("systemctl", "is-active", u) == "active"
+    failed = [l.split()[1] if l.startswith("●") else l.split()[0] for l in
+              (sh("systemctl", "--failed", "--no-legend") + "\n" + sh("systemctl", "--user", "--failed", "--no-legend")).splitlines() if l.strip()]
+    swaps = Path("/proc/swaps").read_text().splitlines()[1:] if Path("/proc/swaps").exists() else []
+    dot = home / "tba-dotfiles"
+    checks = [  # (critical, label, pass, fix)
+        (1, "system disk encrypted (LUKS)", on_luks("/"), "reinstall with full-disk encryption"),
+        (1, "ops root on encrypted volume", ROOT.is_dir() and on_luks(ROOT), "mount the data disk, then: tba-ops setup"),
+        (1, "firewall active", active("ufw"), "sudo ufw enable"),
+        (1, "no LUKS header backup left on the disk itself", not (home / "luks-header.img").exists(), "copy to 2 USB sticks, then sudo shred -u ~/luks-header.img"),
+        (1, "backup tool installed (restic)", have("restic"), "sudo apt install restic; build 1.3 item G1"),
+        (1, "dotfiles repo has a remote", bool(sh("git", "-C", str(dot), "remote")), "gh repo create --private --source ~/tba-dotfiles --push"),
+        (0, "Secure Boot enabled", "enabled" in sh("mokutil", "--sb-state"), "enable in firmware after the header backup is off-disk"),
+        (0, "TPM 2.0 present", Path("/sys/class/tpm/tpm0").exists(), "no TPM: use a FIDO2 key for LUKS instead"),
+        (0, "swap is RAM-only (zram)", bool(swaps) and all("zram" in s for s in swaps), "sudo apt install systemd-zram-generator; remove disk swap"),
+        (0, "no SSH server listening", not active("ssh"), "sudo systemctl disable --now ssh"),
+        (0, "no failed units" + (f" ({', '.join(failed)})" if failed else ""), not failed, "systemctl --failed; fix or disable each"),
+        (0, "USB device control (usbguard)", active("usbguard"), "sudo apt install usbguard; generate policy before enabling"),
+        (0, "audit logging (auditd)", active("auditd"), "sudo apt install auditd"),
+        (0, "file encryption for hand-offs (age)", have("age"), "sudo apt install age"),
+        (0, "metadata tools (exiftool, mat2)", have("exiftool") and have("mat2"), "sudo apt install libimage-exiftool-perl mat2"),
+        (0, "local model available (ollama)", len(sh("ollama", "list").splitlines()) > 1, "ollama pull a 3B–8B model for offline analysis"),
+    ]
+    crit = warn = 0
+    print(f"{R}TBA // OS posture{Z} {D}· {socket.gethostname()} · {now()}{Z}")
+    for c, label, passed, fix in checks:
+        if passed: print(f"  {G}✔{Z} {label}")
+        elif c: crit += 1; print(f"  {R}✖{Z} {label} {D}→ {fix}{Z}")
+        else: warn += 1; print(f"  {A}!{Z} {label} {D}→ {fix}{Z}")
+    n = len(checks)
+    print(f"{D}  {n - crit - warn}/{n} pass · {crit} critical · {warn} advisory{Z}")
+    if a.json: print(json.dumps({"ts": now(), "pass": n - crit - warn, "critical": crit, "advisory": warn}))
+    sys.exit(2 if crit else 0)
+
+
+def main():
+    p = argparse.ArgumentParser(prog="tba-ops", description="TBA // OS operations layer")
+    p.add_argument("--version", action="version", version=VERSION)
+    s = p.add_subparsers(dest="cmd", required=True)
+    s.add_parser("setup", help="create the ops root on the encrypted data disk").set_defaults(fn=cmd_init)
+    c = s.add_parser("case", help="case workspaces").add_subparsers(dest="sub", required=True)
+    n = c.add_parser("new"); n.add_argument("codename"); n.add_argument("--client", required=True)
+    n.add_argument("--authority", required=True, help="who authorised the work and how (contract, engagement letter, date)")
+    n.add_argument("--scope", required=True, help="what is in and out of scope")
+    n.add_argument("--marking", choices=MARKINGS, default="TBA-CONFIDENTIAL"); n.set_defaults(fn=cmd_case_new)
+    c.add_parser("list").set_defaults(fn=cmd_case_list)
+    x = c.add_parser("close"); x.add_argument("case"); x.add_argument("--reason", default="completed"); x.set_defaults(fn=cmd_case_close)
+    e = s.add_parser("evidence", help="evidence intake").add_subparsers(dest="sub", required=True)
+    ea = e.add_parser("add"); ea.add_argument("case"); ea.add_argument("files", nargs="+")
+    ea.add_argument("--source", default=""); ea.add_argument("--note", default=""); ea.set_defaults(fn=cmd_evidence_add)
+    v = s.add_parser("verify", help="check the custody chain and every exhibit hash"); v.add_argument("case")
+    v.add_argument("--quiet", action="store_true", help="do not record this check in the log"); v.set_defaults(fn=cmd_verify)
+    l = s.add_parser("log", help="show the custody log"); l.add_argument("case"); l.set_defaults(fn=cmd_log)
+    r = s.add_parser("report", help="scaffold a report (Obsidian-ready Markdown)"); r.add_argument("case")
+    r.add_argument("--kind", default="intsum", choices=["intsum", "incident", "final"]); r.set_defaults(fn=cmd_report)
+    po = s.add_parser("posture", help="workstation readiness check"); po.add_argument("--json", action="store_true"); po.set_defaults(fn=cmd_posture)
+    a = p.parse_args(); a.fn(a)
+
+
+if __name__ == "__main__":
+    main()

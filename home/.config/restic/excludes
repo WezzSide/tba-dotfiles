@@ -1,0 +1,20 @@
+**/.cache
+**/Cache
+**/CacheStorage
+**/Code Cache
+**/GPUCache
+**/Service Worker
+**/node_modules
+**/.venv
+**/__pycache__
+**/*.tmp
+.config/BraveSoftware
+.config/google-chrome
+.config/chromium
+.config/obsidian
+.config/Code/CachedData
+.config/Code/User/workspaceStorage
+.config/discord
+.config/Slack
+.config/sublime-text/Cache
+.config/restic/password

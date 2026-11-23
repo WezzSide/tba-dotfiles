@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# TBA // OS cloud back-up: restic over rclone to Google Drive (encrypted client-side).
+# Usage: tba-backup setup | init | run | check | list | restore <snapshot> <target-dir>
+# Config: ~/.config/restic/{password,env,excludes}. Keep a copy of the password OUTSIDE this laptop.
+set -euo pipefail
+CONF=${XDG_CONFIG_HOME:-$HOME/.config}/restic
+REMOTE=${TBA_BACKUP_REMOTE:-gdrive}
+export RESTIC_REPOSITORY="rclone:$REMOTE:tba-backup/zenbook"
+export RESTIC_PASSWORD_FILE="$CONF/password"
+[[ -r $CONF/env ]] && . "$CONF/env"
+
+need_remote() {
+    rclone listremotes 2>/dev/null | grep -qx "$REMOTE:" || {
+        echo "rclone remote '$REMOTE' missing. Run: tba-backup setup" >&2; exit 2; }
+}
+case ${1:-run} in
+    setup)   # one-time Google Drive login in the browser; scope drive.file = only files created by this tool
+        rclone config create "$REMOTE" drive scope=drive.file ;;
+    init)    need_remote; restic init ;;
+    run)     need_remote
+             restic backup --one-file-system --exclude-file="$CONF/excludes" --tag tba \
+                 "$HOME/Documents" "$HOME/projects" "$HOME/Pictures" "$HOME/Downloads" "$HOME/Desktop" \
+                 "$HOME/.ssh" "$HOME/.config" "$HOME/.local/bin" "$HOME/.zshrc" "$HOME/.bashrc" "$HOME/.gitconfig"
+             restic forget --tag tba --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune ;;
+    check)   need_remote; restic check ;;
+    list)    need_remote; restic snapshots ;;
+    restore) need_remote; restic restore "${2:?snapshot id or latest}" --target "${3:?target dir}" ;;
+    *) sed -n 2,4p "$0"; exit 1 ;;
+esac

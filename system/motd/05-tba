@@ -1,0 +1,10 @@
+#!/bin/sh
+# TBA // OS login banner for SSH and console logins. Installed by system/motd/install.sh
+# to /etc/update-motd.d/05-tba. Self-contained: runs as root, no user files needed.
+R='\033[38;2;255;26;26m'; G='\033[38;2;0;255;65m'; M='\033[38;2;185;156;160m'; D='\033[38;2;90;78;80m'; B='\033[1m'; Z='\033[0m'
+up=$(uptime -p 2>/dev/null | sed 's/^up //')
+load=$(cut -d' ' -f1-3 /proc/loadavg)
+printf "\n${R}${B}  THE BLACK AGENCY${Z} ${D}// OS${Z}\n"
+printf "${D}  ─────────────────────────────${Z}\n"
+printf "  ${G}●${Z} ${M}%s${Z}  ${D}│${Z}  ${M}up %s${Z}  ${D}│${Z}  ${M}load %s${Z}\n" "$(hostname)" "$up" "$load"
+printf "  ${D}Authorised access only. Activity may be logged.${Z}\n\n"
