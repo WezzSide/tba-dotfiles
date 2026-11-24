@@ -4,18 +4,21 @@
 # Config: ~/.config/restic/{password,env,excludes}. Keep a copy of the password OUTSIDE this laptop.
 set -euo pipefail
 CONF=${XDG_CONFIG_HOME:-$HOME/.config}/restic
-REMOTE=${TBA_BACKUP_REMOTE:-gdrive}
-export RESTIC_REPOSITORY="rclone:$REMOTE:tba-backup/zenbook"
+# tba_cloud is an rclone alias (in the same rclone.conf as gdrive) rooted at the existing repository folder in the
+# BUSINESS_FILES Shared Drive; it inherits gdrive's login and scope. The alias already ends in .../zenbook.
+REMOTE=${TBA_BACKUP_REMOTE:-tba_cloud}
+LOGIN_REMOTE=${TBA_BACKUP_LOGIN_REMOTE:-gdrive}
+export RESTIC_REPOSITORY="rclone:$REMOTE:"
 export RESTIC_PASSWORD_FILE="$CONF/password"
 [[ -r $CONF/env ]] && . "$CONF/env"
 
 need_remote() {
     rclone listremotes 2>/dev/null | grep -qx "$REMOTE:" || {
-        echo "rclone remote '$REMOTE' missing. Run: tba-backup setup" >&2; exit 2; }
+        echo "rclone remote '$REMOTE' missing; it is the alias described at the top of this file" >&2; exit 2; }
 }
 case ${1:-run} in
     setup)   # one-time Google Drive login in the browser; scope drive.file = only files created by this tool
-        rclone config create "$REMOTE" drive scope=drive.file ;;
+        rclone config create "$LOGIN_REMOTE" drive scope=drive.file ;;
     init)    need_remote; restic init ;;
     run)     need_remote
              restic backup --one-file-system --exclude-file="$CONF/excludes" --tag tba \
