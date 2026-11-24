@@ -8,11 +8,17 @@ set -euo pipefail
 
 REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 CHECK=0; [[ ${1:-} == --check ]] && CHECK=1
-R=$'\e[38;2;255;23;68m' G=$'\e[38;2;67;240;93m' D=$'\e[38;2;107;114;128m' Z=$'\e[0m'
+R=$'\e[38;2;255;23;68m' G=$'\e[38;2;67;240;93m' D=$'\e[38;2;139;145;156m' Z=$'\e[0m'
 
 say() { printf '%s›%s %s\n' "$R" "$Z" "$*"; }
 ok() { printf '%s✔%s %s\n' "$G" "$Z" "$*"; }
 run() { if ((CHECK)); then printf '%s  would: %s%s\n' "$D" "$*" "$Z"; else "$@"; fi; }
+
+say "palette (tokens.json)"
+if ! "$REPO/tools/tba-tokens" lint -q; then
+    ((CHECK)) && exit 1
+    say "colour values outside tokens.json are installed as they are; fix them with tools/tba-tokens"
+fi
 
 dpkg -s tba-zorin-assets >/dev/null 2>&1 \
     || say "package tba-zorin-assets is not installed; themes, icons and wallpapers will be missing"

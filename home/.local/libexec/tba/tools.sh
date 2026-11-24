@@ -6,7 +6,7 @@
 #   tools.sh --check  list installed vs latest versions only
 set -euo pipefail
 
-R=$'\e[38;2;255;23;68m' G=$'\e[38;2;67;240;93m' D=$'\e[38;2;107;114;128m' Z=$'\e[0m'
+R=$'\e[38;2;255;23;68m' G=$'\e[38;2;67;240;93m' D=$'\e[38;2;139;145;156m' Z=$'\e[0m'
 say() { printf '%s›%s %s\n' "$R" "$Z" "$*"; }
 ok() { printf '%s✔%s %s\n' "$G" "$Z" "$*"; }
 

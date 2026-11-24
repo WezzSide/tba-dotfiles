@@ -43,7 +43,7 @@ progress_error  = { fg = "#ffbd66", bg = "#5a1220" }
 [which]
 border          = { fg = "#ff1744" }
 cand            = { fg = "#ff1744" }
-rest            = { fg = "#6b7280" }
+rest            = { fg = "#8b919c" }
 desc            = { fg = "#9ca3af" }
 separator_style = { fg = "#6b7280" }
 
@@ -53,7 +53,7 @@ rules = [
 	{ mime = "**/{audio,video}/*", fg = "#c49bff" },
 	{ mime = "**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}", fg = "#ff526f" },
 	{ mime = "**/application/{pdf,doc,rtf}", fg = "#82b7ff" },
-	{ mime = "vfs/{absent,stale}", fg = "#6b7280" },
+	{ mime = "vfs/{absent,stale}", fg = "#8b919c" },
 	{ url = "*", is = "orphan", bg = "#5a1220" },
 	{ url = "*", is = "exec", fg = "#43f05d" },
 	{ url = "*", is = "dummy", bg = "#5a1220" },

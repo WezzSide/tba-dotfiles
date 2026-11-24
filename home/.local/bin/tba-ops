@@ -16,7 +16,7 @@ MARKINGS = ["TBA-INTERNAL", "TBA-CONFIDENTIAL", "TBA-RESTRICTED"]
 TTY = sys.stdout.isatty()
 R, G, A, D, T, Z = [(c if TTY else "") for c in (
     "\033[38;2;255;23;68m", "\033[38;2;67;240;93m", "\033[38;2;255;189;102m",
-    "\033[38;2;107;114;128m", "\033[38;2;229;231;235m", "\033[0m")]
+    "\033[38;2;139;145;156m", "\033[38;2;229;231;235m", "\033[0m")]
 
 
 def say(m): print(f"{R}›{Z} {m}")

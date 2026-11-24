@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""Keep the user layer on the TBA palette (theme plan TH1, TH2).
+
+The palette source is tba-native/tokens.json. tokens.json in this repo is the copy the files were
+last generated from, so the repo stays usable on its own.
+
+  tba-tokens sync [--write] [--tokens PATH]  move every changed colour value onto its new value
+                                             (dry run by default; with unchanged tokens nothing changes)
+  tba-tokens lint [--tokens PATH] [-q]       fail on any colour value that is not in the palette, and on
+                                             a local copy that differs from the source
+
+Handles #rrggbb (and #rrggbbaa), rgb()/rgba(), ANSI 38;2;/48;2; and KDE r,g,b values.
+"""
+import argparse
+import json
+import pathlib
+import re
+import sys
+
+REPO = pathlib.Path(__file__).resolve().parent.parent
+LOCAL = REPO / "tokens.json"
+SOURCE = REPO.parent / "tba-native" / "tokens.json"
+# Notes and vendored code are not managed: they keep historical values or third-party text.
+SKIP = {"tba-thema-plan.md", "tba-reboot-handoff.md", "bash-preexec.sh"}
+
+HEX = re.compile(r"#([0-9a-fA-F]{6})((?:[0-9a-fA-F]{2})?)(?![0-9a-zA-Z_-])")
+RGB = re.compile(r"(rgba?\(\s*)(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(\s*[,)])")
+ANSI = re.compile(r"([34]8;2;)(\d{1,3});(\d{1,3});(\d{1,3})((?!\d))")
+KDE = re.compile(r"(=)(\d{1,3}),(\d{1,3}),(\d{1,3})($|,)", re.M)
+
+
+def managed_files():
+    files = [REPO / "install.sh"] + [p for d in ("home", "dconf", "apps") for p in (REPO / d).rglob("*")
+                                     if p.is_file() and not p.is_symlink()]
+    for p in sorted(files):
+        if p.name in SKIP:
+            continue
+        try:
+            yield p, p.read_text()
+        except UnicodeDecodeError:
+            continue
+
+
+def is_kde(p):
+    return p.suffix == ".colors" or p.name == "kdeglobals"
+
+
+def load(path):
+    doc = json.loads(pathlib.Path(path).read_text())
+    return {name: c["value"].lower().lstrip("#") for name, c in doc["colors"].items()}
+
+
+def rgb(h):
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def colours(text, kde):
+    """Yield (offset, rrggbb) for every colour value in text."""
+    for m in HEX.finditer(text):
+        yield m.start(), m.group(1).lower()
+    for rx in (RGB, ANSI) + ((KDE,) if kde else ()):
+        for m in rx.finditer(text):
+            t = tuple(int(x) for x in m.group(2, 3, 4))
+            if max(t) <= 255:
+                yield m.start(), "%02x%02x%02x" % t
+
+
+def recolour(text, mapping, kde):
+    def hex_sub(m):
+        new = mapping.get(m.group(1).lower())
+        if not new:
+            return m.group(0)
+        return "#" + (new.upper() if m.group(1).isupper() else new) + m.group(2)
+
+    dec = {rgb(k): rgb(v) for k, v in mapping.items()}
+
+    def dec_sub(sep):
+        def f(m):
+            t = tuple(int(x) for x in m.group(2, 3, 4))
+            if t not in dec:
+                return m.group(0)
+            return m.group(1) + sep.join(str(x) for x in dec[t]) + m.group(5)
+        return f
+
+    text = HEX.sub(hex_sub, text)
+    text = RGB.sub(dec_sub(","), text)
+    text = ANSI.sub(dec_sub(";"), text)
+    return KDE.sub(dec_sub(","), text) if kde else text
+
+
+def cmd_sync(a):
+    old, new = load(LOCAL), load(a.tokens)
+    mapping = {old[n]: new[n] for n in old.keys() & new.keys() if old[n] != new[n]}
+    for n in sorted(old.keys() - new.keys()):
+        print(f"removed from the palette: {n} #{old[n]} (files keep it; lint will report it)")
+    changed = 0
+    for p, text in managed_files():
+        out = recolour(text, mapping, is_kde(p)) if mapping else text
+        if out != text:
+            changed += 1
+            n = sum(x != y for x, y in zip(text.splitlines(), out.splitlines()))
+            print(f"{n:4d} lines  {p.relative_to(REPO)}")
+            if a.write:
+                p.write_text(out)
+    src = pathlib.Path(a.tokens).read_text()
+    if a.write and LOCAL.read_text() != src:
+        LOCAL.write_text(src)
+    print(f"{len(mapping)} value(s) changed, {changed} file(s) {'rewritten' if a.write else 'would change'}")
+    return 0
+
+
+def cmd_lint(a):
+    doc = json.loads(LOCAL.read_text())
+    # "review" colours are legacy values: allowed only in the file an exception names, never globally.
+    allowed = {c["value"].lower().lstrip("#") for c in doc["colors"].values() if c["group"] != "review"}
+    excepted = {(e["path"], e["value"].lower().lstrip("#")) for e in doc.get("exceptions", [])}
+    used, bad = set(), []
+    for p, text in managed_files():
+        rel = str(p.relative_to(REPO))
+        for off, h in colours(text, is_kde(p)):
+            if (rel, h) in excepted:
+                used.add((rel, h))
+            elif h not in allowed:
+                bad.append(f"{rel}:{text.count(chr(10), 0, off) + 1}: #{h} is not in tokens.json"
+                           + (" (legacy value without an exception for this file)" if any(h == v for _, v in excepted) else ""))
+    bad += [f"{path}: exception for #{h} no longer used; remove it from tokens.json" for path, h in sorted(excepted - used)]
+    src = pathlib.Path(a.tokens)
+    if src.exists() and json.loads(src.read_text()) != doc:
+        bad.append(f"tokens.json differs from {src}: run tba-tokens sync --write")
+    for line in bad:
+        print(line)
+    if not a.quiet or bad:
+        print(f"palette lint: {len(bad)} finding(s)")
+    return 1 if bad else 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("sync")
+    s.add_argument("--write", action="store_true")
+    s.add_argument("--tokens", default=SOURCE)
+    s.set_defaults(func=cmd_sync)
+    s = sub.add_parser("lint")
+    s.add_argument("--tokens", default=SOURCE)
+    s.add_argument("-q", "--quiet", action="store_true")
+    s.set_defaults(func=cmd_lint)
+    a = ap.parse_args()
+    return a.func(a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

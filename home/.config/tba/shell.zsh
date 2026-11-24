@@ -7,9 +7,9 @@ export TBA_ACCENT='#ff1744' TBA_STATUS='#43f05d' TBA_CANVAS='#050608'
 # --- modern replacements (only when installed)
 if command -v eza >/dev/null; then
     export EZA_COLORS="di=1;38;2;255;23;68:ex=38;2;67;240;93:ln=38;2;156;163;175:fi=38;2;229;231;235:\
-ur=38;2;156;163;175:uw=38;2;255;189;102:ux=38;2;67;240;93:ue=38;2;67;240;93:gr=38;2;107;114;128:gw=38;2;107;114;128:\
-gx=38;2;107;114;128:tr=38;2;107;114;128:tw=38;2;107;114;128:tx=38;2;107;114;128:sn=38;2;229;231;235:sb=38;2;107;114;128:\
-uu=38;2;156;163;175:un=38;2;255;189;102:da=38;2;107;114;128:hd=4;38;2;156;163;175:\
+ur=38;2;156;163;175:uw=38;2;255;189;102:ux=38;2;67;240;93:ue=38;2;67;240;93:gr=38;2;139;145;156:gw=38;2;139;145;156:\
+gx=38;2;139;145;156:tr=38;2;139;145;156:tw=38;2;139;145;156:tx=38;2;139;145;156:sn=38;2;229;231;235:sb=38;2;139;145;156:\
+uu=38;2;156;163;175:un=38;2;255;189;102:da=38;2;139;145;156:hd=4;38;2;156;163;175:\
 ga=38;2;67;240;93:gm=38;2;255;189;102:gd=38;2;255;23;68:gv=38;2;117;214;162:gt=38;2;117;214;162"
     # icons need a Nerd Font in the terminal (JetBrainsMono Nerd Font); TBA_ICONS=0 turns them off
     _eza_icons=; fc-list -q 'JetBrainsMono Nerd Font' 2>/dev/null && [[ ${TBA_ICONS:-1} != 0 ]] && _eza_icons=' --icons=auto'
@@ -30,7 +30,7 @@ if command -v fzf >/dev/null; then
     export FZF_DEFAULT_OPTS="--height=45% --layout=reverse --border=sharp --info=inline-right \
 --prompt='› ' --pointer='▌' --marker='◆' \
 --color=bg:-1,bg+:#121317,fg:#9ca3af,fg+:#e5e7eb,hl:#ff1744,hl+:#ff1744 \
---color=border:#2a2d35,prompt:#ff1744,pointer:#ff1744,marker:#43f05d,info:#6b7280,spinner:#ff1744,header:#6b7280"
+--color=border:#2a2d35,prompt:#ff1744,pointer:#ff1744,marker:#43f05d,info:#8b919c,spinner:#ff1744,header:#8b919c"
     _fd=$(command -v fd || command -v fdfind)
     if [[ -n $_fd ]]; then
         export FZF_DEFAULT_COMMAND="$_fd --type f --hidden --exclude .git"
