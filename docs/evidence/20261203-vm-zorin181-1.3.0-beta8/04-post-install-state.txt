@@ -1,0 +1,30 @@
+tba-os-desktop 1.3.0~beta8
+tba-zorin-assets 1.3.0~beta8
+tba-zorin-boot 1.3.0~beta8
+tba-zorin-defaults 1.3.0~beta8
+tba-zorin-desktop 1.3.0~beta8
+90-tba-visibility.cfg
+95-tba-pulse.cfg
+GRUB_TIMEOUT_STYLE=menu
+GRUB_TIMEOUT=5
+GRUB_THEME=/boot/grub/tba-zorin/theme.txt
+GRUB_FONT=/boot/grub/tba-zorin/unicode.pf2
+# TBA // OS Void Pulse GRUB theme (tba-dotfiles/system/grub). Remove this file + update-grub to undo.
+GRUB_THEME=/boot/grub/tba-void-pulse/theme.txt
+GRUB_GFXMODE=1920x1080,auto
+set theme=($root)/grub/tba-void-pulse/theme.txt
+  set timeout=30
+    set timeout=5
+Status: manual
+Value: /usr/share/plymouth/themes/tba-void-pulse/tba-void-pulse.plymouth
+53
+0
+fonts
+gfxblacklist.txt
+grub.cfg
+grubenv
+locale
+tba-void-pulse
+tba-zorin
+unicode.pf2
+x86_64-efi

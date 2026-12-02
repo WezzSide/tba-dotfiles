@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Drives the test VM started by tools/vm-test/run through its QMP socket.
+
+  qmp shot FILE.png          screenshot of the guest display
+  qmp key ret | esc | ctrl-alt-f3 | shift-tab ...   one key or chord (QEMU key names), repeatable
+  qmp type 'text'            types text on a US keyboard layout
+  qmp click X Y              left click at pixel X,Y of the last screenshot's size
+  qmp raw '{"execute": ...}' any QMP command
+"""
+import json, os, socket, sys, time
+from pathlib import Path
+
+W = Path(os.environ.get("TBA_VM_DIR", Path.home() / ".local/share/tba-vm/zorin181"))
+SHIFTED = dict(zip('~!@#$%^&*()_+{}|:"<>?', "`1234567890-=[]\\;',./"))
+NAMES = {" ": "spc", "-": "minus", "=": "equal", "[": "bracket_left", "]": "bracket_right", "\\": "backslash",
+         ";": "semicolon", "'": "apostrophe", ",": "comma", ".": "dot", "/": "slash", "`": "grave_accent",
+         "\n": "ret", "\t": "tab"}
+
+
+class Qmp:
+    def __init__(self):
+        self.s = socket.socket(socket.AF_UNIX)
+        self.s.connect(str(W / "qmp.sock"))
+        self.f = self.s.makefile("rw")
+        self.f.readline()
+        self.cmd("qmp_capabilities")
+
+    def cmd(self, execute, **arguments):
+        msg = {"execute": execute}
+        if arguments:
+            msg["arguments"] = arguments
+        self.f.write(json.dumps(msg) + "\n"); self.f.flush()
+        while True:
+            reply = json.loads(self.f.readline())
+            if "event" in reply:
+                continue
+            if "error" in reply:
+                sys.exit(f"qmp: {reply['error']['desc']}")
+            return reply["return"]
+
+    def keys(self, names, hold=60):
+        self.cmd("send-key", keys=[{"type": "qcode", "data": n} for n in names], **{"hold-time": hold})
+        time.sleep(hold / 1000 + 0.04)
+
+
+def qcodes(ch):
+    if ch in SHIFTED:
+        return ["shift", *qcodes(SHIFTED[ch])]
+    if ch.isupper():
+        return ["shift", ch.lower()]
+    return [NAMES.get(ch, ch)]
+
+
+def main():
+    if len(sys.argv) < 2:
+        sys.exit(__doc__)
+    q, verb, args = Qmp(), sys.argv[1], sys.argv[2:]
+    if verb == "shot":
+        out = Path(args[0]).resolve()
+        q.cmd("screendump", filename=str(out), format="png")
+    elif verb == "key":
+        for chord in args:
+            q.keys(chord.split("-"))
+    elif verb == "type":
+        for ch in args[0]:
+            q.keys(qcodes(ch))
+    elif verb == "click":
+        from PIL import Image
+        x, y = int(args[0]), int(args[1])
+        probe = W / ".size.png"
+        q.cmd("screendump", filename=str(probe), format="png")
+        w, h = Image.open(probe).size
+        pos = [{"type": "abs", "data": {"axis": "x", "value": round(x * 32767 / w)}},
+               {"type": "abs", "data": {"axis": "y", "value": round(y * 32767 / h)}}]
+        q.cmd("input-send-event", events=pos); time.sleep(0.15)
+        for down in (True, False):
+            q.cmd("input-send-event", events=[{"type": "btn", "data": {"down": down, "button": "left"}}])
+            time.sleep(0.08)
+    elif verb == "raw":
+        msg = json.loads(args[0])
+        print(json.dumps(q.cmd(msg["execute"], **msg.get("arguments", {})), indent=1))
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main()

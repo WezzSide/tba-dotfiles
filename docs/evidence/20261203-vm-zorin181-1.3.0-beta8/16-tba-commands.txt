@@ -1,0 +1,46 @@
+/home/tester/.local/bin/tba
+1.3.0~beta8
+---
+[38;2;255;23;68m›[0m gtk-theme: [38;2;229;231;235m'TBA-Void-Black'[0m
+[38;2;255;23;68m›[0m icon-theme: [38;2;229;231;235m'TBA-Void-Black'[0m
+[38;2;255;23;68m›[0m cursor-theme: [38;2;229;231;235m'TBA-Void-Black'[0m
+[38;2;255;23;68m›[0m shell: [38;2;229;231;235m'TBA-Void-Black-Shell'[0m
+[38;2;255;23;68m›[0m wallpaper: [38;2;229;231;235m'file:///usr/share/backgrounds/Zorin-Dark.jpg'[0m
+---
+[38;2;255;23;68m›[0m boot screen: [38;2;229;231;235mtba-void-pulse[0m  [38;2;139;145;156m(/usr/share/plymouth/themes/tba-void-pulse/tba-void-pulse.plymouth)[0m
+[38;2;67;240;93m✔[0m initramfs contains it
+---
+TBA // OS posture · tba-vm · 2026-12-02T23:34:22Z
+  ✔ system disk encrypted (LUKS)
+  ✖ ops root on encrypted volume → mount the data disk, then: tba-ops setup
+  ✔ firewall active
+  ✔ no LUKS header backup left on the disk itself
+  ✖ backup tool installed (restic) → sudo apt install restic; build 1.3 item G1
+  ✔ user-layer links resolve
+  ✖ daily backup timer active → systemctl --user enable --now tba-backup.timer
+  ✖ last backup under 48 h old (none recorded) → tba-backup run; journalctl --user -u tba-backup
+  ✖ dotfiles repo has a remote → gh repo create --private --source ~/tba-dotfiles --push
+  ✔ Secure Boot enabled
+  ! TPM 2.0 present → no TPM: use a FIDO2 key for LUKS instead
+  ! swap is RAM-only (zram) → sudo apt install systemd-zram-generator; remove disk swap
+  ! no SSH server listening → sudo systemctl disable --now ssh
+  ✔ no failed units
+  ! USB device control (usbguard) → sudo apt install usbguard; generate policy before enabling
+  ! audit logging (auditd) → sudo apt install auditd
+  ! file encryption for hand-offs (age) → sudo apt install age
+  ! metadata tools (exiftool, mat2) → sudo apt install libimage-exiftool-perl mat2
+  ! local model available (ollama) → ollama pull a 3B–8B model for offline analysis
+  6/19 pass · 5 critical · 8 advisory
+---
+[38;2;67;240;93m✔[0m astra-monitor v62 [38;2;139;145;156m(current)[0m
+[38;2;139;145;156m  would: /home/tester/.local/bin/tba wallpaper day[0m
+[38;2;255;23;68m›[0m caches and services
+[38;2;139;145;156m  would: systemctl --user daemon-reload[0m
+[38;2;139;145;156m  would: systemctl --user enable --now tba-flatpak-sync.path[0m
+[38;2;139;145;156m  would: systemctl --user enable --now tba-backup.timer[0m
+[38;2;139;145;156m  would: systemctl --user enable --now tba-update-check.timer[0m
+[38;2;67;240;93m✔[0m check done, nothing changed
+
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.

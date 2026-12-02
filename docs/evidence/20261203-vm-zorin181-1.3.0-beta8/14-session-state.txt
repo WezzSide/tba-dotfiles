@@ -1,0 +1,62 @@
+org.gnome.desktop.interface gtk-theme = 'TBA-Void-Black'
+org.gnome.desktop.interface icon-theme = 'TBA-Void-Black'
+org.gnome.desktop.interface cursor-theme = 'TBA-Void-Black'
+org.gnome.desktop.interface color-scheme = 'prefer-dark'
+org.gnome.desktop.interface font-name = 'Cantarell 11'
+org.gnome.desktop.sound theme-name = 'TBA'
+org.gnome.desktop.background picture-uri-dark = 'file:///usr/share/backgrounds/Zorin-Dark.jpg'
+org.gnome.shell.extensions.user-theme name = 'TBA-Void-Black-Shell'
+org.gnome.shell enabled-extensions = ['drive-menu@gnome-shell-extensions.gcampax.github.com', 'user-theme@gnome-shell-extensions.gcampax.github.com', 'x11gestures@joseexposito.github.io', 'zorin-appindicator@zorinos.com', 'zorin-desktop-icons@zorinos.com', 'zorin-menu@zorinos.com', 'zorin-printers@zorinos.com', 'zorin-taskbar@zorinos.com', 'zorin-tiling-shell@zorinos.com', 'monitor@astraext.github.io']
+
+total 92
+drwxr-x--- 16 tester tester 4096 dec  3 00:31 .
+drwxr-xr-x  3 root   root   4096 dec  3 00:02 ..
+-rw-------  1 tester tester    8 dec  3 00:22 .bash_history
+-rw-r--r--  1 tester tester  220 dec  3 00:02 .bash_logout
+-rw-r--r--  1 tester tester 3973 dec  3 00:31 .bashrc
+drwx------ 11 tester tester 4096 dec  3 00:32 .cache
+drwxr-xr-x 28 tester tester 4096 dec  3 00:32 .config
+-rw-rw-r--  1 tester tester    0 dec  3 00:25 dconf-voor-tba.ini
+drwxr-xr-x  2 tester tester 4096 dec  3 00:31 Desktop
+drwxr-xr-x  2 tester tester 4096 dec  3 00:31 Documents
+drwxr-xr-x  2 tester tester 4096 dec  3 00:31 Downloads
+-rw-rw-r--  1 tester tester   46 dec  3 00:31 .gitconfig
+-rw-r--r--  1 tester tester    5 dec  3 00:02 .hidden
+-rw-r--r--  1 tester tester   87 dec  3 00:02 .inputrc
+drwx------  6 tester tester 4096 dec  3 00:31 .local
+drwxr-xr-x  2 tester tester 4096 dec  3 00:31 Music
+drwxr-xr-x  2 tester tester 4096 dec  3 00:31 Pictures
+-rw-r--r--  1 tester tester  807 dec  3 00:02 .profile
+drwxr-xr-x  2 tester tester 4096 dec  3 00:31 Public
+drwx------  2 tester tester 4096 dec  3 00:22 .ssh
+-rw-r--r--  1 tester tester    0 dec  3 00:21 .sudo_as_admin_successful
+drwxrwxr-x  2 tester tester 4096 dec  3 00:25 tba
+drwxrwxr-x  8 tester tester 4096 dec  3 00:25 tba-dotfiles
+lrwxrwxrwx  1 tester tester   48 dec  3 00:31 tba-thema-plan.md -> /home/tester/tba-dotfiles/home/tba-thema-plan.md
+drwxr-xr-x  2 tester tester 4096 dec  3 00:31 Templates
+drwxr-xr-x  2 tester tester 4096 dec  3 00:31 Videos
+tools
+XDG=tty
+Desktop=
+Type=wayland
+dec 03 00:31:07 tba-vm gnome-session-binary[2549]: GnomeDesktop-WARNING: Could not create transient scope for PID 2827: GDBus.Error:org.freedesktop.DBus.Error.UnixProcessIdUnknown: Failed to set unit properties: No such process
+dec 03 00:31:07 tba-vm gnome-shell[2582]: Gio.UnixInputStream has been moved to a separate platform-specific library. Please update your code to use GioUnix.InputStream instead.
+dec 03 00:31:09 tba-vm gnome-shell[2582]: Trying to set label on QuickToggle. Use title instead.
+dec 03 00:31:11 tba-vm gsd-media-keys[2721]: Failed to grab accelerator for keybinding settings:hibernate
+dec 03 00:31:11 tba-vm gsd-media-keys[2721]: Failed to grab accelerator for keybinding settings:playback-repeat
+dec 03 00:31:12 tba-vm gnome-session-binary[2549]: WARNING: Could not retrieve current screensaver active state: Timeout was reached
+dec 03 00:31:25 tba-vm org.gnome.NautilusPreviewer[3574]: libEGL warning: failed to get driver name for fd -1
+dec 03 00:31:26 tba-vm org.gnome.NautilusPreviewer[3574]: libEGL warning: MESA-LOADER: failed to retrieve device information
+dec 03 00:31:26 tba-vm org.gnome.NautilusPreviewer[3574]: libEGL warning: failed to get driver name for fd -1
+dec 03 00:31:28 tba-vm org.gnome.NautilusPreviewer[3574]: MESA: error: ZINK: failed to choose pdev
+dec 03 00:31:28 tba-vm org.gnome.NautilusPreviewer[3574]: libEGL warning: egl: failed to create dri2 screen
+dec 03 00:31:28 tba-vm org.gnome.NautilusPreviewer[3574]: libEGL warning: egl: failed to create dri2 screen
+dec 03 00:31:28 tba-vm org.gnome.NautilusPreviewer[3574]: libEGL warning: DRI2: failed to create screen
+dec 03 00:31:28 tba-vm org.gnome.NautilusPreviewer[3574]: libEGL warning: egl: failed to create dri2 screen
+dec 03 00:31:28 tba-vm org.gnome.NautilusPreviewer[3574]: libEGL warning: DRI2: failed to create screen
+dec 03 00:31:01 tba-vm gdm-password][2363]: gkr-pam: unable to locate daemon control file
+dec 03 00:31:02 tba-vm gdm3[1602]: Gdm: on_display_added: assertion 'GDM_IS_REMOTE_DISPLAY (display)' failed
+dec 03 00:31:03 tba-vm systemd[2377]: Failed to start app-gnome-gnome\x2dkeyring\x2dpkcs11-2565.scope - Application launched by gnome-session-binary.
+dec 03 00:31:03 tba-vm systemd[2377]: Failed to start app-gnome-gnome\x2dkeyring\x2dsecrets-2564.scope - Application launched by gnome-session-binary.
+dec 03 00:31:03 tba-vm systemd[2377]: Failed to start app-gnome-xdg\x2duser\x2ddirs-2583.scope - Application launched by gnome-session-binary.
+dec 03 00:31:11 tba-vm gdm3[1602]: Gdm: on_display_removed: assertion 'GDM_IS_REMOTE_DISPLAY (display)' failed

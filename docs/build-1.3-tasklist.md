@@ -267,6 +267,7 @@ Before any item here: phase 1 done, fallback kernel present, and this check list
 
 - [ ] **I1** `tba-zorin-*` 1.3.0 and `tba-os-desktop` 1.3.0 built from the repo (M, P0). Done when `apt install ./dist/*.deb` works on a clean Zorin 18.1 VM.
   - Note 2 December: built as `1.3.0~beta1`. `packaging/test-install.sh` installs and removes all five in a clean Ubuntu 24.04 container without errors (`docs/evidence/20261202-container-install-1.3.0-beta1.log`). A Zorin 18.1 VM and a real boot are still open, so this stays unticked.
+  - Note 3 December (beta8): installed on a clean Zorin 18.1 VM with Secure Boot and LUKS (`tools/vm-test/`). Install, GRUB, the passphrase prompt, login, first-login setup, recovery and the fallback kernel work. Eight findings, the first being that Escape at the Pulse passphrase prompt shows the passphrase in clear text; see `docs/evidence/20261203-vm-zorin181-1.3.0-beta8/README.md`. Unticked until those are judged and removal and the upgrade path are tested.
 - [x] **N12 Rebuild the defaults against Zorin 18.1** (S): `build-report.json` records a Zorin 17.3 image. Done when the new report names 18.1 and lists the same session names.
   - Result 2 December: the report names Zorin OS 18.1, session `zorin` / `zorin:GNOME`, 16 effective-default checks. The builder needed a fix for a malformed schema file that Zorin 18 ships.
 - [ ] **I2** Apply decision D-3 (S, P1). Expected saving about 75 MB.
