@@ -4,6 +4,15 @@ All five packages (`tba-zorin-assets`, `tba-zorin-boot`, `tba-zorin-defaults`, `
 `tba-zorin-desktop`) share the version in `VERSION`. Releases are at
 <https://github.com/WezzSide/tba-releases/releases>.
 
+## 1.3.0~beta2 (2026-12-02)
+
+Not installed or boot-tested on any machine yet.
+
+- Six new cursor shapes: help, context menu, copy, alias, cell and vertical text.
+- The `wait` cursor is animated.
+- `tools/contact-sheet` writes `preview/contact-sheet.png` for a visual check of the artwork.
+- A logotype candidate is in `design/v2/logotype`; no surface uses it yet.
+
 ## 1.3.0~beta1 (2026-12-02)
 
 Not installed or boot-tested on any machine yet.

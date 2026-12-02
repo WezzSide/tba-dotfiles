@@ -27,7 +27,7 @@ Void Black is the default profile. It uses a 4K vector wallpaper, near-black sur
 | Lock-screen artwork | **3 PNGs + 3 SVGs** at **3840 × 2160**. Artwork for manual use; lock-screen integration is not forced. |
 | Brand identity | Three sets of transparent companion marks, wordmarks, horizontal lockups, avatars, and icon catalogues in SVG/PNG. Includes design tokens. |
 | Icons | **48 distinct pictograms** in each colourway, expanded to **573 theme SVG files** through desktop/application aliases and symbolic variants. Missing icons inherit from Adwaita/hicolor. |
-| Cursors | **3 cursor themes**, with **14 distinct shapes**, 24/32/48/64 px images and standard aliases. **180 Xcursor files** in total. Wait/progress shapes are static. |
+| Cursors | **3 cursor themes**, with **20 distinct shapes**, 24/32/48/64 px images and standard aliases. **288 Xcursor files** across the four themes. `wait` is animated; `progress` is static. |
 | Application styling | Three optional GTK 3 themes built on the desktop's embedded Adwaita dark widget base. |
 | Shell styling | Three optional GNOME Shell styles. These are version-sensitive prototypes pending a live target-system check. |
 | Terminal presets | GNOME Terminal, Kitty, Foot and Starship configurations in all three palettes: **12 configuration files**. |

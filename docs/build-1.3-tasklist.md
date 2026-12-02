@@ -219,7 +219,8 @@ Before any item here: phase 1 done, fallback kernel present, and this check list
   - Do: regenerate the gap list with the script from the 2 December inspection (visible `.desktop` files against `scalable/apps`), sort by dash and menu favourites, then the 43 Flatpak apps.
   - Done when: coverage ≥ 50 % of visible launchers (91 of 181).
 - [ ] **C3** Mimetype icons in `scalable/mimetypes` (M, P1)
-- [ ] **C4** Cursor sizes 24/32/48/64, extra cursors, animated `wait` (S, P1). Today: 24/32/48, static.
+- [x] **C4** Cursor sizes 24/32/48/64, extra cursors, animated `wait` (S, P1). Today: 24/32/48, static.
+  - Result 2 December (beta2): six shapes added (`help`, `context-menu`, `copy`, `alias`, `cell`, `vertical-text`) and `wait` is a 12-frame animation at 70 ms. 72 cursor files per theme. Checked as rendered images and by parsing the file; not tried as a live pointer.
   - Note 2 December: 64 px added, so the Xcursor files hold 24/32/48/64. Still open: the extra shapes and an animated `wait`.
 - [x] **C5** Sound events: bell, screen-capture, camera-shutter, power-plug, power-unplug, battery-low, battery-caution, device-added, device-removed, trash-empty, audio-volume-change, dialog-error (M, P1). `.oga`, −16 LUFS, ≤ 400 ms.
   - Result 2 December: twelve cues added to the generator (bell, screen-capture, camera-shutter, power-plug, power-unplug, battery-low, battery-caution, device-added, device-removed, trash-empty, audio-volume-change, dialog-error), each 0.12 to 0.40 s. They are WAV like the first six, not `.oga`, and sit at the existing cues' quiet level (peaks about −20 dBFS), not −16 LUFS. Nobody has listened to them yet.

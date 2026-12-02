@@ -269,7 +269,7 @@ Third-party app names identify aliases only; their official logos are not
 reproduced. SVG files are scalable from 16 to 512 px.
 
 The optional cursor set in `cursors/` uses the same profile accent and contains
-24, 32 and 48 px raster representations in each Xcursor file. Cursor source SVGs
+24, 32, 48 and 64 px raster representations in each Xcursor file; `wait` is animated. Cursor source SVGs
 are in `cursor-source/`. Activation is manual; default installation does not
 change the pointer. On GNOME, select `{theme}` as the cursor theme using a
 compatible appearance tool, or inspect your current value and use:
@@ -769,7 +769,25 @@ CURSORS = {
  "nesw-resize": '<path d="M54 10H31l7 7-21 21-7-7v23h23l-7-7 21-21 7 7Z"/>',
  "zoom-in": '<circle cx="27" cy="26" r="16" fill="none" stroke-width="5"/><path d="m39 39 16 16M18 26h18M27 17v18" fill="none" stroke-width="5"/>',
  "zoom-out": '<circle cx="27" cy="26" r="16" fill="none" stroke-width="5"/><path d="m39 39 16 16M18 26h18" fill="none" stroke-width="5"/>',
+ # the small pointer of "progress" with a badge at the lower right
+ "help": '<path d="M9 6v36l9-9 8 16 7-4-8-15h14Z"/><path d="M40 41a7 7 0 1 1 10 6q-3 2-3 5" fill="none" stroke-width="4"/><circle cx="47" cy="58" r="2.5"/>',
+ "context-menu": '<path d="M9 6v36l9-9 8 16 7-4-8-15h14Z"/><path d="M40 37h18M40 46h18M40 55h18" fill="none" stroke-width="4"/>',
+ "copy": '<path d="M9 6v36l9-9 8 16 7-4-8-15h14Z"/><path d="M48 36v20M38 46h20" fill="none" stroke-width="5"/>',
+ "alias": '<path d="M9 6v36l9-9 8 16 7-4-8-15h14Z"/><path d="M39 56q0-13 15-13m-6-7 7 7-7 7" fill="none" stroke-width="4"/>',
+ "cell": '<path d="M26 8h12v18h18v12H38v18H26V38H8V26h18Z"/>',
+ "vertical-text": '<path d="M9 22v20M9 32h46M55 22v20" fill="none" stroke-width="5"/>',
 }
+# "wait" turns: the arc is redrawn at each step, ring and hands stay put.
+WAIT_FRAMES = 12
+WAIT_DELAY_MS = 70
+WAIT_ARC = '<path d="M32 12a20 20 0 0 1 20 20" fill="none" stroke-width="5"/>'
+POINTER_HOTSPOT = {"progress", "help", "context-menu", "copy", "alias"}
+
+
+def cursor_hotspot(name):
+    if name == "left_ptr": return (12, 8)
+    if name == "hand2": return (26, 13)
+    return (9, 6) if name in POINTER_HOTSPOT else (32, 32)
 CURSOR_ALIASES = {
  "left_ptr":["default","arrow","top_left_arrow","left-arrow"],
  "hand2":["pointer","hand","pointing_hand","link"],
@@ -781,13 +799,17 @@ CURSOR_ALIASES = {
  "ns-resize":["sb_v_double_arrow","v_double_arrow","size_ver","row-resize","n-resize","s-resize","top_side","bottom_side"],
  "nwse-resize":["size_fdiag","bottom_right_corner","top_left_corner"],
  "nesw-resize":["size_bdiag","bottom_left_corner","top_right_corner"],
+ "help":["question_arrow","whats_this","left_ptr_help"],
+ "copy":["dnd-copy"], "alias":["dnd-link"], "cell":["plus"],
 }
 
 
 def build_cursor_sources():
     for key,p in PROFILES.items():
         theme = p.get("theme", f"TBA-{p['title']}")
-        for name,drawing in CURSORS.items():
+        frames = {f"wait-{i:02d}": CURSORS["wait"].replace(WAIT_ARC, f'<g transform="rotate({i*360//WAIT_FRAMES} 32 32)">{WAIT_ARC}</g>')
+                  for i in range(WAIT_FRAMES)}
+        for name,drawing in {**CURSORS, **frames}.items():
             # A wide outer outline keeps the pointer visible on light and dark UI.
             outlined=re.sub(r'stroke-width="(\d+)"',lambda m:f'stroke-width="{int(m.group(1))+3}"',drawing)
             group=f'<g fill="{TEXT}" stroke="{BG}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">{outlined}</g><g fill="{p["accent"]}" stroke="{p["accent"]}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">{drawing}</g>'
@@ -805,27 +827,30 @@ def png_export(source: Path, output: Path, width: int):
         raise RuntimeError(f"SVG render failed for {source.name}: {proc.stderr[-500:]}")
 
 
-def xcursor(image_path: Path, output: Path, hotspot):
+def xcursor(image_paths, output: Path, hotspot, delay_ms=0):
+    """Write an Xcursor file with every size; several images make an animation at delay_ms per frame."""
     from PIL import Image
+    if isinstance(image_paths, (str, Path)): image_paths=[image_paths]
     sizes=[24,32,48,64]
-    chunks=[]
-    im=Image.open(image_path).convert("RGBA")
+    chunks=[]   # (size, bytes); frames of one size must follow each other
     for size in sizes:
-        image=im.resize((size,size),getattr(Image,"Resampling",Image).LANCZOS)
-        pixels=[]
-        data=image.get_flattened_data() if hasattr(image,"get_flattened_data") else image.getdata()
-        for r,g,b,a in data:
-            r=(r*a+127)//255;g=(g*a+127)//255;b=(b*a+127)//255
-            pixels.append((a<<24)|(r<<16)|(g<<8)|b)
-        xhot=min(size-1,round(hotspot[0]*size/64)); yhot=min(size-1,round(hotspot[1]*size/64))
-        header=struct.pack("<9I",36,0xfffd0002,size,1,size,size,xhot,yhot,0)
-        chunks.append(header+struct.pack(f"<{len(pixels)}I",*pixels))
-    position=16+12*len(sizes)
+        for image_path in image_paths:
+            im=Image.open(image_path).convert("RGBA")
+            image=im.resize((size,size),getattr(Image,"Resampling",Image).LANCZOS)
+            pixels=[]
+            data=image.get_flattened_data() if hasattr(image,"get_flattened_data") else image.getdata()
+            for r,g,b,a in data:
+                r=(r*a+127)//255;g=(g*a+127)//255;b=(b*a+127)//255
+                pixels.append((a<<24)|(r<<16)|(g<<8)|b)
+            xhot=min(size-1,round(hotspot[0]*size/64)); yhot=min(size-1,round(hotspot[1]*size/64))
+            header=struct.pack("<9I",36,0xfffd0002,size,1,size,size,xhot,yhot,delay_ms)
+            chunks.append((size,header+struct.pack(f"<{len(pixels)}I",*pixels)))
+    position=16+12*len(chunks)
     toc=[]
-    for size,chunk in zip(sizes,chunks):
+    for size,chunk in chunks:
         toc.append(struct.pack("<3I",0xfffd0002,size,position));position+=len(chunk)
     output.parent.mkdir(parents=True,exist_ok=True)
-    output.write_bytes(struct.pack("<4I",0x72756358,16,0x00010000,len(sizes))+b"".join(toc)+b"".join(chunks))
+    output.write_bytes(struct.pack("<4I",0x72756358,16,0x00010000,len(chunks))+b"".join(toc)+b"".join(c for _,c in chunks))
 
 
 def build_rasters_and_cursors():
@@ -840,8 +865,11 @@ def build_rasters_and_cursors():
             folder=ROOT / "icons" / p.get("theme", f"TBA-{p['title']}")
             png=folder/f"cursor-source/{name}.png"
             png_export(folder/f"cursor-source/{name}.svg",png,128)
-            hotspot=(12,8) if name=="left_ptr" else ((9,6) if name=="progress" else ((26,13) if name=="hand2" else (32,32)))
-            xcursor(png,folder/f"cursors/{name}",hotspot)
+            images=png
+            if name=="wait":
+                images=[folder/f"cursor-source/wait-{i:02d}.png" for i in range(WAIT_FRAMES)]
+                for image in images: png_export(image.with_suffix(".svg"),image,128)
+            xcursor(images,folder/f"cursors/{name}",cursor_hotspot(name),WAIT_DELAY_MS if name=="wait" else 0)
             for alias in CURSOR_ALIASES.get(name,[]):
                 shutil.copyfile(folder/f"cursors/{name}",folder/f"cursors/{alias}")
         png_export(ROOT/f"boot/{key}/splash.svg",ROOT/f"boot/{key}/splash-1920.png",1920)
