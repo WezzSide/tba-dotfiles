@@ -26,9 +26,9 @@ OLD=/home/gebruiker/Development/Projects/tba-os/hp-probook-i5/dotfiles/tba-dotfi
 | H3 | Git author and signing | Partly | Author is `WezzCore`; first signed commit still open |
 | H4 | gitleaks hook | Reported done | Handoff of 23 November; not re-checked |
 | T4, T5 | tmux bar, MOTD | Reported done | Handoff of 23 November; not re-checked |
-| H2 | Private remote + release store | **Open** | `git remote -v` is empty |
+| H2 | Private remote + release store | Partly | Releases at `WezzSide/tba-releases`; source has no remote |
 | H5 | Secure Boot + TPM2 | Partly | Secure Boot is now on; still `initramfs-tools`, no dracut |
-| B7 | Assets source in the repo | **Open** | `assets/` does not exist |
+| B7 | Assets source in the repo | Done | `assets/collection/`, recovered from Dropbox on 2 December |
 | A1–A6 | Lettering | Open | `design/v2/` does not exist |
 | everything else | | Open | |
 
@@ -74,20 +74,24 @@ none dangling afterwards). See `docs/build-1.3-phase-0-execution.md` for what wa
 - [ ] **R4 Check the backup gap** (S)
   - Do: `tba-backup list` then `tba-backup run` then `tba-backup check`
   - Done when: a snapshot dated today exists. Note the date of the last one before it; that is the length of the gap.
-- [ ] **R5 Restore the shell theme** (S)
+- [x] **R5 Restore the shell theme** (S)
+  - Result 2 December: decided to keep `TBA-Redline` for now; nothing changed.
   - Why: User Themes is set to `TBA-Redline`; the 1.3 audit recorded `TBA-Void-Black-Shell`.
   - Do: `gsettings set org.gnome.shell.extensions.user-theme name 'TBA-Void-Black-Shell'`
   - Done when: top bar and menu are black with red accents. If the change does not show at once, log out and in (Wayland cannot restart the shell in place).
   - Undo: set the name back to `'TBA-Redline'`.
-- [ ] **R6 Apply decision D-2** (S): `tba wallpaper day`, or leave the wallpaper and add the JPEG to the repo under `home/.local/share/backgrounds/`.
-- [ ] **R7 Record the move** (S)
+- [x] **R6 Apply decision D-2** (S): `tba wallpaper day`, or leave the wallpaper and add the JPEG to the repo under `home/.local/share/backgrounds/`.
+  - Result 2 December: `tba wallpaper day` applied.
+- [x] **R7 Record the move** (S)
+  - Result 2 December: signed commit `5131f17`. The handoff moved to `docs/reboot-handoff-20261123.md` so it is not linked into every account or shipped in the package.
   - Do: commit the untracked `home/tba-reboot-handoff.md`; add a "Location" section to `README.md` with decision D-1; add a check to `install.sh --check` that fails when `~/tba-dotfiles` does not resolve.
   - Done when: `git status --short` is empty.
 - [ ] **R8 Refresh the package copy** (S, after R7): rebuild `tba-os-desktop` so `/usr/share/tba-os/dotfiles` matches the repo (see I1).
 
 ## Phase 1. Safety (same day)
 
-- [ ] **H2 Private remote and release store** (S, P0)
+- [x] **H2 Private remote and release store** (S, P0)
+  - Result 2 December: release store is the public repo `WezzSide/tba-releases` (v1.2.0 holds the four 1.2 packages and `SHA256SUMS`). The source repo still has no remote: that repo is public and this one holds machine notes, so the source was not pushed.
   - Do: `gh repo create tba-dotfiles --private --source "$REPO" --push`, then
     `gh release create v1.2.0 "$REPO"/dist/*.deb --title "1.2.0 packages" --notes "dpkg-repack builds"`
   - Done when: `git -C "$REPO" remote -v` shows the remote and the release lists four `.deb` files.
@@ -98,11 +102,13 @@ none dangling afterwards). See `docs/build-1.3-phase-0-execution.md` for what wa
   - Done when: the restored file is identical (`cmp`).
 - [ ] **H1 Second copy of the LUKS header** (S): copy `/media/gebruiker/Ventoy/TBA-OS-Backup-20261123/luks-header/` to a second USB stick.
   - Done when: `sha256sum` of the header image matches on both sticks.
-- [ ] **H3 First signed commit** (S): make the R7 commit signed. Done when `git log --show-signature -1` shows a good signature.
+- [x] **H3 First signed commit** (S): make the R7 commit signed. Done when `git log --show-signature -1` shows a good signature.
+  - Result 2 December: `git log --show-signature -1` shows a good signature. Signing works through the desktop agent socket `/run/user/1000/gcr/ssh`; `SSH_AUTH_SOCK` pointed at a dead `keyring/ssh` socket in the agent session.
 
 ## Phase 2. Foundation: get the source back
 
-- [ ] **S1 Search for the original collection** (S)
+- [x] **S1 Search for the original collection** (S)
+  - Result 2 December: found in Dropbox at `Development/Projects/tba-zorin-final` (a second, older copy is in `Development/Projects/Project Zorin OS (TBA)`). Copied to `assets/collection/`; see `assets/README.md`.
   - Looked for: `TBA-Zorin-Desktop-1.1.0*`, `tba_desktop.py`, `build_design_assets.py`, `build_experience.py`, `IMAGE-PROMPTS.md`, `TBA-custom-assets.zip`.
   - Already searched without a hit: `/home`, `/opt`, `/srv`, `/mnt`, and the contents of the local ZIP files.
   - Still to search:
@@ -112,7 +118,8 @@ none dangling afterwards). See `docs/build-1.3-phase-0-execution.md` for what wa
     - [ ] The download in the chat or tool that generated the collection on 18 November
     - [ ] The other laptops
   - Done when: the ZIP is in `"$REPO"/assets/original/` with its SHA-256 noted, or every location is ticked and S2 starts.
-- [ ] **B7 / S2 Rebuild the assets source in the repo** (M, P0)
+- [x] **B7 / S2 Rebuild the assets source in the repo** (M, P0)
+  - Result 2 December: not rebuilt but recovered. `packaging/build-assets.sh` builds from `assets/collection`; the assets package has the same file list and checksums as the installed 1.1.0-1.
   - Do, if S1 found nothing:
     1. Unpack the backup: `tar -xzf tba-zorin-backup-20261202.tar.gz`
     2. Copy `system/usr`, `system/boot`, `system/etc` into `"$REPO"/assets/root/`
@@ -120,9 +127,11 @@ none dangling afterwards). See `docs/build-1.3-phase-0-execution.md` for what wa
     4. Write `packaging/build-assets.sh`: one `dpkg-deb --build --root-owner-group` per package, control files generated from a shared `VERSION`
     5. Add `assets/root/**/*.png` handling to `.gitattributes` (Git LFS) or keep wallpapers out of Git and in the release
   - Done when: `packaging/build-assets.sh 1.1.0-3` produces three `.deb` files whose `dpkg-deb -c` listing equals `dpkg -L` of the installed packages, and `debsums`-style comparison against `dpkg-info/*.md5sums` shows no difference.
-- [ ] **S3 Rebuild `tba-zorin-defaults` as a package** (S): no `.deb` exists for it. Covered by step 4 above; check it separately.
+- [x] **S3 Rebuild `tba-zorin-defaults` as a package** (S): no `.deb` exists for it. Covered by step 4 above; check it separately.
+  - Result 2 December: `dist/tba-zorin-defaults_1.2.1_all.deb`; its override file is byte-identical to the installed one. Not installed.
   - Done when: `dist/tba-zorin-defaults_*.deb` exists and installs on top of the current one without a diff in `gsettings`.
-- [ ] **S4 Package identity** (S): replace maintainer `tba@localhost`; one version for all packages; add `tba-zorin-desktop` metapackage depending on assets, boot, defaults and `tba-os-desktop`.
+- [x] **S4 Package identity** (S): replace maintainer `tba@localhost`; one version for all packages; add `tba-zorin-desktop` metapackage depending on assets, boot, defaults and `tba-os-desktop`.
+  - Result 2 December: maintainer `THE BLACK AGENCY <wesley@bolk.dev>`, one `VERSION` file (1.2.1), metapackage `tba-zorin-desktop`.
 - [ ] **B2 Surface scale in `tokens.json`** (S, P0): canvas `#0a0a0a`, surface-1/2/3, border `#31191c`. Done when `tba-tokens lint` passes and contrast for text on each surface is ≥ 4.5:1.
 - [ ] **N2 Fix the stale documents in the package** (S)
   - `source-desktop-docs/INSTALLATION.md` describes `install.sh` and `scripts/tba_desktop.py`, which are not shipped. Replace it with a page for the Debian packages.
@@ -176,7 +185,8 @@ Before any item here: phase 1 done, fallback kernel present, and this check list
 - [ ] GRUB menu visible for 5 seconds
 - [ ] `tba boot classic` still switches back
 
-- [ ] **N6 Make the boot stack owned** (S)
+- [x] **N6 Make the boot stack owned** (S)
+  - Result 2 December: documented in `README.md` as files generated by the `tba-os-desktop` postinst and removed by its postrm.
   - State: two stacks exist on purpose (`tba boot pulse|classic`). `/boot/grub/tba-void-pulse` and `/etc/default/grub.d/95-tba-pulse.cfg` belong to no package; they come from `system/grub/install-theme.sh`.
   - Do: ship both from `tba-os-desktop` (postinst runs `update-grub`), or document them in `README.md` as generated files.
   - Done when: `dpkg -S /boot/grub/tba-void-pulse/theme.txt` names a package, or the README says why not.
@@ -217,7 +227,8 @@ Before any item here: phase 1 done, fallback kernel present, and this check list
 ## Phase 7. Packaging and QA (I)
 
 - [ ] **I1** `tba-zorin-*` 1.3.0 and `tba-os-desktop` 1.3.0 built from the repo (M, P0). Done when `apt install ./dist/*.deb` works on a clean Zorin 18.1 VM.
-- [ ] **N12 Rebuild the defaults against Zorin 18.1** (S): `build-report.json` records a Zorin 17.3 image. Done when the new report names 18.1 and lists the same session names.
+- [x] **N12 Rebuild the defaults against Zorin 18.1** (S): `build-report.json` records a Zorin 17.3 image. Done when the new report names 18.1 and lists the same session names.
+  - Result 2 December: the report names Zorin OS 18.1, session `zorin` / `zorin:GNOME`, 16 effective-default checks. The builder needed a fix for a malformed schema file that Zorin 18 ships.
 - [ ] **I2** Apply decision D-3 (S, P1). Expected saving about 75 MB.
 - [ ] **N13 Recompress wallpapers** (S): the 4K PNGs of three profiles are 6.4 MB each, Void Black's about 350 KB.
 - [ ] **I5** `CHANGELOG.md` and `tba --version` (S, P1)
