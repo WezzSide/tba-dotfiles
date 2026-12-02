@@ -5,6 +5,7 @@
 # on the Zorin release the packages are meant for. Nothing is installed.
 #   packaging/build-assets.sh [version]     version defaults to the VERSION file
 #   GLIB_COMPILE_RESOURCES=/path/to/glib-compile-resources if libglib2.0-dev-bin is not installed
+#   TBA_GREETER=1 to include the opt-in login screen defaults
 set -euo pipefail
 REPO=$(cd "$(dirname "$0")/.." && pwd -P)
 export TBA_VERSION=${1:-$(cat "$REPO/VERSION")}
@@ -15,7 +16,8 @@ B=$(mktemp -d); trap 'rm -rf "$B"' EXIT
 
 python3 "$KIT/build_assets_deb.py" --assets-root "$REPO/assets/collection/desktop" --output-dir "$B/out" >/dev/null
 TBA_ASSETS_ROOT="$REPO/assets/collection/desktop" python3 "$KIT/build_boot_deb.py" "$B/out/tba-zorin-boot_${TBA_VERSION}_all.deb" >/dev/null
-python3 "$KIT/build_defaults_deb.py" --image-root / --output-dir "$B/defaults" >/dev/null
+# TBA_GREETER=1 also sets the cursor and icon theme on the login screen; off unless asked for
+python3 "$KIT/build_defaults_deb.py" --image-root / --output-dir "$B/defaults" ${TBA_GREETER:+--greeter} >/dev/null
 mv "$B/defaults/tba-zorin-defaults_${TBA_VERSION}_all.deb" "$B/out/"
 
 M=$B/tba-zorin-desktop; mkdir -p "$M/DEBIAN"

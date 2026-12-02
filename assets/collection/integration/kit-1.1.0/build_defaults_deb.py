@@ -111,6 +111,11 @@ def build(args):
     for schema,values in desired.items():
         for name in names:
             content+='\n['+schema+':'+name+']\n'+'\n'.join(k+'='+v for k,v in values.items())+'\n'
+    # Opt-in: the login screen runs as its own desktop, GNOME-Greeter. Only the cursor and icon theme are
+    # set there; the greeter's wallpaper and widgets come from the GDM resource in tba-zorin-boot.
+    greeter={'org.gnome.desktop.interface':{k:desired['org.gnome.desktop.interface'][k] for k in ('cursor-theme','icon-theme')}} if args.greeter else {}
+    for schema,values in greeter.items():
+        content+='\n['+schema+':GNOME-Greeter]\n'+'\n'.join(k+'='+v for k,v in values.items())+'\n'
     args.output_dir.mkdir(parents=True,exist_ok=True)
     output=args.output_dir/f'tba-zorin-defaults_{VERSION}_all.deb'
     if output.exists():raise BuildError(f'Output already exists: {output}; choose a new output directory.')
@@ -131,6 +136,13 @@ def build(args):
                 for key,value in values.items():
                     observed_value=run(['gsettings','--schemadir',str(stage),'get',schema,key],env=env)
                     if observed_value!=value:raise BuildError(f'Effective default differs for {desktop} / {schema} {key}: expected {value}, got {observed_value}')
+                    validation.append({'desktop':desktop,'schema':schema,'key':key,'value':observed_value})
+        for desktop in (['GNOME-Greeter','GNOME-Greeter:GNOME'] if greeter else []):
+            env=os.environ.copy();env['GSETTINGS_SCHEMA_DIR']=str(stage);env['GSETTINGS_BACKEND']='memory';env['XDG_CURRENT_DESKTOP']=desktop
+            for schema,values in greeter.items():
+                for key,value in values.items():
+                    observed_value=run(['gsettings','--schemadir',str(stage),'get',schema,key],env=env)
+                    if observed_value!=value:raise BuildError(f'Greeter default differs for {desktop} / {schema} {key}: expected {value}, got {observed_value}')
                     validation.append({'desktop':desktop,'schema':schema,'key':key,'value':observed_value})
         package=temp/'package'
         control=f'''Package: tba-zorin-defaults
@@ -183,6 +195,7 @@ def main():
     p.add_argument('--image-root',type=Path,default=Path('/'),help='Read-only root of the extracted image. Inside Cubic use the default /.')
     p.add_argument('--output-dir',type=Path,default=Path('packages'))
     p.add_argument('--profile',choices=PROFILES,default='void-black')
+    p.add_argument('--greeter',action='store_true',help='Also set the cursor and icon theme for the login screen (GNOME-Greeter).')
     p.add_argument('--desktop-name',action='append',default=[],help='Additional exact runtime desktop identifier, only if confirmed from the target image.')
     args=p.parse_args()
     try:print(json.dumps(build(args),indent=2))

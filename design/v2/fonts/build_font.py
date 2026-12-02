@@ -24,7 +24,7 @@ FAMILY = "TBA Caps"
 ASCENT, DESCENT = 800, -200
 NAMES = {"/": "slash", ".": "period", ":": "colon", "-": "hyphen", "_": "underscore", "(": "parenleft",
          ")": "parenright", "↑": "arrowup", "↓": "arrowdown", "›": "guilsinglright",
-         "·": "periodcentered", "[": "bracketleft", "]": "bracketright",
+         "·": "periodcentered", "[": "bracketleft", "]": "bracketright", ",": "comma", "'": "quotesingle", "+": "plus",
          **{str(d): n for d, n in enumerate(["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"])}}
 
 
@@ -85,7 +85,7 @@ def build():
     fb.save(out)
     print(out.name, len(order), "glyphs")
     if shutil.which("grub-mkfont"):
-        for size in (16, 24):
+        for size in (14, 16, 24):
             target = HERE / f"TBA-Caps-{size}.pf2"
             subprocess.run(["grub-mkfont", "-s", str(size), "-o", str(target), str(out)], check=True)
             print(target.name)

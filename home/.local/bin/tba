@@ -25,6 +25,7 @@ ${R}${B}tba${Z} ${D}· THE BLACK AGENCY toolkit${Z}
   ${T}tba update-check${Z}               what is waiting (a weekly timer asks this for you)
   ${T}tba sync${Z}                       reapply TBA theming to Flatpak apps
   ${T}tba wallpaper${Z} ${D}day | static${Z}     Void Black that follows the time of day, or the plain one
+  ${T}tba theme${Z} ${D}status | void-black | redline | signal | blackout${Z}  one profile on every surface
   ${T}tba present${Z} ${D}on | off | status${Z}  neutral Zorin look + do-not-disturb for client screen shares
   ${T}tba webui${Z} ${D}[stop | upgrade <tag>]${Z}  Open WebUI on top of Ollama at http://localhost:3000
 EOF
@@ -144,6 +145,46 @@ wallpaper() {
     ok "wallpaper: ${1:-day}"
 }
 
+# one profile on every desktop surface: GTK, icons, cursor, shell and wallpaper (build 1.3, G3)
+theme() {
+    local profile=${1:-status} dry=${2:-} name wall
+    declare -A names=([void-black]=TBA-Void-Black [redline]=TBA-Redline [signal]=TBA-Signal [blackout]=TBA-Blackout)
+    if [[ $profile == status ]]; then
+        local k
+        for k in gtk-theme icon-theme cursor-theme; do
+            say "$k: ${T}$(gsettings get org.gnome.desktop.interface "$k")${Z}"
+        done
+        say "shell: ${T}$(gsettings get org.gnome.shell.extensions.user-theme name 2>/dev/null || echo "User Themes extension missing")${Z}"
+        say "wallpaper: ${T}$(gsettings get org.gnome.desktop.background picture-uri-dark)${Z}"
+        return
+    fi
+    name=${names[$profile]:-}
+    [[ -n $name ]] || { echo "use: tba theme status | void-black | redline | signal | blackout [--dry-run]" >&2; exit 2; }
+    wall=/usr/share/backgrounds/tba/$profile-vector-4k.png
+    [[ -d /usr/share/themes/$name && -d /usr/share/icons/$name && -r $wall ]] \
+        || { echo "profile $name is not installed (package tba-zorin-assets)" >&2; exit 1; }
+    local -a changes=(
+        "org.gnome.desktop.interface gtk-theme $name"
+        "org.gnome.desktop.interface icon-theme $name"
+        "org.gnome.desktop.interface cursor-theme $name"
+        "org.gnome.shell.extensions.user-theme name $name"
+        "org.gnome.desktop.background picture-uri file://$wall"
+        "org.gnome.desktop.background picture-uri-dark file://$wall"
+    )
+    local change schema key value
+    for change in "${changes[@]}"; do
+        read -r schema key value <<< "$change"
+        if [[ $dry == --dry-run ]]; then
+            printf '%s  would: gsettings set %s %s %s%s\n' "$D" "$schema" "$key" "$value" "$Z"
+        else
+            gsettings set "$schema" "$key" "$value"
+        fi
+    done
+    [[ $dry == --dry-run ]] && return
+    ok "profile: $profile"
+    say "the shell theme can need a log-out to show fully; for the day cycle on Void Black run: tba wallpaper day"
+}
+
 # settings that presentation mode swaps out; their TBA values are saved and restored as they were
 PRESENT_KEYS=(
     "org.gnome.desktop.interface gtk-theme|'ZorinBlue-Light'"
@@ -228,6 +269,7 @@ case ${1:-help} in
     update-check) update_check ;;
     sync) exec "$HOME/.local/bin/tba-flatpak-sync" ;;
     wallpaper) wallpaper "${2:-day}" ;;
+    theme) theme "${2:-status}" "${3:-}" ;;
     present) present "${2:-status}" ;;
     webui) shift; webui "$@" ;;
     help|-h|--help) usage ;;

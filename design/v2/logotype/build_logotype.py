@@ -417,6 +417,27 @@ def glyph_underscore(s):
     return [rect(0, top, s.r(520 * s.h / H), top + s.bar, (s.radius,) * 4)]
 
 
+def glyph_comma(s):
+    st, h = s.stem, s.h
+    return [[(0, h - st, s.radius), (st, h - st, s.radius), (st, h, 0), (st * 0.35, h + 0.16 * h, 0), (0, h + 0.16 * h, 0),
+             (st * 0.3, h, 0), (0, h, s.radius)]]
+
+
+def glyph_apostrophe(s):
+    st, h = s.stem, s.h
+    return [[(0, 0, s.radius), (st, 0, s.radius), (st * 0.8, 0.26 * h, 0), (st * 0.2, 0.26 * h, 0)]]
+
+
+def glyph_plus(s):
+    st, h = s.stem, s.h
+    w = s.r(360 * h / H)
+    m0, m1 = _mid(s)
+    left = s.r((w - st) / 2)
+    arm = (w - st) / 2
+    return [[(left, m0 - arm, 0), (left + st, m0 - arm, 0), (left + st, m0, 0), (w, m0, 0), (w, m1, 0), (left + st, m1, 0),
+             (left + st, m1 + arm, 0), (left, m1 + arm, 0), (left, m1, 0), (0, m1, 0), (0, m0, 0), (left, m0, 0)]]
+
+
 def glyph_middot(s):
     m0, _ = _mid(s)
     return [rect(0, m0, s.stem, m0 + s.stem, (s.radius,) * 4)]
@@ -467,7 +488,8 @@ GLYPHS = {"T": glyph_T, "B": glyph_B, "A": glyph_A, "O": glyph_O, "S": glyph_S, 
           "7": glyph_7, "8": glyph_8, "9": glyph_9, ".": glyph_period, ":": glyph_colon, "-": glyph_hyphen,
           "_": glyph_underscore, "(": glyph_parenleft, ")": glyph_parenright, "↑": glyph_arrowup,
           "↓": glyph_arrowdown, "›": glyph_chevron,
-          "·": glyph_middot, "[": glyph_bracketleft, "]": glyph_bracketright}
+          "·": glyph_middot, "[": glyph_bracketleft, "]": glyph_bracketright,
+          ",": glyph_comma, "'": glyph_apostrophe, "+": glyph_plus}
 # Optical corrections in font units on the 700 cap height, added to the tracking after the left glyph.
 KERN = {("T", "B"): -26, ("B", "A"): -34, ("O", "S"): -6, ("A", "/"): -70, ("/", "O"): -92, ("/", "/"): 0}
 

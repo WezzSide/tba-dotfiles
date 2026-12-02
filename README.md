@@ -50,9 +50,20 @@ reloads the desktop settings and resets the wallpaper.
 
 - `tba present on|off`: switches to a neutral Zorin look and mutes notifications for client screen shares.
 - `tba wallpaper day|static`: Void Black that follows the time of day.
+- `tba theme void-black|redline|signal|blackout`: one profile on GTK, icons, cursor, shell and wallpaper.
+- `tba doctor`: encryption, backup age, dangling links and failed units in one list.
 - `tba webui`: Open WebUI on top of Ollama at http://localhost:3000.
 - `tba update`: apt, Flatpak, Snap, uv and the release-binary tools. A weekly timer nudges you.
 - `tba boot status|pulse|classic|preview`: the boot splash.
+
+## Installing on another laptop
+
+`docs/install-runbook.md` has the checks before and after, and the way back if the boot splash breaks.
+
+## Backups of the 1.1.0 packages
+
+A copy of the three installed 1.1.0-1 packages, taken on 2 December 2026, is at
+`dropbox:home/backups-tba-zorin/20261202/`. The source they were built from is in `assets/collection`.
 
 ## Boot files that no package lists
 

@@ -97,7 +97,8 @@ none dangling afterwards). See `docs/build-1.3-phase-0-execution.md` for what wa
   - Do: `gh repo create tba-dotfiles --private --source "$REPO" --push`, then
     `gh release create v1.2.0 "$REPO"/dist/*.deb --title "1.2.0 packages" --notes "dpkg-repack builds"`
   - Done when: `git -C "$REPO" remote -v` shows the remote and the release lists four `.deb` files.
-- [ ] **N1 Keep the Zorin collection backup** (S)
+- [x] **N1 Keep the Zorin collection backup** (S)
+  - Result 2 December (beta7): its location is recorded in `README.md`. With the source recovered it is no longer the only copy of anything.
   - State: a verified archive of all three installed packages is at `dropbox:home/backups-tba-zorin/20261202/` (179 MB).
   - Do: attach `tba-zorin-backup-20261202.tar.gz` to the same release, or record its location in `README.md`. It is the only copy of the `tba-zorin-defaults` files outside this disk.
 - [ ] **G1 Finish the backup task** (S, P0): after R4, run one restore test: `tba-backup restore` of a single file into `/tmp` and compare it.
@@ -214,9 +215,11 @@ Before any item here: phase 1 done, fallback kernel present, and this check list
   - Note 2 December: candidate files exist in `design/v2/plymouth/`: all 50 images with the same names and sizes, text in the new lettering, reds on `#FF1744`, 96 KiB, plus the script with the background and prompt colours on the tokens. Not previewed, not copied into `system/plymouth`, not booted.
 - [ ] **D2** Plymouth motion per the brief (M, P0). Done when `tba boot preview` runs smoothly.
 - [ ] **D4** GRUB: new background, HUD timeout scale, `.pf2` font from A6 (M, P0). `build-theme.py` v2, checked on a reboot.
+  - Note 2 December (beta7): a candidate exists in `design/v2/grub/`: the generator on the tokens with TBA Caps for every label and menu entry, the theme files, two `.pf2` fonts and `mock.png`. The timeout is still a plain bar, not a HUD scale. Not installed; GRUB has not rendered it.
 - [ ] **D5** GDM logo 400×72 + @2x, background with detail layer (S, P0)
   - Note 2 December: the logo exists as `design/v2/gdm/boot-wordmark.png` (400×72) and `@2x`. The background with the detail layer and the user list colours are not done; nothing is installed.
 - [ ] **N8 Greeter cursor and icons** (S, P2): add a `[org.gnome.desktop.interface:GNOME-Greeter]` group to the defaults override, then `sudo glib-compile-schemas /usr/share/glib-2.0/schemas`. Done when the login screen shows the TBA cursor.
+  - Note 2 December (beta7): the defaults builder has an opt-in `--greeter` (`TBA_GREETER=1 packaging/build-assets.sh`) that adds a `GNOME-Greeter` group for cursor and icon theme; an isolated schema compile confirms the effective values. Off by default, so the released package is unchanged, and never seen on a login screen.
 - [ ] **D7** Classic `tba-void` with the new wordmark (S, P2)
 - [ ] **D3** Glyph renderer for live Plymouth text (M, P2)
 
@@ -237,7 +240,8 @@ Before any item here: phase 1 done, fallback kernel present, and this check list
   - Result 2 December: twelve cues added to the generator (bell, screen-capture, camera-shutter, power-plug, power-unplug, battery-low, battery-caution, device-added, device-removed, trash-empty, audio-volume-change, dialog-error), each 0.12 to 0.40 s. They are WAV like the first six, not `.oga`, and sit at the existing cues' quiet level (peaks about −20 dBFS), not −16 LUFS. Nobody has listened to them yet.
 - [x] **N9 Replace icon copies with symlinks** in the `.deb` (S): aliases are full copies today. Done when the package size drops and `gtk-update-icon-cache` runs without warnings.
   - Result 2 December (beta4): the assets builder links files with identical content inside each icon theme: 1,429 links, 1,237 real files. The `.deb` barely shrinks (xz already deduplicated well) but the installed size does. The container install passes; `gtk-update-icon-cache` was not run.
-- [ ] **C6** Generated icon catalogue (S, P2)
+- [x] **C6** Generated icon catalogue (S, P2)
+  - Result 2 December (beta7): the catalogue is generated from the pictogram set and grows with it (64 now); `branding/*/icon-catalogue.svg` and `.png` are regenerated.
 
 ## Phase 6. Terminal, web and helper (T, G)
 
@@ -253,7 +257,8 @@ Before any item here: phase 1 done, fallback kernel present, and this check list
   - Note 2 December: native Qt apps are installed (KeePassXC, CopyQ, LibreCAD), so this applies. It needs `qt6ct` or `adwaita-qt` installed with sudo and `QT_QPA_PLATFORMTHEME` set.
 - [x] **N11 Firefox** (S, P2): only if Firefox is used; Brave and Chrome are already coloured.
   - Result 2 December: not needed: Firefox is not installed and the default browser is Chrome.
-- [ ] **G3** `tba theme` switcher (M, P2). Depends on D-3.
+- [x] **G3** `tba theme` switcher (M, P2). Depends on D-3.
+  - Result 2 December (beta7): `tba theme status | void-black | redline | signal | blackout [--dry-run]` sets GTK, icons, cursor, shell theme and wallpaper together. Status and dry run were tried; no profile was actually applied, because the desktop is to stay on the Redline shell for now. It does not switch the terminal, kitty or sounds.
 - [ ] **T3** Open WebUI lockup (S, P2)
 - [ ] **G6** Espanso texts (S, P2, you supply the texts)
 
@@ -269,6 +274,7 @@ Before any item here: phase 1 done, fallback kernel present, and this check list
 - [x] **I5** `CHANGELOG.md` and `tba --version` (S, P1)
   - Result 2 December: both exist; the version comes from `VERSION`.
 - [ ] **I3** GitHub Actions: build, palette lint, shellcheck, Plymouth size check (M, P1). Needs H2.
+  - Note 2 December (beta7): `.github/workflows/build.yml` is written (palette lint, shell syntax and shellcheck, collection manifest and tests, logotype in sync, Plymouth size). Every step passes when run by hand here. It has never run on GitHub because the repo has no remote (H2).
 
 ## Phase 8. Fleet and ISO (F)
 
@@ -280,7 +286,8 @@ Before any item here: phase 1 done, fallback kernel present, and this check list
   - Releases only: `tba update` downloads the latest release assets and runs `apt install`.
   - APT repository: `reprepro` with a signing key, served from a host you already run; laptops get a `.sources` file.
   - Done when: a second laptop upgrades from 1.2 to 1.3 with one command.
-- [ ] **F3 Per-machine runbook** (S to write, about 1 hour per laptop)
+- [x] **F3 Per-machine runbook** (S to write, about 1 hour per laptop)
+  - Result 2 December (beta7): written as `docs/install-runbook.md`, with the pre-checks, the reboot checklist, the way out of a broken splash and the undo. Not walked on a machine.
   1. `tba-backup run` or an equivalent backup; LUKS header copy off the machine
   2. `dconf dump / > ~/dconf-voor-tba.ini`
   3. `sudo apt install ./tba-zorin-desktop_*.deb` (pulls the rest)

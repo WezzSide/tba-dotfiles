@@ -47,8 +47,8 @@ Previews: `preview/fullname.png`, `preview/lockup.png`.
 
 ## fonts/
 
-`build_font.py` builds **TBA Caps** (`TBA-Caps.ttf`) from the same glyph constructions, and `TBA-Caps-16.pf2`
-and `TBA-Caps-24.pf2` for GRUB (A6). 48 glyphs: A to Z, 0 to 9, `/ . - _ : ( )`, the arrows ↑ ↓ and ›, and a
+`build_font.py` builds **TBA Caps** (`TBA-Caps.ttf`) from the same glyph constructions, and `TBA-Caps-14.pf2`,
+`-16.pf2` and `-24.pf2` for GRUB (A6). 54 glyphs: A to Z, 0 to 9, `/ . , ' - + _ : · ( ) [ ]`, the arrows ↑ ↓ and ›, and a
 space. Lowercase letters map to the capitals. The tracking is built into the advance widths, half on each side.
 Previews: `preview/glyph-set.png` (the outlines) and `preview/font-sample.png` (text set with the built
 font from 64 down to 12 px). `fonts/LICENSE.md` explains the open licence question.
@@ -66,6 +66,16 @@ font is caps-only.
 `system/plymouth/tba-void-pulse` changes the boot splash and the passphrase screen at the next initramfs
 build, so that step waits for you.
 
+## grub/
+
+`build-theme.py` is `system/grub/build-theme.py` with the colours from `tokens.json` and every label and menu
+entry in TBA Caps (D4). Its output is here: `background.png`, the menu pieces, `theme.txt`, the two `.pf2`
+fonts the theme names, and `mock.png`, which draws a sample menu on the background. The terminal font stays
+JetBrains Mono because the console needs a full character set. The timeout is still a plain bar.
+
+**Not tried:** GRUB has never rendered this theme. Installing it means replacing the generator in `system/grub`
+and running `install-theme.sh`, which rewrites the boot menu.
+
 ## gdm/
 
 `boot-wordmark.png` (400×72) and `boot-wordmark@2x.png` for the login screen logo (part of D5).
@@ -77,5 +87,4 @@ build, so that step waits for you.
 - A Plymouth sprite sheet for live text (the password prompt still uses Ubuntu Mono), the motion in D2,
   and the animated variants.
 - Every surface in the brief's §5 still shows JetBrains Mono on the machine. Replacements exist as files for
-  Plymouth and the GDM logo; the wallpapers, the lock screen and the GRUB theme have none yet. The GRUB fonts
-  exist as files only; no theme uses them.
+  Plymouth, GRUB and the GDM logo; the wallpapers and the lock screen have none yet.

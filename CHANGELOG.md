@@ -4,6 +4,16 @@ All five packages (`tba-zorin-assets`, `tba-zorin-boot`, `tba-zorin-defaults`, `
 `tba-zorin-desktop`) share the version in `VERSION`. Releases are at
 <https://github.com/WezzSide/tba-releases/releases>.
 
+## 1.3.0~beta7 (2026-12-02)
+
+Not installed or boot-tested on any machine yet.
+
+- `tba theme` switches GTK, icons, cursor, shell theme and wallpaper to one profile, with `--dry-run`.
+- The defaults builder can also set the cursor and icon theme on the login screen (`TBA_GREETER=1`); the
+  released package is built without it.
+- `docs/install-runbook.md`, and a CI workflow that is ready but has never run.
+- Design candidates only: a GRUB theme on the tokens and the lettering, and three more glyphs in TBA Caps.
+
 ## 1.3.0~beta6 (2026-12-02)
 
 Not installed or boot-tested on any machine yet.
