@@ -1,0 +1,17 @@
+/* TBA Signal colours for native GTK 4 and libadwaita widgets. */
+@import url("resource:///org/gtk/libgtk/theme/Default-dark/gtk.css");
+@define-color accent_bg_color #27F3FF;
+@define-color accent_color #27F3FF;
+@define-color accent_fg_color #050608;
+@define-color window_bg_color #050608;
+@define-color window_fg_color #E5E7EB;
+@define-color view_bg_color #0B0E13;
+@define-color view_fg_color #E5E7EB;
+@define-color headerbar_bg_color #121317;
+@define-color headerbar_fg_color #E5E7EB;
+@define-color success_color #75D6A2;
+@define-color success_bg_color #75D6A2;
+@define-color success_fg_color #050608;
+selection, row:selected { background-color: @accent_bg_color; color: @accent_fg_color; }
+button.suggested-action { background-color: @accent_bg_color; color: @accent_fg_color; }
+entry:focus-within, button:focus-visible { outline-color: @accent_color; }

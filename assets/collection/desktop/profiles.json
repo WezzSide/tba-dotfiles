@@ -1,0 +1,36 @@
+{
+  "version": "1.1.0",
+  "profiles": {
+    "redline": {
+      "name": "Redline",
+      "wallpaper": "wallpapers/redline-vector-4k.png",
+      "theme": "TBA-Redline",
+      "icon_theme": "TBA-Redline",
+      "accent": "#FF1744",
+      "cinematic": "wallpapers/redline-cinematic.png"
+    },
+    "signal": {
+      "name": "Signal Cyan",
+      "wallpaper": "wallpapers/signal-vector-4k.png",
+      "theme": "TBA-Signal",
+      "icon_theme": "TBA-Signal",
+      "accent": "#27F3FF",
+      "cinematic": "wallpapers/signal-cinematic.png"
+    },
+    "blackout": {
+      "name": "Blackout",
+      "wallpaper": "wallpapers/blackout-vector-4k.png",
+      "theme": "TBA-Blackout",
+      "icon_theme": "TBA-Blackout",
+      "accent": "#C1C7D0",
+      "cinematic": "wallpapers/blackout-cinematic.png"
+    },
+    "void-black": {
+      "name": "Void Black",
+      "wallpaper": "wallpapers/void-black-vector-4k.png",
+      "theme": "TBA-Void-Black",
+      "icon_theme": "TBA-Void-Black",
+      "accent": "#ff1a1a"
+    }
+  }
+}

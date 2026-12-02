@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=TBA-Blackout
+Comment=THE BLACK AGENCY Blackout companion theme
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=TBA-Blackout
+IconTheme=TBA-Blackout
+CursorTheme=TBA-Blackout

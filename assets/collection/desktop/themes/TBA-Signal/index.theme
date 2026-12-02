@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=TBA-Signal
+Comment=THE BLACK AGENCY Signal companion theme
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=TBA-Signal
+IconTheme=TBA-Signal
+CursorTheme=TBA-Signal

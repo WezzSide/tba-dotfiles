@@ -1,0 +1,24 @@
+{
+  "name": "TBA Blackout",
+  "foreground": "#E5E7EB",
+  "background": "#050608",
+  "cursor": "#C1C7D0",
+  "palette": [
+    "#151920",
+    "#FF526F",
+    "#75D6A2",
+    "#FFBD66",
+    "#82B7FF",
+    "#C49BFF",
+    "#C1C7D0",
+    "#D2D8E2",
+    "#687487",
+    "#FF8197",
+    "#A5E8C3",
+    "#FFD59C",
+    "#AACFFF",
+    "#DBC0FF",
+    "#A9FAFF",
+    "#F5F7FA"
+  ]
+}

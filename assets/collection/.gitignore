@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+/integration/kit-1.1.0/packages/
+/integration/kit-1.1.0/tools/
+/integration/kit-1.1.0/SHA256SUMS
+/integration/kit-1.1.0/vendor-lock.json

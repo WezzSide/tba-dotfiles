@@ -1,0 +1,65 @@
+{
+  "package": "TBA-Zorin-Desktop-1.0.0",
+  "svg_xml": 651,
+  "png_decode": 84,
+  "profiles": {
+    "redline": {
+      "wallpaper": "wallpapers/redline-cinematic.png",
+      "theme": "TBA-Redline",
+      "accent": "#FF1744"
+    },
+    "signal": {
+      "wallpaper": "wallpapers/signal-cinematic.png",
+      "theme": "TBA-Signal",
+      "accent": "#27F3FF"
+    },
+    "blackout": {
+      "wallpaper": "wallpapers/blackout-cinematic.png",
+      "theme": "TBA-Blackout",
+      "accent": "#C1C7D0"
+    }
+  },
+  "checks": {
+    "format_parsing": "passed",
+    "profile_references": "passed",
+    "reference_originals": "3 hashes match uploaded source",
+    "installer-tests": {
+      "exit_code": 0,
+      "evidence": "evidence/installer-tests.txt"
+    },
+    "shell-syntax": {
+      "exit_code": 0,
+      "evidence": "evidence/shell-syntax.txt"
+    },
+    "three_profile_dry_run": {
+      "passed": 3,
+      "created_user_data_or_state": false,
+      "planned_files_per_profile": {
+        "redline": 1267,
+        "signal": 1267,
+        "blackout": 1267
+      },
+      "settings_per_profile": {
+        "redline": 5,
+        "signal": 5,
+        "blackout": 5
+      }
+    }
+  },
+  "limits": [
+    "No live Zorin desktop, GNOME Shell or GTK4 rendering test.",
+    "Offline gallery browser rendering was blocked by Chromium socket restrictions.",
+    "Boot artwork is not an activated boot theme."
+  ],
+  "build_environment": "Debian GNU/Linux 13 (trixie)",
+  "target_detected": false,
+  "asset_counts": {
+    "wallpapers": 35,
+    "branding": 32,
+    "icons": 844,
+    "themes": 13,
+    "terminal": 13,
+    "sounds": 8,
+    "boot": 13
+  }
+}

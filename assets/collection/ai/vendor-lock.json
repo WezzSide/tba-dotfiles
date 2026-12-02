@@ -1,0 +1,46 @@
+{
+  "built_for": "Zorin OS 17.3 Pro amd64",
+  "verified_utc": "2026-11-18T10:53:58.212424+00:00",
+  "package_version": "1.1.0-1",
+  "artifacts": {
+    "codex": {
+      "file": "codex.tar.gz",
+      "sha256": "a77ff87be7ba809d715728270a78f5ce3527dc07529416d1ef8929b90b8475eb",
+      "bytes": 193641516,
+      "version": "rust-v0.170.0",
+      "url": "https://github.com/openai/codex/releases/download/rust-v0.170.0/codex-package-x86_64-unknown-linux-musl.tar.gz",
+      "license": "Apache-2.0",
+      "verification": "SHA-256 and size from the official GitHub release asset metadata via HTTPS"
+    },
+    "claude": {
+      "file": "claude-claude",
+      "sha256": "86dc1fcc69498159eaf15f446613e847010f9036bfbbdffd4c49350be8489ada",
+      "bytes": 293776752,
+      "version": "2.1.311",
+      "license": "Anthropic commercial software terms",
+      "url": "https://downloads.claude.ai/claude-code-releases/2.1.311/linux-x64/claude",
+      "verification": "Signed Anthropic manifest with fingerprint 31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE, then SHA-256 and size"
+    },
+    "gemini": {
+      "file": "gemini.zip",
+      "sha256": "03b4b9e869de1a08181851cf3fc75031226e319da7e9750e96b942608a2ba33c",
+      "bytes": 21318442,
+      "version": "v0.68.0",
+      "url": "https://github.com/google-gemini/gemini-cli/releases/download/v0.68.0/gemini-cli-bundle.zip",
+      "license": "Apache-2.0",
+      "verification": "SHA-256 and size from the official GitHub release asset metadata via HTTPS",
+      "depends": [
+        "node"
+      ]
+    },
+    "node": {
+      "file": "node-v22.23.5-linux-x64.tar.xz",
+      "sha256": "cdeb8670a0c81f51b4dc4ac61919f9b1ad917b304bf8221eb939570663d240f8",
+      "bytes": 31062912,
+      "version": "v22.23.5",
+      "url": "https://nodejs.org/dist/v22.23.5/node-v22.23.5-linux-x64.tar.xz",
+      "license": "MIT and bundled notices",
+      "verification": "Publisher SHASUMS256.txt via HTTPS"
+    }
+  }
+}

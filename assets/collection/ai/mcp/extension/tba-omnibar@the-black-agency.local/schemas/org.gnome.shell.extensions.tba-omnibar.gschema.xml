@@ -1,0 +1,8 @@
+<schemalist>
+  <schema id="org.gnome.shell.extensions.tba-omnibar" path="/org/gnome/shell/extensions/tba-omnibar/">
+    <key name="shortcut" type="as">
+      <default>[]</default>
+      <summary>Optional shortcut for the TBA Omnibar</summary>
+    </key>
+  </schema>
+</schemalist>

@@ -1,0 +1,178 @@
+[
+  {
+    "profile": "redline",
+    "kind": "vector",
+    "format": "4k",
+    "width": 3840,
+    "height": 2160,
+    "png": "wallpapers/redline-vector-4k.png",
+    "svg": "wallpapers/redline-vector-4k.svg"
+  },
+  {
+    "profile": "redline",
+    "kind": "vector",
+    "format": "ultrawide",
+    "width": 3440,
+    "height": 1440,
+    "png": "wallpapers/redline-vector-ultrawide.png",
+    "svg": "wallpapers/redline-vector-ultrawide.svg"
+  },
+  {
+    "profile": "redline",
+    "kind": "vector",
+    "format": "16x10",
+    "width": 1920,
+    "height": 1200,
+    "png": "wallpapers/redline-vector-16x10.png",
+    "svg": "wallpapers/redline-vector-16x10.svg"
+  },
+  {
+    "profile": "redline",
+    "kind": "vector",
+    "format": "portrait",
+    "width": 2160,
+    "height": 3840,
+    "png": "wallpapers/redline-vector-portrait.png",
+    "svg": "wallpapers/redline-vector-portrait.svg"
+  },
+  {
+    "profile": "redline",
+    "kind": "lockscreen-artwork",
+    "width": 3840,
+    "height": 2160,
+    "png": "wallpapers/redline-lockscreen-4k.png",
+    "svg": "wallpapers/redline-lockscreen-4k.svg"
+  },
+  {
+    "profile": "signal",
+    "kind": "vector",
+    "format": "4k",
+    "width": 3840,
+    "height": 2160,
+    "png": "wallpapers/signal-vector-4k.png",
+    "svg": "wallpapers/signal-vector-4k.svg"
+  },
+  {
+    "profile": "signal",
+    "kind": "vector",
+    "format": "ultrawide",
+    "width": 3440,
+    "height": 1440,
+    "png": "wallpapers/signal-vector-ultrawide.png",
+    "svg": "wallpapers/signal-vector-ultrawide.svg"
+  },
+  {
+    "profile": "signal",
+    "kind": "vector",
+    "format": "16x10",
+    "width": 1920,
+    "height": 1200,
+    "png": "wallpapers/signal-vector-16x10.png",
+    "svg": "wallpapers/signal-vector-16x10.svg"
+  },
+  {
+    "profile": "signal",
+    "kind": "vector",
+    "format": "portrait",
+    "width": 2160,
+    "height": 3840,
+    "png": "wallpapers/signal-vector-portrait.png",
+    "svg": "wallpapers/signal-vector-portrait.svg"
+  },
+  {
+    "profile": "signal",
+    "kind": "lockscreen-artwork",
+    "width": 3840,
+    "height": 2160,
+    "png": "wallpapers/signal-lockscreen-4k.png",
+    "svg": "wallpapers/signal-lockscreen-4k.svg"
+  },
+  {
+    "profile": "blackout",
+    "kind": "vector",
+    "format": "4k",
+    "width": 3840,
+    "height": 2160,
+    "png": "wallpapers/blackout-vector-4k.png",
+    "svg": "wallpapers/blackout-vector-4k.svg"
+  },
+  {
+    "profile": "blackout",
+    "kind": "vector",
+    "format": "ultrawide",
+    "width": 3440,
+    "height": 1440,
+    "png": "wallpapers/blackout-vector-ultrawide.png",
+    "svg": "wallpapers/blackout-vector-ultrawide.svg"
+  },
+  {
+    "profile": "blackout",
+    "kind": "vector",
+    "format": "16x10",
+    "width": 1920,
+    "height": 1200,
+    "png": "wallpapers/blackout-vector-16x10.png",
+    "svg": "wallpapers/blackout-vector-16x10.svg"
+  },
+  {
+    "profile": "blackout",
+    "kind": "vector",
+    "format": "portrait",
+    "width": 2160,
+    "height": 3840,
+    "png": "wallpapers/blackout-vector-portrait.png",
+    "svg": "wallpapers/blackout-vector-portrait.svg"
+  },
+  {
+    "profile": "blackout",
+    "kind": "lockscreen-artwork",
+    "width": 3840,
+    "height": 2160,
+    "png": "wallpapers/blackout-lockscreen-4k.png",
+    "svg": "wallpapers/blackout-lockscreen-4k.svg"
+  },
+  {
+    "profile": "void-black",
+    "kind": "vector",
+    "format": "4k",
+    "width": 3840,
+    "height": 2160,
+    "png": "wallpapers/void-black-vector-4k.png",
+    "svg": "wallpapers/void-black-vector-4k.svg"
+  },
+  {
+    "profile": "void-black",
+    "kind": "vector",
+    "format": "ultrawide",
+    "width": 3440,
+    "height": 1440,
+    "png": "wallpapers/void-black-vector-ultrawide.png",
+    "svg": "wallpapers/void-black-vector-ultrawide.svg"
+  },
+  {
+    "profile": "void-black",
+    "kind": "vector",
+    "format": "16x10",
+    "width": 1920,
+    "height": 1200,
+    "png": "wallpapers/void-black-vector-16x10.png",
+    "svg": "wallpapers/void-black-vector-16x10.svg"
+  },
+  {
+    "profile": "void-black",
+    "kind": "vector",
+    "format": "portrait",
+    "width": 2160,
+    "height": 3840,
+    "png": "wallpapers/void-black-vector-portrait.png",
+    "svg": "wallpapers/void-black-vector-portrait.svg"
+  },
+  {
+    "profile": "void-black",
+    "kind": "lockscreen-artwork",
+    "width": 3840,
+    "height": 2160,
+    "png": "wallpapers/void-black-lockscreen-4k.png",
+    "svg": "wallpapers/void-black-lockscreen-4k.svg"
+  }
+]

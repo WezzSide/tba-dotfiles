@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img"><title>TBA Blackout volume icon</title><defs><linearGradient id="tile" x2="0" y2="1"><stop stop-color="#1B2029"/><stop offset="1" stop-color="#090C11"/></linearGradient></defs>
+      <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#tile)"/>
+      <rect x="2.5" y="2.5" width="59" height="59" rx="14.5" fill="none" stroke="#303641"/>
+      <path d="M16 59H27" stroke="#C1C7D0" stroke-width="1.5" opacity=".75"/>
+      <g transform="translate(5,5) scale(.84)"><g fill="none" stroke="#C1C7D0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 26h10l13-11v36L20 40H10ZM40 23a13 13 0 0 1 0 20M46 15a23 23 0 0 1 0 36"/></g></g></svg>

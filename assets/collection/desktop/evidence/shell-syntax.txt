@@ -1,0 +1,2 @@
+COMMAND: bash -n install.sh uninstall.sh
+EXIT CODE: 0

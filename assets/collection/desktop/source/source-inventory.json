@@ -1,0 +1,279 @@
+{
+  "archive": "TBA-custom-assets.zip",
+  "archive_sha256": "863d17fca2a2dd23dc3633e51df2b4b487ea35d6a09fca2d7d43c955b6c3f7bc",
+  "assets": [
+    {
+      "name": "THE DARK AGENCY LOGO.png",
+      "width": 1563,
+      "height": 1563,
+      "mode": "RGBA",
+      "sha256": "c7fd6d3567d9c48761d587650ce4375caddb2e950543a1aca091f6939a3a2093"
+    },
+    {
+      "name": "IMG-20250501-WA0000.jpg",
+      "width": 1563,
+      "height": 1563,
+      "mode": "RGB",
+      "sha256": "51d875fa3b3dec3d8a1bdea1ce3598bb178ffb53e53e1102fdf5b25dfec7c7f3"
+    },
+    {
+      "name": "file_0000000077f86243b02f5065e3d270b2.png",
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "47f10878bff1a04a4ea8654f8b338cd7540f0d6bf8b52356942a2e225a2284ef"
+    },
+    {
+      "name": "7824C6A9-4A43-4A01-9F98-1BB22560D3DC.png",
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "ae99f16440b669761649e50803d6cdac4bb1f0a6e619b27e3e60ab5c52cc213c"
+    },
+    {
+      "name": "4C475A6F-6A84-44C0-90EA-7654A5265178.png",
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "e456dab7f5f910cb8b90c20e2a1b780b2d3051d08a2de0df7d9be78155e35955"
+    },
+    {
+      "name": "1759581421211.jpg",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "efb29d7be9297a271eaae5b863047c51f4e533831067938ef791c9145dd1a7e1"
+    },
+    {
+      "name": "namelessLogo.png",
+      "width": 1563,
+      "height": 1563,
+      "mode": "RGBA",
+      "sha256": "1ca2a0547f9b47e9699f78f3b0b26037ba2079acf6e33f980f26a9b34159dbc0"
+    },
+    {
+      "name": "file_00000000900c62439d5a696c1bc877d8.png",
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "2b359e2a96b473c7c264319ad87e91ee55e4d12356f74d22c3ba76c5cc6df842"
+    },
+    {
+      "name": "2707883A-8B53-413A-A707-281C92A80C12.png",
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "597f2f2fa7f952dbdbbd241e1408fc3ffe725653803078b1fb831c7705e1f164"
+    },
+    {
+      "name": "IMG_2666.JPG",
+      "width": 832,
+      "height": 1248,
+      "mode": "RGB",
+      "sha256": "58cf98c4ff44fb4ba9b82e8845639b17d3f8d49b3d93e90d7e888c0456034f80"
+    },
+    {
+      "name": "IMG_2664.JPG",
+      "width": 832,
+      "height": 1248,
+      "mode": "RGB",
+      "sha256": "bd8b37ffc591e156ec74ab4986b7a4bac6cc056018759641592f72780be181fb"
+    },
+    {
+      "name": "file_00000000d4646243b60d846587a566c3.png",
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "5c1074cef60208bd88038c3d17092fca26434832d9a7fb848dd6d4e13f3e46a1"
+    },
+    {
+      "name": "IMG_2667.JPG",
+      "width": 832,
+      "height": 1248,
+      "mode": "RGB",
+      "sha256": "aa77f357b4c5e121a4de0b8b91165c795e061eeaf5572215cf7423eb7bd13cf9"
+    },
+    {
+      "name": "file_00000000921461f4a88a493ca0e6bd8c.png",
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "afebe61e90d0cb199b7b06bfbec89b5a4345eb814b7ec39997ac6166abf3491d"
+    },
+    {
+      "name": "TheDarkAgency-AlwaysWatching1993.png",
+      "width": 1563,
+      "height": 1563,
+      "mode": "RGBA",
+      "sha256": "7dbf8b2967db6e0197f1758e20476010b712b9426184591b8bef04d10fb6c5c5"
+    },
+    {
+      "name": "9528CF27-0F0F-4D7C-A0AE-BEE4975EF37F.png",
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "58dc82f15548b2ea9f67fbd05a9ffcf98f9b854ce069d680e13371838a0d1092"
+    },
+    {
+      "name": "IMG_2670.JPG",
+      "width": 832,
+      "height": 1248,
+      "mode": "RGB",
+      "sha256": "44a14b2e2f5eb9e392dd2087abb4a8752bf3de69f945371966a48b03c7869f8b"
+    },
+    {
+      "name": "CE3B1F43-6379-4751-BC54-9B6DFD04B7FF.png",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGB",
+      "sha256": "1316225e25fbab04db79d6914564b61cae7192b1229bb04c1b0067add7883038"
+    },
+    {
+      "name": "file_00000000afc06246bbd43592ff265721.png",
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "8e0c960e705003adcaa4600e9ccf2adf9b1765f92fad6ef0139e1ff509299f47"
+    },
+    {
+      "name": "file_00000000a55462469fe212ca0360fe31.png",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGB",
+      "sha256": "eb77dfd25cf506a1dda725f8a814e51d4d83114010e4e703770f25075cf5a31d"
+    },
+    {
+      "name": "7803C835-CA29-46E9-A4BA-CF92847EDC7F.png",
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "6c10a414ac879fa65a6dba60c630d5cebd05d9938047c153d8a6768bcb942255"
+    },
+    {
+      "name": "084773D1-436E-4568-AE4F-7A199A18C40D.png",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGB",
+      "sha256": "5ab5c8c40482a11b4735181d3b5c32a6a5f51a2d6d9783d795bad275538a794a"
+    },
+    {
+      "name": "file_00000000ba3c620aa4f6546499504e98.png",
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "033b4d22945de7c0328818479f9ae487f600ed7f327e9cdacaa268362f2bb58c"
+    },
+    {
+      "name": "file_0000000063a06243b043bfd5ec9901fb.png",
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "371d5198df28fe900398b484826a72bbe6648650e511c5d6adc4bee19bdd4d7f"
+    },
+    {
+      "name": "3CD2733D-C8D4-4C32-B2C2-1F7BC88A5DCE.png",
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "33be3ea289a23d4c0232b2e4e1f0b62cd9ba8c6c3f376875d00d79c3e04a8849"
+    },
+    {
+      "name": "CE3B1F43-6379-4751-BC54-9B6DFD04B7FF(1).png",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGB",
+      "sha256": "407bc6a6086c6dfd2a35b7a4060559c41290b1c58fe2d96c94d887942533cd11"
+    },
+    {
+      "name": "74195A7D-9152-438F-9A6A-A0C0A1E2D1DC.png",
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "30d99ba6876db0e07ee761a13233d06e07fcc290a371844606e18dda23a70886"
+    },
+    {
+      "name": "75ECAEC9-FD32-4B64-A8DD-AFBB513B8236.png",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGB",
+      "sha256": "a4e6ac1987a54bf8cc05004050b05638a8bff17ce6c5d231593cc36f41703f88"
+    },
+    {
+      "name": "IMG_0600.JPG",
+      "width": 1248,
+      "height": 832,
+      "mode": "RGB",
+      "sha256": "001816654c950a7853377863a9afe2ee279da0a6b2b31d44e6164b93e838b0e8"
+    },
+    {
+      "name": "E56FA841-4730-41FC-8F26-4D6E2C19B084.png",
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "e50868de1223aeb81b84c8035d366fe3fc0caf4ab2dc8d5ad8149968b482e0ed"
+    },
+    {
+      "name": "file-2wyUxjc8ivmH7QFDvSXkKd-TheBlackAgencyLogo.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "2ab70491591d4b74fbd7d0e9317636471313e9d378a2dff6c0609451b67e7aa3"
+    },
+    {
+      "name": "tba_profilepicture.png",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "2e7a8b7d4d78f3909ca5c83b8551314097b741a903975ebd220d929d54ded54e"
+    },
+    {
+      "name": "Sites_Cover_Minimal_2560x1440.png",
+      "width": 2560,
+      "height": 1440,
+      "mode": "RGBA",
+      "sha256": "37cd58f737212c5d5623a5162225f7157c1f210f560b73c8343c86ea7fa4b905"
+    },
+    {
+      "name": "0EC5E984-663A-450C-A16D-630E0CAE843E.png",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGB",
+      "sha256": "c097abddc5f63ff482be39edbac22d27feab9927f884eb87645e4eee9b03599d"
+    },
+    {
+      "name": "C67C3C08-3030-481C-B05F-EF8B45526EC9.png",
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "d1669f3d9e5e85647e6f6fd804af475b8569d0521e9be607bb251bf426a724ad"
+    },
+    {
+      "name": "D9BF611F-9371-4EF9-963C-45DA0A755ACA.png",
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "27001c26f6343560c69f57cd5937d431e79e2869b22e13bb55de1075d7f96fe7"
+    },
+    {
+      "name": "file_000000006204622f8304e573b0bc8a71.png",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGB",
+      "sha256": "821ac40d7dd4beabd1241320a9a66021c58b58b0d4e4880b4e8d46ca804848c8"
+    },
+    {
+      "name": "75ECAEC9-FD32-4B64-A8DD-AFBB513B8236(1).png",
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGB",
+      "sha256": "b92a82edc31cf7e38de5e064448567cb989d1f420017f285d7a89d1680215c80"
+    },
+    {
+      "name": "file_000000004200620ab1b02c604a045ed6.png",
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "sha256": "02b562caf5b0b44b7875bcb85f5ca4e130f3a574fb3a21c2973427daa9f1782b"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "TBA Signal",
+  "foreground": "#E5E7EB",
+  "background": "#050608",
+  "cursor": "#27F3FF",
+  "palette": [
+    "#151920",
+    "#FF526F",
+    "#75D6A2",
+    "#FFBD66",
+    "#82B7FF",
+    "#C49BFF",
+    "#27F3FF",
+    "#D2D8E2",
+    "#687487",
+    "#FF8197",
+    "#A5E8C3",
+    "#FFD59C",
+    "#AACFFF",
+    "#DBC0FF",
+    "#A9FAFF",
+    "#F5F7FA"
+  ]
+}

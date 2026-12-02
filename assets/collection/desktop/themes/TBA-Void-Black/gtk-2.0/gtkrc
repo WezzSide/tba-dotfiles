@@ -1,0 +1,14 @@
+style "tba-default" {
+    bg[NORMAL] = "#121317"
+    bg[PRELIGHT] = "#31191c"
+    bg[ACTIVE] = "#31191c"
+    bg[SELECTED] = "#ff1a1a"
+    fg[NORMAL] = "#E5E7EB"
+    fg[SELECTED] = "#101010"
+    fg[INSENSITIVE] = "#b99ca0"
+    base[NORMAL] = "#0a0a0a"
+    base[SELECTED] = "#ff1a1a"
+    text[NORMAL] = "#E5E7EB"
+    text[SELECTED] = "#101010"
+}
+class "GtkWidget" style "tba-default"

@@ -4,12 +4,15 @@
 # user layer to every account at its next login (once; `tba-os-setup` re-runs it by hand).
 set -euo pipefail
 REPO=$(cd "$(dirname "$0")/.." && pwd)
-VERSION=${1:-1.2.0}
+VERSION=${1:-$(cat "$REPO/VERSION")}
+MAINTAINER=${TBA_MAINTAINER:-THE BLACK AGENCY <wesley@bolk.dev>}
 B=$(mktemp -d); trap 'rm -rf "$B"' EXIT
 P=$B/tba-os-desktop
 
 mkdir -p "$P/DEBIAN" "$P/usr/share/tba-os" "$P/usr/bin" "$P/etc/xdg/autostart" "$P/usr/share/plymouth/themes"
-rsync -a --exclude .git --exclude dist --exclude packaging "$REPO/" "$P/usr/share/tba-os/dotfiles/"
+# assets/ is the source of the tba-zorin packages; docs/ holds this machine's plans and handoffs. Neither is user layer.
+rsync -a --exclude .git --exclude dist --exclude packaging --exclude assets \
+    --include docs/iso.md --exclude 'docs/*' "$REPO/" "$P/usr/share/tba-os/dotfiles/"
 cp -a "$REPO/system/plymouth/tba-void-pulse" "$P/usr/share/plymouth/themes/"
 
 cat > "$P/usr/bin/tba-os-setup" <<'SH'
@@ -39,7 +42,7 @@ Version: $VERSION
 Section: x11
 Priority: optional
 Architecture: all
-Maintainer: THE BLACK AGENCY <tba@localhost>
+Maintainer: $MAINTAINER
 Depends: tba-zorin-assets (>= 1.1.0), tba-zorin-boot (>= 1.1.0), plymouth, grub-common, python3-pil, chafa, eza, bat, fzf, zoxide, fd-find, btop, git-delta, kitty, direnv, gh, rsync, curl, unzip, libnotify-bin, gir1.2-gtop-2.0
 Recommends: docker.io | docker-ce, cubic
 Description: TBA // OS desktop layer (Void Black)

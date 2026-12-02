@@ -1,0 +1,23 @@
+{
+  "package": "tba-zorin-assets_1.0.0-1_all.deb",
+  "sha256": "8d7bf8799afd10b395fdac425bc6294f59eb7ee4ff4d78584fc38927f7af547e",
+  "bytes": 84225248,
+  "payload_files": 953,
+  "source_files_verified": 949,
+  "wallpaper_registry_entries": 18,
+  "metadata": "Package: tba-zorin-assets\nVersion: 1.0.0-1\nArchitecture: all\nSection: x11\nPriority: optional\nMaintainer: THE BLACK AGENCY <noreply@example.invalid>\nInstalled-Size: 90079\nDescription: THE BLACK AGENCY desktop artwork for a personal Zorin image\n System-path wallpapers, theme files, icons, cursors, terminal presets,\n event sounds, static boot artwork and a self-contained collection preview.\n This package contains only appearance data and has no maintainer scripts.\n Desktop defaults and ISO generation are separate integration steps.\n",
+  "source_manifest_sha256": "b021f0447a0132c821a84927cad33bfa674bf14fd1b61f08b14bb9adc46115c5",
+  "validation": {
+    "dpkg_build": "passed",
+    "dpkg_extract": "passed",
+    "all_copied_source_hashes": "passed",
+    "all_extracted_source_hashes": "passed",
+    "wallpaper_references": "18 passed",
+    "desktop_entry": "passed",
+    "maintainer_scripts": "none",
+    "host_installation": "not performed",
+    "iso_build": "not performed",
+    "live_desktop": "not tested"
+  },
+  "source_date_epoch": 1794960000
+}

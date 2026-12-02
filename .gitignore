@@ -1,2 +1,5 @@
 dist/
 *.voor-tba*
+__pycache__/
+*.pyc
+assets/collection/integration/TBA-Zorin-ISO-Integration-1.0.0/packages/

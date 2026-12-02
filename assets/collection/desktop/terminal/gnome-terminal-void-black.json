@@ -1,0 +1,24 @@
+{
+  "name": "TBA Void Black",
+  "foreground": "#E5E7EB",
+  "background": "#0a0a0a",
+  "cursor": "#ff1a1a",
+  "palette": [
+    "#151920",
+    "#FF526F",
+    "#00ff41",
+    "#FFBD66",
+    "#82B7FF",
+    "#C49BFF",
+    "#ff1a1a",
+    "#D2D8E2",
+    "#687487",
+    "#FF8197",
+    "#A5E8C3",
+    "#FFD59C",
+    "#AACFFF",
+    "#DBC0FF",
+    "#A9FAFF",
+    "#F5F7FA"
+  ]
+}

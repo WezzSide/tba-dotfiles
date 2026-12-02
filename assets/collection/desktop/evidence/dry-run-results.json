@@ -1,0 +1,26 @@
+{
+  "redline": {
+    "profile": "redline",
+    "files": 1267,
+    "settings": 5,
+    "payload": "/tmp/tba-release-check-_9g0iyxw/data/tba-zorin/1.0.0",
+    "dry_run": true,
+    "messages": []
+  },
+  "signal": {
+    "profile": "signal",
+    "files": 1267,
+    "settings": 5,
+    "payload": "/tmp/tba-release-check-_9g0iyxw/data/tba-zorin/1.0.0",
+    "dry_run": true,
+    "messages": []
+  },
+  "blackout": {
+    "profile": "blackout",
+    "files": 1267,
+    "settings": 5,
+    "payload": "/tmp/tba-release-check-_9g0iyxw/data/tba-zorin/1.0.0",
+    "dry_run": true,
+    "messages": []
+  }
+}

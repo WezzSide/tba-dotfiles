@@ -1,0 +1,33 @@
+COMMAND: python -m unittest discover -s tests -p test_installer.py -v
+EXIT CODE: 0
+test_backup_corruption_preserves_installed_file (test_installer.InstallerTests.test_backup_corruption_preserves_installed_file) ... ok
+test_cleanup_failure_does_not_misreport_commit_as_rollback (test_installer.InstallerTests.test_cleanup_failure_does_not_misreport_commit_as_rollback) ... ok
+test_destination_symlink_is_refused_without_target_writes (test_installer.InstallerTests.test_destination_symlink_is_refused_without_target_writes) ... ok
+test_doctor_does_not_confirm_xfce_as_gnome (test_installer.InstallerTests.test_doctor_does_not_confirm_xfce_as_gnome) ... ok
+test_dry_run_does_not_write_or_change_settings (test_installer.InstallerTests.test_dry_run_does_not_write_or_change_settings) ... ok
+test_equivalent_gvariant_forms_are_recognized (test_installer.InstallerTests.test_equivalent_gvariant_forms_are_recognized) ... ok
+test_existing_file_contents_and_mode_are_restored (test_installer.InstallerTests.test_existing_file_contents_and_mode_are_restored) ... ok
+test_failure_rolls_back_files_and_settings (test_installer.InstallerTests.test_failure_rolls_back_files_and_settings) ... ok
+test_install_and_restore_new_files_and_original_settings (test_installer.InstallerTests.test_install_and_restore_new_files_and_original_settings) ... ok
+test_install_refuses_overwrite_of_later_edit (test_installer.InstallerTests.test_install_refuses_overwrite_of_later_edit) ... ok
+test_interrupted_transaction_recovers (test_installer.InstallerTests.test_interrupted_transaction_recovers) ... ok
+test_locked_key_fails_before_any_writes (test_installer.InstallerTests.test_locked_key_fails_before_any_writes) ... ok
+test_missing_optional_schema_is_skipped (test_installer.InstallerTests.test_missing_optional_schema_is_skipped) ... ok
+test_package_symlink_is_refused (test_installer.InstallerTests.test_package_symlink_is_refused) ... ok
+test_parallel_mutations_are_locked (test_installer.InstallerTests.test_parallel_mutations_are_locked) ... ok
+test_path_traversal_in_state_destination_is_refused (test_installer.InstallerTests.test_path_traversal_in_state_destination_is_refused) ... ok
+test_profile_switch_restores_original_baseline (test_installer.InstallerTests.test_profile_switch_restores_original_baseline) ... ok
+test_recovery_preserves_edits_after_interruption (test_installer.InstallerTests.test_recovery_preserves_edits_after_interruption) ... ok
+test_relative_xdg_directory_is_refused (test_installer.InstallerTests.test_relative_xdg_directory_is_refused) ... ok
+test_repeat_install_preserves_first_backup (test_installer.InstallerTests.test_repeat_install_preserves_first_backup) ... ok
+test_restore_dry_run_leaves_installed_state_unchanged (test_installer.InstallerTests.test_restore_dry_run_leaves_installed_state_unchanged) ... ok
+test_restore_keeps_assets_referenced_by_changed_wallpaper (test_installer.InstallerTests.test_restore_keeps_assets_referenced_by_changed_wallpaper) ... ok
+test_restore_preserves_later_file_edit (test_installer.InstallerTests.test_restore_preserves_later_file_edit) ... ok
+test_restore_preserves_later_setting_edit (test_installer.InstallerTests.test_restore_preserves_later_setting_edit) ... ok
+test_shell_requires_existing_enabled_extension (test_installer.InstallerTests.test_shell_requires_existing_enabled_extension) ... ok
+test_terminal_profile_round_trip_preserves_existing_profiles (test_installer.InstallerTests.test_terminal_profile_round_trip_preserves_existing_profiles) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.294s
+
+OK

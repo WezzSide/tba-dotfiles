@@ -1,0 +1,8 @@
+[Sound Theme]
+Name=THE BLACK AGENCY
+Comment=Quiet original TBA desktop cues
+Inherits=freedesktop
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

@@ -1,0 +1,40 @@
+{
+  "scope": "Synthetic Zorin session fixtures using host GNOME schema XML and the actual asset .deb. Not a boot test or original Zorin ISO test.",
+  "cases": [
+    {
+      "profile": "redline",
+      "effective_default_checks": 16,
+      "desktop_names": [
+        "zorin"
+      ],
+      "compile_and_deb": "passed",
+      "generic_GNOME_and_greeter_excluded": true,
+      "greeter_fallback_unchanged": true
+    },
+    {
+      "profile": "signal",
+      "effective_default_checks": 16,
+      "desktop_names": [
+        "zorin"
+      ],
+      "compile_and_deb": "passed",
+      "generic_GNOME_and_greeter_excluded": true,
+      "greeter_fallback_unchanged": true
+    },
+    {
+      "profile": "blackout",
+      "effective_default_checks": 16,
+      "desktop_names": [
+        "zorin"
+      ],
+      "compile_and_deb": "passed",
+      "generic_GNOME_and_greeter_excluded": true,
+      "greeter_fallback_unchanged": true
+    }
+  ],
+  "existing_output_refusal": "passed",
+  "non_zorin_refusal": "passed",
+  "generic_GNOME_only_refusal": "passed",
+  "missing_asset_refusal": "passed",
+  "host_installed_packages_changed": false
+}

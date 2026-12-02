@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=TBA-Redline
+Comment=THE BLACK AGENCY Redline companion theme
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=TBA-Redline
+IconTheme=TBA-Redline
+CursorTheme=TBA-Redline

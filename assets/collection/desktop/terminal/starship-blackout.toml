@@ -1,0 +1,38 @@
+# TBA Blackout optional Starship preset. No shell startup file is modified.
+add_newline = true
+format = "[┌─ ](fg:#C1C7D0)$directory$git_branch$git_status$python$nodejs$rust$cmd_duration$line_break[└─ ](fg:#C1C7D0)$character"
+
+[directory]
+style = "bold fg:#E5E7EB"
+truncation_length = 3
+truncate_to_repo = true
+read_only = " RO"
+
+[git_branch]
+symbol = "git:"
+style = "fg:#C1C7D0"
+format = " [$symbol$branch]($style)"
+
+[git_status]
+style = "fg:#FFBD66"
+format = "([ $all_status$ahead_behind]($style)) "
+
+[python]
+symbol = "py:"
+style = "fg:#75D6A2"
+
+[nodejs]
+symbol = "node:"
+style = "fg:#75D6A2"
+
+[rust]
+symbol = "rs:"
+style = "fg:#FFBD66"
+
+[cmd_duration]
+min_time = 2000
+format = " [$duration](fg:#9CA8B8)"
+
+[character]
+success_symbol = "[>](bold fg:#C1C7D0)"
+error_symbol = "[>](bold fg:#FF6B81)"

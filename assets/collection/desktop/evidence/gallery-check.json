@@ -1,0 +1,15 @@
+{
+  "javascript_syntax": "passed",
+  "profiles": [
+    "redline",
+    "signal",
+    "blackout"
+  ],
+  "embedded_image_payloads_validated": 36,
+  "unique_dom_ids": 15,
+  "external_resource_urls": [],
+  "browser_render": "blocked",
+  "browser_reason": "Bundled Playwright browser is absent; system Chromium launch denied Unix socket creation in this execution environment. No rendered-browser or browser-interaction pass is claimed.",
+  "vector_art_visual_review": "Six-entry contact sheet reviewed: desktop 4K, ultrawide, portrait, lockscreen, icon catalogue and splash art.",
+  "actual_zorin_session": "not available"
+}

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=TBA-Void-Black
+Comment=THE BLACK AGENCY Void Black companion theme
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=TBA-Void-Black
+IconTheme=TBA-Void-Black
+CursorTheme=TBA-Void-Black

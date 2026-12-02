@@ -1,0 +1,8 @@
+{
+  "uuid": "tba-omnibar@the-black-agency.local",
+  "name": "TBA Omnibar (experimental)",
+  "description": "Queries the opt-in local TBA MCP starter. Read-only.",
+  "shell-version": ["43"],
+  "settings-schema": "org.gnome.shell.extensions.tba-omnibar",
+  "version": 1
+}

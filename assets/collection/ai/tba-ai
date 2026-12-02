@@ -1,0 +1,527 @@
+#!/usr/bin/env python3
+"""TBA AI Tools. Install only user-selected, pinned catalog components."""
+import argparse
+from contextlib import contextmanager, nullcontext
+import fcntl
+import hashlib
+from html import escape
+from http.client import HTTPException
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import shutil
+import signal
+import stat
+import subprocess
+import sys
+import tarfile
+import tempfile
+import textwrap
+from urllib.request import urlopen
+
+OPTIONS = Path("/usr/share/tba-ai/options.json")
+SYSTEM_BIN = Path("/usr/bin")
+APT_PATHS = (Path("/usr"), Path("/var/cache/apt/archives"))
+APT_COMMANDS = ("pkexec", "apt-get", "dpkg-query")
+MIB = 1024 * 1024
+VERSION = r"[0-9][0-9A-Za-z.+:~\-]{0,95}"
+VERSION_LINE = re.compile(rf"(?:codex-cli )?({VERSION})(?: \(Claude Code\))?")
+ACTION_ERRORS = (OSError, ValueError, KeyError, subprocess.SubprocessError, tarfile.TarError, HTTPException)
+
+
+class DownloadCancelled(Exception):
+    pass
+
+
+def available_memory():
+    try:
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            if line.startswith("MemAvailable:"):
+                return int(line.split()[1]) // 1024
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def existing_directory(path):
+    while not path.exists():
+        path = path.parent
+    if not path.is_dir():
+        raise NotADirectoryError(path)
+    return path
+
+
+def run_probe(command):
+    with tempfile.TemporaryDirectory(prefix="tba-ai-probe-") as directory:
+        # Run only the version/package query with fresh configuration and no inherited credentials.
+        env = {"HOME": directory, "PATH": "/usr/bin:/bin", "LC_ALL": "C",
+               "XDG_CONFIG_HOME": directory, "XDG_DATA_HOME": directory, "XDG_CACHE_HOME": directory,
+               "XDG_STATE_HOME": directory, "XDG_RUNTIME_DIR": directory}
+        try:
+            result = subprocess.run(command, cwd=directory, env=env, stdin=subprocess.DEVNULL,
+                                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                    text=True, errors="replace", timeout=5, check=True)
+        except (OSError, subprocess.SubprocessError):
+            return ""
+    return result.stdout
+
+
+def tool_version(output):
+    for line in output.splitlines():
+        matched = VERSION_LINE.fullmatch(line.strip())
+        if matched:
+            return matched.group(1)
+    return None
+
+
+def apt_version(package):
+    output = run_probe([SYSTEM_BIN / "dpkg-query", "-W", r"-f=${db:Status-Status}\t${Version}", package])
+    status, _, version = output.strip().partition("\t")
+    return version if status == "installed" and re.fullmatch(VERSION, version) else None
+
+
+def checked_download(entry, target):
+    digest = hashlib.sha256()
+    remaining = entry["bytes"]
+    with urlopen(entry["url"], timeout=25) as source, target.open("xb") as output:
+        while chunk := source.read(MIB):
+            remaining -= len(chunk)
+            if remaining < 0:
+                raise ValueError("Download exceeded the verified size")
+            digest.update(chunk)
+            output.write(chunk)
+    if remaining != 0 or digest.hexdigest() != entry["sha256"]:
+        raise ValueError("Download does not match the publisher size and SHA-256")
+
+
+def extract_members(download, stage, names, budget):
+    with tarfile.open(download, "r:*") as archive:
+        extracted = set()
+        for entry in archive:
+            name = Path(entry.name).name
+            if name not in names:
+                continue
+            if not entry.isfile() or name in extracted or entry.size > budget:
+                raise ValueError(f"Invalid archive entry for {name}")
+            budget -= entry.size
+            with archive.extractfile(entry) as source, (stage / name).open("xb") as output:
+                shutil.copyfileobj(source, output, MIB)
+            (stage / name).chmod(0o755)
+            extracted.add(name)
+        if extracted != set(names):
+            raise ValueError("A required executable is missing from the archive")
+
+
+def prepare_component(entry, work):
+    stage = work / "ready"
+    stage.mkdir()
+    download = work / "download"
+    checked_download(entry, download)
+    if "filename" in entry:
+        download.rename(stage / entry["filename"])
+    else:
+        extract_members(download, stage, entry["members"], entry["disk_mib"] * MIB)
+    (stage / "version").write_text(entry["version"] + "\n")
+
+
+def stop_process_group(process):
+    try:
+        os.killpg(process.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+    try:
+        process.wait(timeout=1)
+    except subprocess.TimeoutExpired:
+        pass
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    process.wait()
+
+
+def prepare_cancellable(entry, work, cancelled):
+    with subprocess.Popen([sys.executable, __file__, "--prepare-component", work], start_new_session=True,
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                          text=True) as process:
+        try:
+            process.stdin.write(json.dumps(entry))
+            process.stdin.close()
+            while process.poll() is None:
+                if cancelled():
+                    raise DownloadCancelled
+                try:
+                    process.wait(timeout=0.05)
+                except subprocess.TimeoutExpired:
+                    continue
+            if cancelled():
+                raise DownloadCancelled
+            if process.returncode:
+                raise ValueError(process.stdout.read(1000).strip() or "Download worker stopped unexpectedly. Retry.")
+        finally:
+            if process.poll() is None:
+                stop_process_group(process)
+
+
+def download_worker(directory):
+    # The parent owns this private directory and activates the result only after a clean worker exit.
+    try:
+        prepare_component(json.load(sys.stdin), Path(directory))
+    except ACTION_ERRORS as error:
+        if isinstance(error, (ValueError, tarfile.TarError)):
+            print(str(error)[:900])
+        else:
+            print("Download or staging failed. Check the network and free space, then retry.")
+        return 1
+    return 0
+
+
+class Catalog:
+    def __init__(self, path=OPTIONS, data=None):
+        self.entries = {record["id"]: record for record in json.loads(path.read_text())}
+        self.data = data or Path(os.getenv("XDG_DATA_HOME") or Path.home() / ".local/share") / "tba-ai/components"
+        if not self.data.is_absolute() or any(path.is_symlink() for path in (self.data, *self.data.parents)):
+            raise ValueError("Expected a local data directory without symlink components")
+
+    @contextmanager
+    def locked(self):
+        self.data.mkdir(mode=0o700, parents=True, exist_ok=True)
+        descriptor = os.open(self.data / ".lock", os.O_CREAT | os.O_NOFOLLOW | os.O_RDWR, 0o600)
+        with os.fdopen(descriptor, "rb") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            yield
+
+    def eligibility(self, entry):
+        apt = "apt" in entry
+        ram = available_memory()
+        disk_required = entry["disk_mib"] * MIB + (0 if apt else entry.get("bytes", 0))
+        missing = [name for name in APT_COMMANDS if shutil.which(name, path="/usr/bin:/bin") is None] if apt else []
+        issues = [entry["blocked"]] if entry.get("blocked") else []
+        if entry.get("members") and platform.machine() != "x86_64":
+            issues.append("The pinned executable requires an x86-64 system.")
+        if missing:
+            issues.append("Missing dependencies: " + ", ".join(missing) + ". Ask an administrator to restore them.")
+        if ram is None:
+            issues.append("Available RAM could not be checked.")
+        elif ram < entry["ram_mib"]:
+            issues.append(f"Requires {entry['ram_mib']} MiB of available RAM. Close other applications and retry.")
+        try:
+            paths = [existing_directory(path) for path in (APT_PATHS if apt else (self.data,))]
+            disk = min(shutil.disk_usage(path).free for path in paths)
+            if not apt and (not os.access(paths[0], os.W_OK | os.X_OK) or
+                            os.statvfs(paths[0]).f_flag & os.ST_RDONLY):
+                issues.append("The component storage is not writable. Restore access to your data directory.")
+        except OSError:
+            disk = None
+        if disk is None:
+            issues.append("Free disk space could not be checked. Check that the install filesystem is accessible.")
+        elif disk < disk_required:
+            issues.append(f"Insufficient disk space. Free at least {(disk_required + MIB - 1) // MIB} MiB on the install filesystem.")
+        return {
+            "eligible": not issues, "issues": issues, "missing_dependencies": missing,
+            "available_ram_mib": ram, "ram_required_mib": entry["ram_mib"],
+            "free_disk_bytes": disk, "disk_required_bytes": disk_required,
+            "disk_requirement_estimated": apt,
+        }
+
+    def require_eligible(self, entry):
+        result = self.eligibility(entry)
+        if not result["eligible"]:
+            raise ValueError(" ".join(result["issues"]))
+
+    def installed(self, entry):
+        if "apt" in entry:
+            version = apt_version(entry["apt"])
+            return bool(version), version
+        final = self.data / entry["id"]
+        if final.is_symlink() or not final.is_dir():
+            return False, None
+        filenames = entry.get("members", [entry.get("filename")])
+        if any(not name or (final / name).is_symlink() or not (final / name).is_file() for name in filenames):
+            return False, None
+        try:
+            marker = os.open(final / "version", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            with os.fdopen(marker, "rb") as file:
+                version = file.read(98).decode("ascii").strip() if stat.S_ISREG(os.fstat(file.fileno()).st_mode) else ""
+        except (OSError, UnicodeError):
+            version = ""
+        return True, version if re.fullmatch(r"[0-9A-Fa-f]{40}|" + VERSION, version) else None
+
+    def change(self, action, name, progress=None):
+        entry = self.entries[name]
+        if entry.get("blocked"):
+            raise ValueError(entry["blocked"])
+        if "apt" in entry:
+            if action != "remove":
+                self.require_eligible(entry)
+            elif not shutil.which("pkexec", path="/usr/bin:/bin"):
+                raise ValueError("Missing dependency: pkexec. Ask an administrator to restore it.")
+            apt = ["/usr/bin/pkexec", "/usr/bin/apt-get", "-y"]
+            if action == "update":
+                apt += ["--only-upgrade"]
+            subprocess.run([*apt, "remove" if action == "remove" else "install", entry["apt"]], check=True)
+            return
+        with self.locked():
+            final = self.data / name
+            previous = self.data / f".{name}.previous"
+            if final.is_symlink() or previous.is_symlink():
+                raise ValueError(f"Unexpected component symlink: {name}")
+            if previous.exists():
+                if final.exists():
+                    shutil.rmtree(previous)
+                else:
+                    previous.rename(final)
+            if action == "remove":
+                if final.exists():
+                    shutil.rmtree(final)
+                return
+            if action == "update" and not final.exists():
+                raise ValueError("Install this component first")
+            self.require_eligible(entry)
+            with tempfile.TemporaryDirectory(prefix=".download-", dir=self.data) as directory:
+                work = Path(directory)
+                stage = work / "ready"
+                with progress() if progress else nullcontext(None) as cancelled:
+                    if cancelled is None:
+                        prepare_component(entry, work)
+                    else:
+                        prepare_cancellable(entry, work, cancelled)
+                try:
+                    if final.exists():
+                        final.rename(previous)
+                    stage.rename(final)
+                except BaseException:
+                    if previous.exists() and not final.exists():
+                        previous.rename(final)
+                    raise
+                if previous.exists():
+                    shutil.rmtree(previous)
+
+    def describe(self, entry, result=None):
+        mode = "APT / administrator" if "apt" in entry else "Per user"
+        result = result if result is not None else self.eligibility(entry)
+        status = "Available" if result["eligible"] else "Unavailable"
+        download = f"{entry['bytes'] / MIB:.0f} MiB" if "bytes" in entry else "repository dependent"
+        installed, version = self.installed(entry)
+        installed_label = version_label(installed, version)
+        reasons = "".join(f"\n  {issue}" for issue in result["issues"])
+        return (f"{entry['id']}  {entry['label']}  {status}\n"
+                f"  {entry['category']} / {entry['license']} / {mode}\n"
+                f"  Installed: {installed_label}\n"
+                f"  Download {download}, disk required {disk_mib(result['disk_required_bytes'])}, "
+                f"RAM required {entry['ram_mib']} MiB{reasons}\n  {entry['url']}")
+
+    def diagnostics(self):
+        tools = {}
+        for name in ("codex", "claude", "gemini"):
+            command = SYSTEM_BIN / name
+            present = os.access(command, os.X_OK) and command.is_file()
+            version = tool_version(run_probe([command, "--version"])) if present else None
+            tools[name] = {
+                "installed_version": version,
+                "status": "Ready" if version else "Version check failed" if present else "Launcher missing",
+                "recovery": None if version else "Ask an administrator to restore the TBA AI CLI package.",
+            }
+        return {
+            "report_version": 1, "tools": tools,
+            "missing_catalog_dependencies": [
+                name for name in ("zenity", *APT_COMMANDS) if shutil.which(name, path="/usr/bin:/bin") is None
+            ],
+            "components": [
+                {"id": entry["id"], "installed": installed, "installed_version": version,
+                 "catalog_version": entry.get("version"), **self.eligibility(entry)}
+                for entry in self.entries.values() for installed, version in [self.installed(entry)]
+            ],
+        }
+
+
+def disk_mib(value, required=True):
+    if value is None:
+        return "unavailable"
+    return f"{(value + (MIB - 1 if required else 0)) // MIB} MiB"
+
+
+def version_label(installed, version):
+    return version or ("version unavailable" if installed else "not installed")
+
+
+def diagnostic_text(report):
+    lines = ["TBA AI Tools diagnostics", "", "System CLI versions"]
+    for name, tool in report["tools"].items():
+        lines.append(f"{name}: {tool['installed_version'] or tool['status']}")
+        if tool["recovery"]:
+            lines.append(f"  {tool['recovery']}")
+    missing = report["missing_catalog_dependencies"]
+    lines.append("Missing catalog dependencies: " + (", ".join(missing) if missing else "none"))
+    lines.extend(["", "Optional components"])
+    for result in report["components"]:
+        state = "Available" if result["eligible"] else "Unavailable"
+        available_ram = result["available_ram_mib"]
+        ram = f"{available_ram} MiB" if available_ram is not None else "unavailable"
+        estimate = " (estimate)" if result["disk_requirement_estimated"] else ""
+        lines.extend([
+            f"{result['id']}: {state}", f"  Installed: {version_label(result['installed'], result['installed_version'])}",
+            f"  RAM required: {result['ram_required_mib']} MiB, available: {ram}",
+            f"  Disk required: {disk_mib(result['disk_required_bytes'])}{estimate}, "
+            f"free: {disk_mib(result['free_disk_bytes'], required=False)}",
+        ])
+        lines.extend("  " + issue for issue in result["issues"])
+    return "".join(textwrap.fill(line, width=65, subsequent_indent="  ") + "\n" for line in lines)
+
+
+def dialog(*arguments, title="TBA AI Tools"):
+    return subprocess.run(["zenity", f"--title={title}", *arguments], text=True,
+                          stdout=subprocess.PIPE, check=False)
+
+
+def export_report(report, path):
+    descriptor = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    with os.fdopen(descriptor, "w") as output:
+        output.write(report)
+
+
+def view_text(content, title, confirm=None):
+    with tempfile.TemporaryDirectory(prefix="tba-ai-view-") as directory:
+        preview = Path(directory) / "details.txt"
+        preview.write_text(content)
+        options = (f"--ok-label={confirm}", "--cancel-label=Back") if confirm else ("--ok-label=Back",)
+        return dialog("--text-info", f"--filename={preview}", "--width=570", "--height=300",
+                      *options, title=title)
+
+
+def show_diagnostics(catalog):
+    report = diagnostic_text(catalog.diagnostics())
+    result = view_text(report, "TBA AI Tools — Diagnostics", "Export…")
+    if result.returncode:
+        return
+    chooser = dialog("--entry", "--width=550", "--text=Save the redacted report to this file.",
+                     f"--entry-text={Path.home() / 'tba-ai-diagnostics.txt'}", "--ok-label=Save",
+                     title="Export TBA AI Tools diagnostics")
+    if chooser.returncode or not chooser.stdout.strip():
+        return
+    try:
+        export_report(report, Path.home() / chooser.stdout.rstrip("\n"))
+    except FileExistsError:
+        dialog("--error", "--text=This file already exists. Choose a new file name when exporting.")
+    except OSError:
+        dialog("--error", "--text=Could not save the diagnostics. Choose a writable directory.")
+    else:
+        dialog("--info", "--text=Diagnostics exported.")
+
+
+@contextmanager
+def download_progress():
+    with subprocess.Popen(
+        ["zenity", "--title=TBA AI Tools — Download", "--progress", "--pulsate", "--auto-close",
+         "--text=Downloading and verifying the component…", "--cancel-label=Cancel download"],
+        stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, start_new_session=True,
+        text=True,
+    ) as process:
+        try:
+            yield lambda: process.poll() is not None
+            if process.poll() is not None:
+                raise DownloadCancelled
+            try:
+                process.stdin.write("100\n")
+                process.stdin.flush()
+                if process.wait(timeout=5):
+                    raise DownloadCancelled
+            except BrokenPipeError:
+                raise DownloadCancelled from None
+            except subprocess.TimeoutExpired:
+                raise ValueError("The download dialog stopped responding. Retry the operation.") from None
+        finally:
+            if process.poll() is None:
+                stop_process_group(process)
+
+
+def gui(catalog, welcome):
+    if welcome:
+        state = Path(os.getenv("XDG_STATE_HOME") or Path.home() / ".local/state") / "tba-ai"
+        state.mkdir(parents=True, exist_ok=True)
+        try:
+            (state / "welcomed").touch(exist_ok=False)
+        except FileExistsError:
+            return
+        if dialog("--question", "--text=Browse optional AI tools? Downloads start after you select Install.").returncode:
+            return
+    while True:
+        selection = dialog("--list", "--width=570", "--height=300", "--column=ID", "--hide-column=1",
+                           "--column=Tool", "--extra-button=Diagnostics", "--ok-label=Details",
+                           "--column=State", *(value for info in catalog.entries.values()
+                           for value in (info["id"], info["label"], "Available"
+                                         if catalog.eligibility(info)["eligible"] else "Unavailable")))
+        name = selection.stdout.strip()
+        if name == "Diagnostics":
+            show_diagnostics(catalog)
+            continue
+        if selection.returncode or not name:
+            return
+        entry = catalog.entries[name]
+        result = catalog.eligibility(entry)
+        installed, version = catalog.installed(entry)
+        actions = (["Update"] if installed else ["Install"]) if result["eligible"] else []
+        if installed and not entry.get("blocked") and not result["missing_dependencies"]:
+            actions.append("Remove")
+        details = "\n".join(textwrap.fill(line, width=65, subsequent_indent="  ")
+                            for line in catalog.describe(entry, result).splitlines())
+        if not actions:
+            view_text(details, entry["label"])
+            continue
+        details_heading = escape(f"{entry['label']}\nInstalled: {version_label(installed, version)}")
+        while True:
+            choice = dialog("--list", "--width=550", "--height=280", "--text=" + details_heading,
+                            "--extra-button=Requirements", "--column=Action", *actions)
+            if choice.stdout.strip() != "Requirements":
+                break
+            view_text(details, entry["label"])
+        if choice.returncode:
+            continue
+        action = choice.stdout.strip().lower()
+        if action not in {value.lower() for value in actions}:
+            continue
+        try:
+            progress = download_progress if action != "remove" and "apt" not in entry else None
+            catalog.change(action, name, progress=progress)
+        except DownloadCancelled:
+            dialog("--info", "--text=Download cancelled.")
+        except ACTION_ERRORS as error:
+            dialog("--error", "--no-markup", "--text=" + str(error))
+        else:
+            dialog("--info", "--text=Requested action completed.")
+
+
+def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "--prepare-component":
+        return download_worker(sys.argv[2])
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="action", required=True)
+    for action in ("list", "doctor", "gui", "welcome"):
+        commands.add_parser(action)
+    for action in ("install", "update", "remove"):
+        commands.add_parser(action).add_argument("id")
+    args = parser.parse_args()
+    try:
+        catalog = Catalog()
+        if args.action == "list":
+            for entry in catalog.entries.values():
+                print(catalog.describe(entry))
+        elif args.action == "doctor":
+            print(json.dumps(catalog.diagnostics(), indent=2))
+        elif args.action in ("gui", "welcome"):
+            gui(catalog, args.action == "welcome")
+        else:
+            catalog.change(args.action, args.id)
+    except ACTION_ERRORS as error:
+        print(f"TBA AI Tools: {error}", file=sys.stderr)
+        return 1
+    except KeyboardInterrupt:
+        print("TBA AI Tools: cancelled", file=sys.stderr)
+        return 130
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

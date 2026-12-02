@@ -1,0 +1,62 @@
+{
+  "brand": "THE BLACK AGENCY",
+  "geometry": "original companion skull and shield; not an exact trace",
+  "colors": {
+    "canvas": "#050608",
+    "surface": "#121317",
+    "text": "#E5E7EB",
+    "muted": "#9CA8B8",
+    "success": "#75D6A2",
+    "warning": "#FFBD66",
+    "error": "#FF6B81"
+  },
+  "profiles": {
+    "redline": {
+      "title": "Redline",
+      "accent": "#FF1744",
+      "soft": "#35131F",
+      "muted": "#A65F74"
+    },
+    "signal": {
+      "title": "Signal",
+      "accent": "#27F3FF",
+      "soft": "#113138",
+      "muted": "#62999F"
+    },
+    "blackout": {
+      "title": "Blackout",
+      "accent": "#C1C7D0",
+      "soft": "#252B34",
+      "muted": "#929CAB"
+    },
+    "void-black": {
+      "title": "Void Black",
+      "theme": "TBA-Void-Black",
+      "canvas": "#0a0a0a",
+      "accent": "#ff1a1a",
+      "status": "#00ff41",
+      "soft": "#31191c",
+      "muted": "#b99ca0",
+      "wordmark": "TBA // OS"
+    }
+  },
+  "spacing": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32,
+    48,
+    64
+  ],
+  "radii": {
+    "control": 8,
+    "card": 14,
+    "dialog": 18
+  },
+  "typography": {
+    "interface": "DejaVu Sans / Liberation Sans",
+    "technical": "JetBrains Mono, DejaVu Sans Mono"
+  }
+}

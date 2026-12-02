@@ -1,0 +1,21 @@
+{
+  "package_version": "1.0.0",
+  "operating_system": "Debian GNU/Linux 13 (trixie)",
+  "supported_os_base": false,
+  "supported_gnome_desktop": false,
+  "target_detected": false,
+  "desktop": "unknown",
+  "gsettings": true,
+  "schema_checks": {
+    "org.gnome.desktop.background picture-uri": true,
+    "org.gnome.desktop.interface icon-theme": true,
+    "org.gnome.desktop.interface color-scheme": true
+  },
+  "payload_directory": "/tmp/tba-release-check-_9g0iyxw/data/tba-zorin/1.0.0",
+  "state_directory": "/tmp/tba-release-check-_9g0iyxw/state/tba-zorin",
+  "pending_transaction": false,
+  "messages": [
+    "This package targets Zorin OS 17/18 GNOME. This host is not a confirmed target; live desktop appearance is unverified.",
+    "No session D-Bus address was detected. Apply from a terminal inside your desktop session."
+  ]
+}

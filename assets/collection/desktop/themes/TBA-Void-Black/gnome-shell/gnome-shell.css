@@ -1,0 +1,86 @@
+/* THE BLACK AGENCY — Void Black optional GNOME Shell styling.
+ * GNOME Shell CSS is version-sensitive. These assets are staged for review;
+ * the live Zorin 17/18 shell and lock screen were not exercised at build time.
+ * Requires the existing User Themes extension; never enable it automatically.
+ * GDM is not modified. No global or persistent system files are replaced.
+ */
+stage { font-family: "DejaVu Sans", sans-serif; font-size: 10.5pt; color: #E5E7EB; }
+#panel { background-color: rgba(5,6,8,.96); height: 32px; box-shadow: inset 0 -1px rgba(255,255,255,.08); }
+#panel .panel-button { -natural-hpadding: 12px; -minimum-hpadding: 8px; color: #D9DEE7; border-radius: 7px; }
+#panel .panel-button:hover { background-color: #252B35; }
+#panel .panel-button:active, #panel .panel-button:checked { background-color: #31191c; box-shadow: inset 0 -2px #ff1a1a; }
+#panel .panel-status-menu-box { spacing: 5px; }
+#panel .clock-display .clock { border-radius: 7px; padding: 3px 10px; }
+.popup-menu { min-width: 220px; color: #E5E7EB; }
+.popup-menu-content { background-color: #131820; border: 1px solid #394250; border-radius: 14px; padding: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.popup-menu-item { padding: 9px 11px; spacing: 9px; border-radius: 8px; }
+.popup-menu-item:focus, .popup-menu-item:hover, .popup-menu-item:selected { background-color: #252D38; }
+.popup-menu-item:active { background-color: #31191c; color: #E5E7EB; }
+.popup-menu-item:insensitive { color: #748091; }
+.popup-separator-menu-item .popup-separator-menu-item-separator { height: 1px; background-color: #303641; }
+.popup-sub-menu { background-color: #0E1218; border-radius: 8px; }
+.quick-settings { padding: 18px; border-radius: 18px; background-color: #131820; border: 1px solid #394250; }
+.quick-settings-grid { spacing-rows: 10px; spacing-columns: 10px; }
+.quick-toggle { border-radius: 11px; min-height: 44px; background-color: #252D38; color: #E5E7EB; }
+.quick-toggle:hover { background-color: #343F4D; }
+.quick-toggle:checked { background-color: #ff1a1a; color: #0a0a0a; }
+.quick-toggle:checked:hover { background-color: #ff1a1a; }
+.quick-toggle-menu { background-color: #1B222C; border-radius: 12px; }
+.quick-toggle-menu .header { padding: 12px; }
+.quick-toggle-menu .title { font-weight: bold; }
+.quick-toggle-menu .subtitle { color: #9CA8B8; }
+.slider { -barlevel-height: 4px; -slider-handle-radius: 7px; -barlevel-background-color: #394250; -barlevel-active-background-color: #ff1a1a; -barlevel-overdrive-color: #FFBD66; color: #E5E7EB; }
+.toggle-switch { width: 44px; height: 24px; background-color: #394250; border-radius: 12px; }
+.toggle-switch:checked { background-color: #ff1a1a; }
+.modal-dialog { background-color: #131820; color: #E5E7EB; border: 1px solid #465263; border-radius: 18px; padding: 28px; box-shadow: 0 12px 36px rgba(0,0,0,.4); }
+.modal-dialog-linked-button { background-color: #252D38; border-radius: 8px; padding: 12px; color: #E5E7EB; }
+.modal-dialog-linked-button:hover { background-color: #343F4D; }
+.modal-dialog-linked-button:focus, .modal-dialog-linked-button:default { background-color: #ff1a1a; color: #0a0a0a; }
+StEntry { background-color: #0B0E13; color: #E5E7EB; border: 1px solid #536070; border-radius: 9px; padding: 9px 12px; selection-background-color: #ff1a1a; selected-color: #0a0a0a; caret-color: #ff1a1a; }
+StEntry:focus { border-color: #ff1a1a; }
+.search-entry { width: 320px; border-radius: 15px; padding: 12px 16px; }
+.search-section-content { border-radius: 15px; background-color: rgba(18,19,23,.95); border: 1px solid #394250; }
+.search-section { spacing: 14px; }
+.search-section .search-section-separator { height: 1px; background-color: #394250; }
+.list-search-result { border-radius: 10px; padding: 12px; }
+.list-search-result:hover, .list-search-result:focus { background-color: #31191c; }
+.search-provider-icon { padding: 16px; }
+.app-well-app .overview-icon, .show-apps .overview-icon { border-radius: 14px; padding: 10px; }
+.app-well-app:hover .overview-icon, .app-well-app:focus .overview-icon, .show-apps:hover .overview-icon { background-color: rgba(255,255,255,.09); }
+.app-well-app-running-dot { background-color: #ff1a1a; width: 17px; height: 3px; border-radius: 2px; }
+.app-folder { background-color: rgba(255,255,255,.06); border-radius: 16px; }
+.app-folder-dialog { background-color: #131820; border: 1px solid #394250; border-radius: 22px; }
+#dash { margin: 12px; }
+.dash-background { background-color: rgba(12,16,22,.94); border: 1px solid #394250; border-radius: 20px; padding: 8px; }
+.dash-item-container { padding: 4px; }
+.dash-label { background-color: #202733; color: #E5E7EB; padding: 7px 11px; border-radius: 7px; }
+.workspace-thumbnail-indicator { border: 2px solid #ff1a1a; border-radius: 5px; }
+.workspace-thumbnails { spacing: 10px; }
+.window-caption { background-color: #131820; border: 1px solid #394250; border-radius: 8px; padding: 6px 12px; }
+.window-close { background-color: #FF1744; color: #FFFFFF; border-radius: 18px; width: 30px; height: 30px; }
+.message-list { width: 32em; }
+.message { background-color: #1B222C; border: 1px solid #394250; border-radius: 12px; margin: 4px; }
+.message:hover { background-color: #252D38; }
+.message-title { font-weight: bold; color: #E5E7EB; }
+.message-secondary-bin { color: #9CA8B8; }
+.message-body { color: #CED5E0; }
+.notification-banner { border-radius: 13px; background-color: #131820; border: 1px solid #465263; }
+.calendar { padding: 12px; background-color: #131820; border-radius: 12px; }
+.calendar-day-base { border-radius: 9px; padding: 7px; }
+.calendar-day-base:hover { background-color: #252D38; }
+.calendar-today { background-color: #ff1a1a; color: #0a0a0a; font-weight: bold; }
+.calendar-day-heading { color: #9CA8B8; }
+.datemenu-today-button { border-radius: 10px; padding: 10px; }
+.datemenu-today-button:hover { background-color: #252D38; }
+.osd-window { background-color: rgba(19,24,32,.96); border: 1px solid #465263; border-radius: 18px; padding: 22px; color: #E5E7EB; }
+.switcher-list { background-color: #131820; border: 1px solid #465263; border-radius: 16px; padding: 16px; }
+.switcher-list .item-box { border-radius: 12px; padding: 10px; }
+.switcher-list .item-box:selected { background-color: #31191c; box-shadow: inset 0 0 0 2px #ff1a1a; }
+.switcher-list .item-box:hover { background-color: #252D38; }
+.screenshot-ui-panel { background-color: #131820; border: 1px solid #465263; border-radius: 18px; padding: 18px; }
+.screenshot-ui-type-button { border-radius: 10px; }
+.screenshot-ui-type-button:checked { background-color: #ff1a1a; color: #0a0a0a; }
+.screen-shield-background { background-color: #0a0a0a; }
+.unlock-dialog-clock { color: #E5E7EB; }
+.unlock-dialog-clock-time { font-weight: 300; }
+.unlock-dialog-clock-date { color: #CED5E0; }
