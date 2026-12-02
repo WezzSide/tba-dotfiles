@@ -121,6 +121,10 @@ def build(source: Path, output: Path) -> dict:
         # Source documentation remains named as source documentation; it is not
         # an instruction to run the earlier per-user installer in a chroot.
         copy_file(Path('docs/INSTALLATION.md'), Path('usr/share/tba-zorin/source-desktop-docs/INSTALLATION.md'))
+        copy_file(Path('docs/COMPATIBILITY.md'), Path('usr/share/tba-zorin/source-desktop-docs/COMPATIBILITY.md'))
+        copy_file(Path('source/IMAGE-PROMPTS.md'), Path('usr/share/tba-zorin/source-desktop-docs/IMAGE-PROMPTS.md'))
+        copy_file(Path('docs/PACKAGES.md'), Path('usr/share/doc/tba-zorin-assets/PACKAGES.md'))
+        copy_file(Path('branding/void-black/mark.svg'), Path('usr/share/icons/hicolor/scalable/apps/tba-zorin.svg'))
         copy_file(Path('START-HERE.html'), Path('usr/share/tba-zorin/START-HERE.html'))
         copy_file(Path('docs/PROVENANCE.md'), Path('usr/share/doc/tba-zorin-assets/PROVENANCE.md'))
         copy_file(Path('source/source-inventory.json'), Path('usr/share/doc/tba-zorin-assets/source-inventory.json'))
@@ -142,7 +146,7 @@ Type=Application
 Name=THE BLACK AGENCY — Desktop Collection
 Comment=View the TBA appearance collection and artwork
 Exec=xdg-open /usr/share/tba-zorin/START-HERE.html
-Icon=/usr/share/tba-zorin/branding/void-black/avatar-512.png
+Icon=tba-zorin
 Terminal=false
 Categories=Settings;DesktopSettings;
 StartupNotify=false

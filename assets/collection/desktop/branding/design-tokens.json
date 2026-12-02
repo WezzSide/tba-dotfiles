@@ -32,11 +32,11 @@
     "void-black": {
       "title": "Void Black",
       "theme": "TBA-Void-Black",
-      "canvas": "#0a0a0a",
-      "accent": "#ff1a1a",
-      "status": "#00ff41",
-      "soft": "#31191c",
-      "muted": "#b99ca0",
+      "canvas": "#050608",
+      "accent": "#FF1744",
+      "status": "#43F05D",
+      "soft": "#35131F",
+      "muted": "#A65F74",
       "wordmark": "TBA // OS"
     }
   },
@@ -56,7 +56,7 @@
     "dialog": 18
   },
   "typography": {
-    "interface": "DejaVu Sans / Liberation Sans",
-    "technical": "JetBrains Mono, DejaVu Sans Mono"
+    "interface": "Inter",
+    "technical": "JetBrainsMono Nerd Font Mono"
   }
 }

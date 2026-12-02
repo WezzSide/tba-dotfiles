@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Builds tba-zorin-assets, tba-zorin-boot, tba-zorin-defaults and the tba-zorin-desktop metapackage into dist/.
 # Assets come from assets/collection. Boot and defaults are generated against the running system (its Zorin
-# themes, session names and schemas, and the installed tba-zorin-assets), so run this on the Zorin release
-# the packages are meant for. Nothing is installed.
+# themes, session names and schemas), and defaults also checks the installed tba-zorin-assets, so run this
+# on the Zorin release the packages are meant for. Nothing is installed.
 #   packaging/build-assets.sh [version]     version defaults to the VERSION file
 #   GLIB_COMPILE_RESOURCES=/path/to/glib-compile-resources if libglib2.0-dev-bin is not installed
 set -euo pipefail
@@ -14,7 +14,7 @@ export PYTHONDONTWRITEBYTECODE=1
 B=$(mktemp -d); trap 'rm -rf "$B"' EXIT
 
 python3 "$KIT/build_assets_deb.py" --assets-root "$REPO/assets/collection/desktop" --output-dir "$B/out" >/dev/null
-python3 "$KIT/build_boot_deb.py" "$B/out/tba-zorin-boot_${TBA_VERSION}_all.deb" >/dev/null
+TBA_ASSETS_ROOT="$REPO/assets/collection/desktop" python3 "$KIT/build_boot_deb.py" "$B/out/tba-zorin-boot_${TBA_VERSION}_all.deb" >/dev/null
 python3 "$KIT/build_defaults_deb.py" --image-root / --output-dir "$B/defaults" >/dev/null
 mv "$B/defaults/tba-zorin-defaults_${TBA_VERSION}_all.deb" "$B/out/"
 

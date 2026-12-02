@@ -14,6 +14,7 @@ are not redistributed. The mark itself is entirely font-independent.
 | Redline | `#FF1744` | `#050608` | `#121317` | `#E5E7EB` |
 | Signal | `#27F3FF` | `#050608` | `#121317` | `#E5E7EB` |
 | Blackout | `#C1C7D0` | `#050608` | `#121317` | `#E5E7EB` |
+| Void Black (default) | `#FF1744` | `#050608` | `#121317` | `#E5E7EB` |
 
 Use the emblem without text below 64 px. Leave at least one eighth of its width
 clear around it. Keep the light wordmarks on dark backgrounds. No government,

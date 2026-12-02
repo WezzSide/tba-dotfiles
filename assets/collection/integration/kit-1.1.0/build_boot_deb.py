@@ -118,7 +118,10 @@ def gdm_resource(root, work, artwork):
 
 
 def main(output):
-    base = Path("/usr/share/tba-zorin")
+    # TBA_ASSETS_ROOT is the collection's desktop/ folder; without it the installed assets package is read.
+    source = os.environ.get("TBA_ASSETS_ROOT")
+    base = Path(source) if source else Path("/usr/share/tba-zorin")
+    wallpapers = Path(source) / "wallpapers" if source else Path("/usr/share/backgrounds/tba")
     assets = base / "boot/void-black"
     token = json.loads((base / "branding/design-tokens.json").read_text())["profiles"]["void-black"]
     color = token["canvas"]
@@ -154,7 +157,7 @@ GRUB_TIMEOUT=5
 GRUB_THEME=/{GRUB_THEME_DIR}/theme.txt
 GRUB_FONT=/{GRUB_THEME_DIR}/unicode.pf2
 """)
-        gdm_resource(root, work, Path("/usr/share/backgrounds/tba/void-black-vector-4k.png"))
+        gdm_resource(root, work, wallpapers / "void-black-vector-4k.png")
         write(root, SLIDE, """<div class="header"><h1 class="slidetitle">TBA // OS</h1></div>
 <div class="main wide"><img class="background" alt="" src="screenshots/tba-void.png" /></div>
 """)

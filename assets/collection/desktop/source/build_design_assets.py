@@ -90,6 +90,7 @@ are not redistributed. The mark itself is entirely font-independent.
 | Redline | `#FF1744` | `#050608` | `#121317` | `#E5E7EB` |
 | Signal | `#27F3FF` | `#050608` | `#121317` | `#E5E7EB` |
 | Blackout | `#C1C7D0` | `#050608` | `#121317` | `#E5E7EB` |
+| Void Black (default) | `#FF1744` | `#050608` | `#121317` | `#E5E7EB` |
 
 Use the emblem without text below 64 px. Leave at least one eighth of its width
 clear around it. Keep the light wordmarks on dark backgrounds. No government,
@@ -241,7 +242,7 @@ def build_icons():
     for key, p in PROFILES.items():
         theme = p.get("theme", f"TBA-{p['title']}")
         directories = [f"scalable/{c}" for c in ALIASES] + ["symbolic/status", "symbolic/actions"]
-        index = f"[Icon Theme]\nName={theme}\nComment=THE BLACK AGENCY {p['title']} desktop companion icons\nInherits=Adwaita,hicolor\nExample=utilities-terminal\nDirectories={','.join(directories)}\n"
+        index = f"[Icon Theme]\nName={theme}\nComment=THE BLACK AGENCY {p['title']} desktop companion icons\nInherits=ZorinGrey-Dark,Adwaita,hicolor\nExample=utilities-terminal\nDirectories={','.join(directories)}\n"
         for directory in directories:
             context = directory.split("/")[-1].capitalize()
             if context == "Apps": context = "Applications"

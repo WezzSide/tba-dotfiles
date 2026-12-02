@@ -53,7 +53,7 @@ def wallpaper(profile,w,h,lock=False):
                 f'fill="#E5E7EB" font-weight="700" font-size="{unit*.034}">{html.escape(VOID["wordmark"])}</text>')
     if lock:word=''
     canvas = VOID["canvas"] if profile == "void-black" else "#050608"
-    mid = "#121212" if profile == "void-black" else "#0B0D11"
+    mid = "#121317" if profile == "void-black" else "#0B0D11"
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
 <title>THE BLACK AGENCY — {p['name']} {'lock-screen artwork' if lock else 'vector desktop wallpaper'}</title>
 <desc>Original code-native companion design inspired by the user-supplied skull shield. All elements scale without raster enlargement.</desc>
@@ -85,6 +85,9 @@ def build_wallpapers(only=None):
     def render(pair):
         svg,png=pair
         png_export(svg, png, int(ET.parse(svg).getroot().attrib['width']))
+        # Wallpapers are opaque; dropping the alpha channel Inkscape writes saves about a fifth.
+        from PIL import Image
+        Image.open(png).convert('RGB').save(png, optimize=True)
         return png.name
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         for name in pool.map(render,jobs):print('Rendered',name)
@@ -99,7 +102,8 @@ def build_gallery():
     for key,p in PROFILES.items():
         p=dict(p)
         p['format'] = 'vector-4k' if key == 'void-black' else 'cinematic'
-        p['wallpaper']=datauri(Path('wallpapers')/(key+'-'+p['format']+'.png'))
+        # A dithered 4K PNG is several MB; the vector profile previews from its SVG instead.
+        p['wallpaper']=datauri(Path('wallpapers')/(key+'-'+p['format']+('.svg' if p['format']=='vector-4k' else '.png')))
         p['vector']=datauri(Path('wallpapers')/(key+'-vector-4k.svg'))
         p['lock']=datauri(Path('wallpapers')/(key+'-lockscreen-4k.svg'))
         p['mark']=datauri(Path('branding')/key/'mark.svg')
@@ -123,7 +127,7 @@ TEMPLATE=r'''<!doctype html>
 </style></head><body><main class="wrap">
 <nav class="top" aria-label="Collection"><div class="brand"><img id="brandmark" alt="Agency skull-and-shield companion mark">THE BLACK AGENCY</div><span class="tag">ZORIN DESKTOP COLLECTION · 1.1.0</span></nav>
 <header><div><div class="eyebrow"><i></i>DESIGNED AROUND YOUR IDENTITY</div><h1>Your desktop.<br><span>Your agency.</span></h1></div><div><p>A complete visual system drawn from your original artwork. Cinematic backgrounds, geometric icons, carefully tuned dark surfaces, and four profiles.</p><div class="pillrow"><span>4 PROFILES</span><span>EDITABLE SOURCE</span><span>OFFLINE PREVIEW</span></div></div></header>
-<div class="controls"><div class="tabs" role="tablist" aria-label="Theme profile"><button role="tab" data-profile="void-black" aria-selected="true"><span class="dot" style="background:#ff1a1a"></span>Void Black</button><button role="tab" data-profile="redline" aria-selected="false"><span class="dot" style="background:#ff1744"></span>Redline</button><button role="tab" data-profile="signal" aria-selected="false"><span class="dot" style="background:#27f3ff"></span>Signal Cyan</button><button role="tab" data-profile="blackout" aria-selected="false"><span class="dot" style="background:#c1c7d0"></span>Blackout</button></div><div class="controls-extra"><button class="secondary" id="wallpaperToggle" aria-pressed="false">Use vector wallpaper</button><button class="secondary" id="cleanToggle" aria-pressed="false">Hide sample windows</button><button class="secondary" id="lockToggle" aria-pressed="false">Lock-screen artwork</button></div></div>
+<div class="controls"><div class="tabs" role="tablist" aria-label="Theme profile"><button role="tab" data-profile="void-black" aria-selected="true"><span class="dot" style="background:#ff1744"></span>Void Black</button><button role="tab" data-profile="redline" aria-selected="false"><span class="dot" style="background:#ff1744"></span>Redline</button><button role="tab" data-profile="signal" aria-selected="false"><span class="dot" style="background:#27f3ff"></span>Signal Cyan</button><button role="tab" data-profile="blackout" aria-selected="false"><span class="dot" style="background:#c1c7d0"></span>Blackout</button></div><div class="controls-extra"><button class="secondary" id="wallpaperToggle" aria-pressed="false">Use vector wallpaper</button><button class="secondary" id="cleanToggle" aria-pressed="false">Hide sample windows</button><button class="secondary" id="lockToggle" aria-pressed="false">Lock-screen artwork</button></div></div>
 <section class="desktop" id="desktop" aria-label="Illustrative desktop layout preview"><div class="wall" id="wall"></div><div class="bar"><span class="agency"><img id="panelmark" alt="">THE BLACK AGENCY</span><span>Wednesday · 18 November</span><span>Desktop preview</span></div><div class="window"><div class="titlebar"><span>Files / Workspaces</span><span class="wbuttons"><b></b><b></b><b></b></span></div><div class="files"><div class="sidebar"><span class="selected">Workspaces</span><span>Documents</span><span>Downloads</span><span>Pictures</span></div><div class="folders"><div class="folder"><img data-icon="folder" alt="">Projects</div><div class="folder"><img data-icon="folder-documents" alt="">Design assets</div><div class="folder"><img data-icon="folder-download" alt="">References</div></div></div></div><div class="window terminal"><div class="titlebar"><span>Terminal / profile preview</span><span class="wbuttons"><b></b><b></b><b></b></span></div><div class="console"><span class="comment"># THE BLACK AGENCY</span><br><span class="accent">❯</span> printf 'THE BLACK AGENCY\n'<br>THE BLACK AGENCY<br><span class="accent">❯</span> <span aria-hidden="true">▌</span></div></div><div class="lockclock"><strong>09:41</strong><span>Illustrative clock · artwork preview</span></div><div class="dock" aria-label="Example dock"><img data-icon="tba-agency" alt="Agency"><img data-icon="system-file-manager" alt="Files"><img data-icon="utilities-terminal" alt="Terminal"><img data-icon="web-browser" alt="Browser"><img data-icon="preferences-system" alt="Settings"></div><div class="sample-label">ILLUSTRATIVE LAYOUT · NOT A LIVE OS SESSION</div></section>
 <div class="caption"><span id="profilecaption">Redline — Carbon black, machined metal, and a controlled crimson edge.</span><span>Original artwork preserved. New assets coordinated.</span></div>
 <section class="section"><div class="section-header"><div class="eyebrow">01 / WALLPAPER COLLECTION</div><p>Choose the cinematic identity for atmosphere, or a crisp vector design for work. The included vector exports cover 4K, ultrawide, 16:10, portrait, and lock-screen layouts.</p></div><div class="cards" id="wallpaperCards"></div><div class="note">Resolution transparency: cinematic originals are 1672 × 941. Vector desktop PNGs are supplied at 3840 × 2160, 3440 × 1440, 1920 × 1200, and 2160 × 3840, alongside editable SVGs. The cinematic images have not been labelled or presented as native 4K.</div></section>
