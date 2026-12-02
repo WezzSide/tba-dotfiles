@@ -39,9 +39,24 @@ Nothing here is used by any package, wallpaper or boot surface yet.
 | Kerning T-B, B-A, O-S | −26, −34, −6 |
 | Kerning A-/ and /-O | −70, −92 (primary only; compact uses plain tracking) |
 
+## logotype/, continued: the full name
+
+`fullname.svg` sets THE BLACK AGENCY on one line and `lockup.svg` puts the shield beside two lines (A5).
+Both leave the stencil break out, because the name has two As and the brief allows one break.
+Previews: `preview/fullname.png`, `preview/lockup.png`.
+
+## fonts/
+
+`build_font.py` builds **TBA Caps** (`TBA-Caps.ttf`) from the same glyph constructions, and `TBA-Caps-16.pf2`
+and `TBA-Caps-24.pf2` for GRUB (A6). 48 glyphs: A to Z, 0 to 9, `/ . - _ : ( )`, the arrows ↑ ↓ and ›, and a
+space. Lowercase letters map to the capitals. The tracking is built into the advance widths, half on each side.
+Previews: `preview/glyph-set.png` (the outlines) and `preview/font-sample.png` (text set with the built
+font from 64 down to 12 px). `fonts/LICENSE.md` explains the open licence question.
+
 ### Not done
 
-- The tagline "THE BLACK AGENCY" and the full-name lockup (A5) need eight more letters (H, E, L, C, K, G, N, Y).
-- The glyph set as a font (A6), and with it the GRUB `.pf2` and the Plymouth sprite sheet.
-- Animated variants, and every surface in the brief's §5: wallpapers, lock screen, Plymouth, GRUB and GDM
-  still show JetBrains Mono.
+- Acceptance. Nothing here has been judged by anyone but the generator's author.
+- Hand kerning beyond the pairs in the logotype; the font has no kerning table.
+- A Plymouth sprite sheet, and the animated variants.
+- Every surface in the brief's §5: wallpapers, lock screen, Plymouth, GRUB and GDM still show JetBrains Mono.
+  The GRUB fonts exist as files only; no theme uses them.

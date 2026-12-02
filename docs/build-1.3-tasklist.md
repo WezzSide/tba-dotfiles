@@ -155,9 +155,11 @@ Deliverables go to `design/v2/` as described in `docs/graphics-agent-brief.md` Â
 - [ ] **A3** Pixel-hinted bitmaps at 16/24/32/48 px (M, P0). Done when stems sit on whole pixels at 100 % zoom.
   - Note 2 December: a candidate exists in `design/v2/logotype/` (generator, SVGs, PNGs; sheet in `design/v2/preview/logotype-sheet.png`). It is unticked until you accept the lettering; `design/v2/README.md` lists the decisions and what is not done.
 - [ ] **A6** Glyph set `fonts/TBA-Mono-Caps.otf` + OFL licence (L, P1). Needed by D4 and D3.
+  - Note 2 December: a candidate font exists: `design/v2/fonts/TBA-Caps.ttf` (48 glyphs, built by `build_font.py` from the logotype's constructions) with `TBA-Caps-16.pf2` and `-24.pf2` from `grub-mkfont`. Text renders correctly from 64 to 12 px with Pillow. The font is TTF, not OTF, has no kerning table, and its licence is unconfirmed (`fonts/LICENSE.md`). Unticked until you accept the lettering.
 - [ ] **A4** Micro-detail layer `primary-detail.svg` (S, P1)
   - Note 2 December: a candidate exists in `design/v2/logotype/` (generator, SVGs, PNGs; sheet in `design/v2/preview/logotype-sheet.png`). It is unticked until you accept the lettering; `design/v2/README.md` lists the decisions and what is not done.
 - [ ] **A5** Full-name lockup in the new lettering (M, P1)
+  - Note 2 December: a candidate exists: `design/v2/logotype/fullname.svg` and `lockup.svg`, set in the same lettering. The DejaVu versions in `branding/` are not replaced. Unticked until you accept the lettering.
 
 ## Phase 4. Surfaces
 

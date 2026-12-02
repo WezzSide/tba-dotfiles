@@ -31,11 +31,12 @@ SLANT = 7 / 18
 class Spec:
     """Proportions of one drawing of the lettering; small sizes snap these to whole pixels."""
 
-    def __init__(self, h=H, stem=None, radius=None, trap=None, snap=False):
+    def __init__(self, h=H, stem=None, radius=None, trap=None, snap=False, stencil=True):
         s = h / H
         r = (lambda v: float(max(1, round(v)))) if snap else (lambda v: v)
         self.h = h
         self.snap = snap
+        self.stencil = stencil         # the one break, in the A; off for the full name, which has two As
         self.stem = stem if stem is not None else r(132 * s)
         self.bar = r(118 * s) if not snap else self.stem      # horizontals, a touch lighter than stems
         self.radius = radius if radius is not None else 0.12 * self.stem
@@ -46,7 +47,11 @@ class Spec:
         self.slash = r(112 * s)        # horizontal thickness of one slash
         self.slash_gap = r(88 * s)     # white between the two slashes
         self.break_w = max(1.0, 0.032 * h) if not snap else 1.0
-        self.w = {k: r(v * s) for k, v in dict(T=540, B=548, A=640, O=572, S=540).items()}
+        self.w = {k: r(v * s) for k, v in dict(T=540, B=548, A=640, O=572, S=540, H=572, E=500, L=470, C=540,
+                                               K=580, G=560, N=590, Y=600, D=560, F=480, J=460, M=720, P=540,
+                                               Q=572, R=560, U=572, V=620, W=880, X=600, Z=540,
+                                               digit=520).items()}
+        self.word = r(430 * s)         # space between words in running text
         self.r = r
 
 
@@ -120,6 +125,10 @@ def glyph_A(s):
     cb0 = s.r(h * 0.615)               # crossbar top and bottom
     cb1 = cb0 + s.bar
     apex_y = h - h * (w - 2 * leg) / (2 * tl)
+    if not s.stencil:
+        return [[(tl, 0, r), (w - tl, 0, r), (w, h, r), (w - leg, h, r), (xr(cb1) - leg, cb1, 0),
+                 (xl(cb1) + leg, cb1, 0), (leg, h, r), (0, h, r)],
+                [(xl(cb0) + leg, cb0, 0), (w / 2, apex_y, 0), (xr(cb0) - leg, cb0, 0)]]
     g = s.break_w
     # the stencil break runs at the angle of the slashes, a little left of centre
     cx = w / 2 - 0.02 * w
@@ -151,7 +160,298 @@ def glyph_slash(s):
     return [[(lean, 0, 0), (lean + s.slash, 0, 0), (s.slash, s.h, 0), (0, s.h, 0)]]
 
 
-GLYPHS = {"T": glyph_T, "B": glyph_B, "A": glyph_A, "O": glyph_O, "S": glyph_S, "/": glyph_slash}
+# --- the letters the full name needs (A5): same stems, bars, radii and traps ----------------
+
+def _mid(s):
+    m0 = s.r((s.h - s.bar) / 2)
+    return m0, m0 + s.bar
+
+
+def glyph_H(s):
+    w, h, st, r = s.w["H"], s.h, s.stem, s.radius
+    m0, m1 = _mid(s)
+    return [[(0, 0, r), (st, 0, r), (st, m0, "trap"), (w - st, m0, "trap"), (w - st, 0, r), (w, 0, r), (w, h, r),
+             (w - st, h, r), (w - st, m1, "trap"), (st, m1, "trap"), (st, h, r), (0, h, r)]]
+
+
+def glyph_E(s):
+    w, h, st, r, b = s.w["E"], s.h, s.stem, s.radius, s.bar
+    m0, m1 = _mid(s)
+    arm = s.r(w * 0.86)
+    return [[(0, 0, r), (w, 0, r), (w, b, r), (st, b, "trap"), (st, m0, 0), (arm, m0, r), (arm, m1, r), (st, m1, 0),
+             (st, h - b, "trap"), (w, h - b, r), (w, h, r), (0, h, r)]]
+
+
+def glyph_L(s):
+    w, h, st, r, b = s.w["L"], s.h, s.stem, s.radius, s.bar
+    return [[(0, 0, r), (st, 0, r), (st, h - b, "trap"), (w, h - b, r), (w, h, r), (0, h, r)]]
+
+
+def glyph_C(s):
+    w, h, st, r, bw, b = s.w["C"], s.h, s.stem, s.radius, s.bowl, s.bar
+    lip = s.r(0.11 * h)
+    return [[(0, 0, bw), (w, 0, r), (w, b + lip, r), (w - st, b + lip, r), (w - st, b, 0), (st, b, 0), (st, h - b, 0),
+             (w - st, h - b, 0), (w - st, h - b - lip, r), (w, h - b - lip, r), (w, h, r), (0, h, bw)]]
+
+
+def glyph_G(s):
+    w, h, st, r, bw, b = s.w["G"], s.h, s.stem, s.radius, s.bowl, s.bar
+    lip = s.r(0.11 * h)
+    m0, m1 = _mid(s)
+    spur = s.r(w * 0.5)
+    return [[(0, 0, bw), (w, 0, r), (w, b + lip, r), (w - st, b + lip, r), (w - st, b, 0), (st, b, 0), (st, h - b, 0),
+             (w - st, h - b, 0), (w - st, m1, 0), (spur, m1, r), (spur, m0, r), (w, m0, r), (w, h, bw), (0, h, bw)]]
+
+
+def glyph_K(s):
+    w, h, st, r = s.w["K"], s.h, s.stem, s.radius
+    arm = st * 1.22                    # horizontal thickness of a diagonal
+    ym = h * 0.5
+    a = h * 0.13
+    return [[(0, 0, r), (st, 0, r), (st, ym - a, 0), (w - arm, 0, r), (w, 0, r), (st + arm * 0.72, ym, 0), (w, h, r),
+             (w - arm, h, r), (st, ym + a, 0), (st, h, r), (0, h, r)]]
+
+
+def glyph_N(s):
+    w, h, st, r = s.w["N"], s.h, s.stem, s.radius
+    d = st * 1.16
+    k = h * 0.34
+    return [[(0, 0, r), (d, 0, r), (w - st, h - k, 0), (w - st, 0, r), (w, 0, r), (w, h, r), (w - d, h, r),
+             (st, k, 0), (st, h, r), (0, h, r)]]
+
+
+def glyph_Y(s):
+    w, h, st, r = s.w["Y"], s.h, s.stem, s.radius
+    d = st * 1.2
+    ym = h * 0.56
+    left, right = s.r((w - st) / 2), s.r((w - st) / 2) + st
+    return [[(0, 0, r), (d, 0, r), (w / 2, ym - h * 0.2, 0), (w - d, 0, r), (w, 0, r), (right, ym, 0), (right, h, r),
+             (left, h, r), (left, ym, 0)]]
+
+
+# --- the rest of the set for the font (A6) -----------------------------------------------------
+
+def mirror(contours, w):
+    return [[(w - x, y, k) for x, y, k in c] for c in contours]
+
+
+def rot180(contours, w, h):
+    return [[(w - x, h - y, k) for x, y, k in c] for c in contours]
+
+
+def glyph_D(s):
+    w, h, st, r, bw = s.w["D"], s.h, s.stem, s.radius, s.bowl
+    return [[(0, 0, r), (w, 0, bw), (w, h, bw), (0, h, r)], rect(st, s.bar, w - st, h - s.bar)]
+
+
+def glyph_F(s):
+    w, h, st, r, b = s.w["F"], s.h, s.stem, s.radius, s.bar
+    m0, m1 = _mid(s)
+    arm = s.r(w * 0.86)
+    return [[(0, 0, r), (w, 0, r), (w, b, r), (st, b, "trap"), (st, m0, 0), (arm, m0, r), (arm, m1, r), (st, m1, 0),
+             (st, h, r), (0, h, r)]]
+
+
+def glyph_I(s):
+    return [rect(0, 0, s.stem, s.h, (s.radius,) * 4)]
+
+
+def glyph_J(s):
+    w, h, st, r, bw, b = s.w["J"], s.h, s.stem, s.radius, s.bowl, s.bar
+    lip = s.r(0.16 * h)
+    return [[(w - st, 0, r), (w, 0, r), (w, h, bw), (0, h, bw), (0, h - b - lip, r), (st, h - b - lip, r),
+             (st, h - b, 0), (w - st, h - b, 0)]]
+
+
+def glyph_M(s):
+    w, h, st, r = s.w["M"], s.h, s.stem, s.radius
+    d = st * 1.15
+    return [[(0, 0, r), (d, 0, r), (w / 2, h * 0.5, 0), (w - d, 0, r), (w, 0, r), (w, h, r), (w - st, h, r),
+             (w - st, h * 0.3, 0), (w / 2, h * 0.76, 0), (st, h * 0.3, 0), (st, h, r), (0, h, r)]]
+
+
+def _bowl_mid(s):
+    p0 = s.r(s.h * 0.47)
+    return p0, p0 + s.bar
+
+
+def glyph_P(s):
+    w, h, st, r, bw = s.w["P"], s.h, s.stem, s.radius, s.bowl
+    p0, p1 = _bowl_mid(s)
+    return [[(0, 0, r), (w, 0, bw), (w, p1, bw), (st, p1, 0), (st, h, r), (0, h, r)], rect(st, s.bar, w - st, p0)]
+
+
+def glyph_Q(s):
+    w, h, st, bw = s.w["Q"], s.h, s.stem, s.bowl
+    tx, drop = s.r(w * 0.56), s.r(0.13 * h)
+    return [[(0, 0, bw), (w, 0, bw), (w, h, bw), (tx + st, h, 0), (tx + st, h + drop, s.radius),
+             (tx, h + drop, s.radius), (tx, h, 0), (0, h, bw)], rect(st, s.bar, w - st, h - s.bar)]
+
+
+def glyph_R(s):
+    w, h, st, r, bw = s.w["R"], s.h, s.stem, s.radius, s.bowl
+    p0, p1 = _bowl_mid(s)
+    arm, lx = st * 1.2, w * 0.4
+    return [[(0, 0, r), (w, 0, bw), (w, p1, bw), (lx + arm, p1, 0), (w, h, r), (w - arm, h, r), (lx, p1, 0),
+             (st, p1, 0), (st, h, r), (0, h, r)], rect(st, s.bar, w - st, p0)]
+
+
+def glyph_U(s):
+    w, h, st, r, bw, b = s.w["U"], s.h, s.stem, s.radius, s.bowl, s.bar
+    return [[(0, 0, r), (st, 0, r), (st, h - b, 0), (w - st, h - b, 0), (w - st, 0, r), (w, 0, r), (w, h, bw), (0, h, bw)]]
+
+
+def glyph_V(s):
+    w, h, st, r = s.w["V"], s.h, s.stem, s.radius
+    d, flat = st * 1.2, st
+    return [[(0, 0, r), (d, 0, r), (w / 2, h * 0.72, 0), (w - d, 0, r), (w, 0, r), (w / 2 + flat / 2, h, r),
+             (w / 2 - flat / 2, h, r)]]
+
+
+def glyph_W(s):
+    w, h, st, r = s.w["W"], s.h, s.stem, s.radius
+    d, f = st * 1.12, st * 0.9
+    b1, b2 = w * 0.27, w * 0.73
+    return [[(0, 0, r), (d, 0, r), (b1, h * 0.7, 0), (w / 2 - d / 2, 0, r), (w / 2 + d / 2, 0, r), (b2, h * 0.7, 0),
+             (w - d, 0, r), (w, 0, r), (b2 + f / 2, h, r), (b2 - f / 2, h, r), (w / 2, h * 0.34, 0),
+             (b1 + f / 2, h, r), (b1 - f / 2, h, r)]]
+
+
+def glyph_X(s):
+    w, h, st, r = s.w["X"], s.h, s.stem, s.radius
+    d, e = st * 1.22, h * 0.15
+    return [[(0, 0, r), (d, 0, r), (w / 2, h / 2 - e, 0), (w - d, 0, r), (w, 0, r), (w / 2 + d * 0.62, h / 2, 0),
+             (w, h, r), (w - d, h, r), (w / 2, h / 2 + e, 0), (d, h, r), (0, h, r), (w / 2 - d * 0.62, h / 2, 0)]]
+
+
+def glyph_Z(s):
+    w, h, st, r, b = s.w["Z"], s.h, s.stem, s.radius, s.bar
+    d = st * 1.3
+    return [[(0, 0, r), (w, 0, r), (w, b, 0), (d, h - b, 0), (w, h - b, r), (w, h, r), (0, h, r), (0, h - b, 0),
+             (w - d, b, 0), (0, b, r)]]
+
+
+def _digit(s):
+    return s.w["digit"], s.h, s.stem, s.radius, s.bowl, s.bar
+
+
+def glyph_0(s):
+    w, h, st, r, bw, b = _digit(s)
+    return [rect(0, 0, w, h, (bw,) * 4), rect(st, b, w - st, h - b)]
+
+
+def glyph_1(s):
+    w, h, st, r, bw, b = _digit(s)
+    c = s.r(0.5 * st)
+    return [[(0, 0, r), (c + st, 0, r), (c + st, h, r), (c, h, r), (c, b, 0), (0, b, r)]]
+
+
+def glyph_5(s):
+    w, h, st, r, bw, b = _digit(s)
+    lip = s.r(0.11 * h)
+    m0, m1 = _mid(s)
+    return [[(0, 0, r), (w, 0, r), (w, b, r), (st, b, 0), (st, m0, 0), (w, m0, bw), (w, h, bw), (0, h, r),
+             (0, h - b - lip, r), (st, h - b - lip, r), (st, h - b, 0), (w - st, h - b, 0), (w - st, m1, 0), (0, m1, r)]]
+
+
+def glyph_2(s):
+    return [[(x, s.h - y, k) for x, y, k in c] for c in glyph_5(s)]      # a 5 flipped top to bottom
+
+
+def glyph_3(s):
+    w, h, st, r, bw, b = _digit(s)
+    m0, m1 = _mid(s)
+    arm = s.r(w * 0.2)
+    return [[(0, 0, r), (w, 0, bw), (w, h, bw), (0, h, r), (0, h - b, r), (w - st, h - b, 0), (w - st, m1, 0),
+             (arm, m1, r), (arm, m0, r), (w - st, m0, 0), (w - st, b, 0), (0, b, r)]]
+
+
+def glyph_4(s):
+    w, h, st, r, bw, b = _digit(s)
+    q0 = s.r(h * 0.58)
+    x1 = w - st
+    return [[(0, 0, r), (st, 0, r), (st, q0, 0), (x1, q0, 0), (x1, 0, r), (w, 0, r), (w, h, r), (x1, h, r),
+             (x1, q0 + b, 0), (0, q0 + b, r)]]
+
+
+def glyph_6(s):
+    w, h, st, r, bw, b = _digit(s)
+    lip = s.r(0.11 * h)
+    m0, m1 = _mid(s)
+    return [[(0, 0, bw), (w, 0, r), (w, b + lip, r), (w - st, b + lip, r), (w - st, b, 0), (st, b, 0), (st, m0, 0),
+             (w, m0, bw), (w, h, bw), (0, h, bw)], rect(st, m1, w - st, h - b)]
+
+
+def glyph_7(s):
+    w, h, st, r, bw, b = _digit(s)
+    d = st * 1.25
+    return [[(0, 0, r), (w, 0, r), (w, b, 0), (w * 0.34 + d, h, r), (w * 0.34, h, r), (w - d * 1.04, b, 0), (0, b, r)]]
+
+
+def glyph_8(s):
+    w, h, st, r, bw, b = _digit(s)
+    m0, m1 = _mid(s)
+    return [rect(0, 0, w, h, (bw,) * 4), rect(st, b, w - st, m0), rect(st, m1, w - st, h - b)]
+
+
+def glyph_9(s):
+    return rot180(glyph_6(s), s.w["digit"], s.h)
+
+
+def glyph_period(s):
+    return [rect(0, s.h - s.stem, s.stem, s.h, (s.radius,) * 4)]
+
+
+def glyph_colon(s):
+    st, r = s.stem, s.radius
+    return [rect(0, s.h * 0.24, st, s.h * 0.24 + st, (r,) * 4), rect(0, s.h - st, st, s.h, (r,) * 4)]
+
+
+def glyph_hyphen(s):
+    m0, m1 = _mid(s)
+    return [rect(0, m0, s.r(300 * s.h / H), m1, (s.radius,) * 4)]
+
+
+def glyph_underscore(s):
+    top = s.h + s.r(0.05 * s.h)
+    return [rect(0, top, s.r(520 * s.h / H), top + s.bar, (s.radius,) * 4)]
+
+
+def glyph_parenleft(s):
+    w, h, st, b = s.r(300 * s.h / H), s.h, s.stem, s.bar
+    c, c2 = 0.4 * st, 0.9 * st
+    return [[(c2, 0, 0), (w, 0, s.radius), (w, b, s.radius), (st + c, b, 0), (st, b + c, 0), (st, h - b - c, 0),
+             (st + c, h - b, 0), (w, h - b, s.radius), (w, h, s.radius), (c2, h, 0), (0, h - c2, 0), (0, c2, 0)]]
+
+
+def glyph_parenright(s):
+    return mirror(glyph_parenleft(s), s.r(300 * s.h / H))
+
+
+def glyph_arrowup(s):
+    w, h, st = s.r(520 * s.h / H), s.h, s.stem
+    left, right = s.r((w - st) / 2), s.r((w - st) / 2) + st
+    return [[(w / 2, 0, 0), (w, h * 0.42, 0), (right, h * 0.42, 0), (right, h, s.radius), (left, h, s.radius),
+             (left, h * 0.42, 0), (0, h * 0.42, 0)]]
+
+
+def glyph_arrowdown(s):
+    return rot180(glyph_arrowup(s), s.r(520 * s.h / H), s.h)
+
+
+def glyph_chevron(s):
+    w, h, d = s.r(380 * s.h / H), s.h, s.stem * 1.2
+    return [[(0, h * 0.14, 0), (d, h * 0.14, 0), (w, h / 2, 0), (d, h * 0.86, 0), (0, h * 0.86, 0), (w - d, h / 2, 0)]]
+
+
+GLYPHS = {"T": glyph_T, "B": glyph_B, "A": glyph_A, "O": glyph_O, "S": glyph_S, "/": glyph_slash,
+          "H": glyph_H, "E": glyph_E, "L": glyph_L, "C": glyph_C, "K": glyph_K, "G": glyph_G, "N": glyph_N,
+          "Y": glyph_Y, "D": glyph_D, "F": glyph_F, "I": glyph_I, "J": glyph_J, "M": glyph_M, "P": glyph_P,
+          "Q": glyph_Q, "R": glyph_R, "U": glyph_U, "V": glyph_V, "W": glyph_W, "X": glyph_X, "Z": glyph_Z,
+          "0": glyph_0, "1": glyph_1, "2": glyph_2, "3": glyph_3, "4": glyph_4, "5": glyph_5, "6": glyph_6,
+          "7": glyph_7, "8": glyph_8, "9": glyph_9, ".": glyph_period, ":": glyph_colon, "-": glyph_hyphen,
+          "_": glyph_underscore, "(": glyph_parenleft, ")": glyph_parenright, "↑": glyph_arrowup,
+          "↓": glyph_arrowdown, "›": glyph_chevron}
 # Optical corrections in font units on the 700 cap height, added to the tracking after the left glyph.
 KERN = {("T", "B"): -26, ("B", "A"): -34, ("O", "S"): -6, ("A", "/"): -70, ("/", "O"): -92, ("/", "/"): 0}
 
@@ -180,6 +480,52 @@ def layout(s, compact=False):
         adv = width + space + kern
         x += s.r(adv) if s.snap else adv
     return items, x
+
+
+def is_counter(contours, i):
+    """A later contour is a counter when it lies inside the first one; otherwise it is a second part (colon)."""
+    if i == 0:
+        return False
+    xs, ys = [p[0] for p in contours[0]], [p[1] for p in contours[0]]
+    return all(min(xs) <= x <= max(xs) and min(ys) <= y <= max(ys) for x, y, _ in contours[i])
+
+
+def layout_text(s, text):
+    """Running text in the lettering: tracking between letters, a word space for blanks."""
+    scale = s.h / H
+    x, items = 0.0, []
+    for i, ch in enumerate(text):
+        if ch == " ":
+            x += s.word - s.track
+            continue
+        contours = GLYPHS[ch](s)
+        items.append((ch, x, contours))
+        width = max(p[0] for c in contours for p in c)
+        nxt = text[i + 1] if i + 1 < len(text) else ""
+        x += width + (s.track + KERN.get((ch, nxt), 0) * scale if nxt else 0)
+    return items, x
+
+
+def svg_fullname(s):
+    """THE BLACK AGENCY on one line, and the two-line lockup with the shield (A5)."""
+    def paths(items, colour, dx=0.0, dy=0.0, scale=1.0):
+        d = "".join(path_d(c, x, s.trap) for _, x, c in items)
+        return f'<path transform="translate({fmt(dx)} {fmt(dy)}) scale({fmt(scale)})" d="{d}" fill="{colour}" fill-rule="evenodd"/>'
+    s = Spec(stencil=False)
+    line, width = layout_text(s, "THE BLACK AGENCY")
+    one = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {fmt(width)} {fmt(s.h)}" role="img">'
+           f'<title>THE BLACK AGENCY</title>{paths(line, INK)}</svg>\n')
+    top, wt = layout_text(s, "THE BLACK")
+    bottom, wb = layout_text(s, "AGENCY")
+    mark = (HERE.parents[2] / "assets/collection/desktop/branding/void-black/mark.svg").read_text()
+    inner = mark[mark.index("</title>") + len("</title>"):mark.rindex("</svg>")]
+    gap, size = 0.42 * s.h, 2.42 * s.h          # line gap; the shield spans both lines
+    left = size + 0.5 * s.h
+    total = left + max(wt, wb)
+    lockup = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {fmt(total)} {fmt(size)}" role="img">'
+              f'<title>THE BLACK AGENCY</title><g transform="scale({fmt(size / 256)})">{inner}</g>'
+              f'{paths(top, INK, left, 0)}{paths(bottom, ACCENT, left, s.h + gap)}</svg>\n')
+    return one, lockup
 
 
 # --- output -----------------------------------------------------------------------------------
@@ -283,8 +629,7 @@ def png_logotype(s, path, compact=False, scale=1.0, ss=8, ink=INK, accent=ACCENT
                 continue
             for i, poly in enumerate(flatten(contours, x, s.trap)):
                 pts = [((px * scale + pad) * ss, (py * scale + pad) * ss) for px, py in poly]
-                # contours after the first are counters
-                ImageDraw.Draw(holes if i else solid).polygon(pts, fill=255)
+                ImageDraw.Draw(holes if is_counter(contours, i) else solid).polygon(pts, fill=255)
         mask = ImageChops.subtract(exact(solid), exact(holes))
         # BOX keeps whole-pixel stems exactly black or white; LANCZOS would ring into the next pixel
         layers.append((colour, mask.resize((w, h), Image.BOX if s.snap else Image.LANCZOS)))
@@ -304,6 +649,7 @@ def build(write):
     out["mono-white.svg"] = svg_logotype(full, ink="#FFFFFF", accent="#FFFFFF")[0]
     out["mono-black.svg"] = svg_logotype(full, ink="#000000", accent="#000000")[0]
     out["outline.svg"] = svg_logotype(full, outline=True, pad=8)[0]
+    out["fullname.svg"], out["lockup.svg"] = svg_fullname(full)
     changed = [n for n, text in out.items() if not (HERE / n).exists() or (HERE / n).read_text() != text]
     if not write:
         return changed
