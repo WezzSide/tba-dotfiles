@@ -263,6 +263,63 @@ ALIASES = {
 }
 
 
+# --- symbolic status set for the top bar and quick settings (build 1.3, C2) -------------------
+# Drawn as strokes like the pictograms; DIM marks the inactive part of a level icon.
+DIM = '<g opacity=".35">{}</g>'
+_WIFI_ARCS = ['<path d="M12 27a28 28 0 0 1 40 0"/>', '<path d="M19 35a18 18 0 0 1 26 0"/>', '<path d="M26 43a8 8 0 0 1 12 0"/>']
+_WIFI_DOT = '<path d="M32 51h.01"/>'
+_SPEAKER = '<path d="M10 26h9l11-9v30l-11-9h-9Z"/>'
+_WAVES = ['<path d="M38 26a9 9 0 0 1 0 12"/>', '<path d="M44 20a17 17 0 0 1 0 24"/>', '<path d="M50 14a25 25 0 0 1 0 36"/>']
+_MIC = '<rect x="25" y="8" width="14" height="26" rx="7"/><path d="M17 30a15 15 0 0 0 30 0M32 45v9M24 56h16"/>'
+_SLASH = '<path d="M12 12 52 52"/>'
+_BATTERY = '<rect x="7" y="20" width="44" height="24" rx="4"/><path d="M56 28v8"/>'
+_BOLT = '<path d="M33 11 21 34h9l-3 19 15-25h-9Z" fill="{ink}" stroke="none"/>'
+
+
+def _wifi(level):
+    """level 4 = excellent ... 0 = none; inactive arcs are dimmed."""
+    lit = _WIFI_ARCS[4 - level:] if level > 1 else []
+    dim = [a for a in _WIFI_ARCS if a not in lit]
+    dot = _WIFI_DOT if level > 0 else DIM.format(_WIFI_DOT)
+    return (DIM.format("".join(dim)) if dim else "") + "".join(lit) + dot
+
+
+def _battery(level, charging=False):
+    width = round(36 * level / 100, 1)
+    fill = f'<rect x="11" y="24" width="{width}" height="16" rx="1.5" fill="{{ink}}" stroke="none"/>' if width else ""
+    return _BATTERY + (DIM.format(fill) + _BOLT if charging else fill)
+
+
+SYMBOLIC_STATUS = {
+ **{f"network-wireless-signal-{name}": _wifi(level) for level, name in enumerate(["none", "weak", "ok", "good", "excellent"])},
+ "network-wireless-offline": DIM.format("".join(_WIFI_ARCS) + _WIFI_DOT) + _SLASH,
+ "network-wired": '<path d="M26 10h12v12H26ZM10 42h12v12H10ZM42 42h12v12H42ZM32 22v10M16 42V32h32v10"/>',
+ "bluetooth-disabled": DIM.format(GLYPHS["bluetooth"]) + _SLASH,
+ "audio-volume-low": _SPEAKER + _WAVES[0] + DIM.format(_WAVES[1] + _WAVES[2]),
+ "audio-volume-medium": _SPEAKER + _WAVES[0] + _WAVES[1] + DIM.format(_WAVES[2]),
+ "audio-volume-muted": _SPEAKER + '<path d="m40 26 12 12m0-12-12 12"/>',
+ **{f"battery-level-{level}": _battery(level) for level in range(0, 101, 10)},
+ **{f"battery-level-{level}-charging": _battery(level, True) for level in range(0, 101, 10)},
+ "display-brightness": '<circle cx="32" cy="32" r="9"/><path d="M32 8v6M32 50v6M8 32h6M50 32h6M15 15l4 4M45 45l4 4M49 15l-4 4M19 45l-4 4"/>',
+ "microphone-sensitivity-high": _MIC,
+ "microphone-sensitivity-medium": _MIC,
+ "microphone-sensitivity-low": _MIC,
+ "microphone-sensitivity-muted": DIM.format(_MIC) + _SLASH,
+ "camera-web": '<circle cx="32" cy="27" r="17"/><circle cx="32" cy="27" r="6"/><path d="M20 55h24M26 43l-3 12M38 43l3 12"/>',
+ "airplane-mode": '<path d="M32 8c3 0 4 4 4 8v10l18 12v6l-18-6v10l6 5v4l-10-3-10 3v-4l6-5V38l-18 6v-6l18-12V16c0-4 1-8 4-8Z"/>',
+ "network-vpn": '<path d="M32 10 50 17v14q-4 14-18 21-14-7-18-21V17Z"/><path d="M32 27v10"/>',
+ "night-light": '<path d="M40 10a22 22 0 1 0 14 34 18 18 0 0 1-14-34Z"/>',
+ "input-keyboard": '<rect x="7" y="18" width="50" height="28" rx="4"/><path d="M15 27h.01M23 27h.01M31 27h.01M39 27h.01M47 27h.01M20 37h24"/>',
+ "notifications-disabled": DIM.format(GLYPHS["notification"]) + _SLASH,
+}
+
+
+def symbolic_source(drawing):
+    body = drawing.replace("{ink}", TEXT)
+    return svg(f'<g fill="none" stroke="{TEXT}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">{body}</g>',
+               64, 64, "TBA symbolic icon")
+
+
 def icon(glyph: str, p: dict, symbolic=False) -> str:
     if glyph == "shield":
         drawing = f'<g transform="translate(13,12) scale(.15)">{mark(p["accent"] if not symbolic else TEXT)}</g>'
@@ -295,7 +352,9 @@ def build_icons():
                     write(f"icons/{theme}/scalable/{context}/{name}.svg", content)
                 if context in ("status", "actions"):
                     for name in names:
-                        write(f"icons/{theme}/symbolic/{context}/{name}-symbolic.svg", icon(glyph, p, True))
+                        write(f"icons/{theme}/symbolic-source/{context}/{name}-symbolic.svg", icon(glyph, p, True))
+        for name, drawing in SYMBOLIC_STATUS.items():
+            write(f"icons/{theme}/symbolic-source/status/{name}-symbolic.svg", symbolic_source(drawing))
         # A complete design source set also exposes unique glyphs, independent
         # of desktop application names or current application installation.
         for glyph in GLYPHS:
@@ -894,6 +953,32 @@ def xcursor(image_paths, output: Path, hotspot, delay_ms=0):
     output.write_bytes(struct.pack("<4I",0x72756358,16,0x00010000,len(chunks))+b"".join(toc)+b"".join(c for _,c in chunks))
 
 
+def build_symbolic():
+    """Outline the symbolic sources into symbolic/.
+
+    GTK recolours a symbolic icon by forcing a fill on every path, so a stroke drawing turns into
+    a solid blob. Inkscape converts the strokes to filled outlines; the result is the same for
+    every profile, so it is made once and copied.
+    """
+    if not shutil.which("inkscape"):
+        raise RuntimeError("Inkscape is required to outline the symbolic icons.")
+    themes = [ROOT / "icons" / p.get("theme", f"TBA-{p['title']}") for p in PROFILES.values()]
+    first = themes[0]
+    for source in sorted((first / "symbolic-source").rglob("*.svg")):
+        relative = source.relative_to(first / "symbolic-source")
+        target = first / "symbolic" / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        actions = f"select-all:all;object-stroke-to-path;export-filename:{target};export-plain-svg;export-do"
+        proc = subprocess.run(["inkscape", f"--actions={actions}", str(source)], capture_output=True, text=True)
+        if proc.returncode or not target.is_file():
+            raise RuntimeError(f"Outlining failed for {source.name}: {proc.stderr[-300:]}")
+        for theme in themes[1:]:
+            if (theme / "symbolic-source" / relative).read_bytes() != source.read_bytes():
+                raise RuntimeError(f"Symbolic source differs between profiles: {relative}")
+            (theme / "symbolic" / relative).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(target, theme / "symbolic" / relative)
+
+
 def build_rasters_and_cursors():
     if not (shutil.which("inkscape") or shutil.which("rsvg-convert")):
         raise RuntimeError("Inkscape or rsvg-convert is required for PNG/Xcursor export.")
@@ -985,7 +1070,7 @@ def main():
     ap.add_argument("--wordmark", help="Override the Void Black boot wordmark, e.g. WEZZCORE")
     args=ap.parse_args()
     build_branding();build_icons();build_themes();build_terminal();build_sounds();build_cursor_sources();build_boot(args.wordmark)
-    if not args.vectors_only: build_rasters_and_cursors()
+    if not args.vectors_only: build_rasters_and_cursors(); build_symbolic()
     validate_sources()
 
 

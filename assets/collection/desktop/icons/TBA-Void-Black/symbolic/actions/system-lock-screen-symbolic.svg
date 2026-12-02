@@ -1,1 +1,31 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img"><title>TBA vpn symbolic icon</title><g fill="none" stroke="#E5E7EB" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="28" width="32" height="24" rx="4"/><path d="M23 28V20a9 9 0 0 1 18 0v8M32 37v7"/></g></svg>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="64"
+   height="64"
+   viewBox="0 0 64 64"
+   role="img"
+   version="1.1"
+   id="svg1"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <title
+     id="title1">TBA vpn symbolic icon</title>
+  <g
+     fill="none"
+     stroke="#E5E7EB"
+     stroke-width="3.5"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     id="g1">
+    <path
+       style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#e5e7eb;stroke:none;stroke-linecap:butt;stroke-linejoin:miter;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+       d="m 20,26.25 c -3.15523,0 -5.75,2.59477 -5.75,5.75 v 16 c 0,3.15523 2.59477,5.75 5.75,5.75 h 24 c 3.15523,0 5.75,-2.59477 5.75,-5.75 V 32 c 0,-3.15523 -2.59477,-5.75 -5.75,-5.75 z m 0,3.5 h 24 c 1.27677,0 2.25,0.97323 2.25,2.25 v 16 c 0,1.27677 -0.97323,2.25 -2.25,2.25 H 20 c -1.27677,0 -2.25,-0.97323 -2.25,-2.25 V 32 c 0,-1.27677 0.97323,-2.25 2.25,-2.25 z"
+       id="rect1" />
+    <path
+       style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#e5e7eb;stroke:none;stroke-linecap:butt;stroke-linejoin:miter;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+       d="M 32,9.25 C 26.083669,9.25 21.25,14.083664 21.25,20 v 8 A 1.75,1.75 0 0 0 23,29.75 1.75,1.75 0 0 0 24.75,28 v -8 c 0,-4.024797 3.225206,-7.25 7.25,-7.25 4.024794,0 7.25,3.225203 7.25,7.25 v 8 A 1.75,1.75 0 0 0 41,29.75 1.75,1.75 0 0 0 42.75,28 V 20 C 42.75,14.083664 37.916331,9.25 32,9.25 Z m 0,26 A 1.75,1.75 0 0 0 30.25,37 v 7 A 1.75,1.75 0 0 0 32,45.75 1.75,1.75 0 0 0 33.75,44 V 37 A 1.75,1.75 0 0 0 32,35.25 Z"
+       id="path1" />
+  </g>
+</svg>

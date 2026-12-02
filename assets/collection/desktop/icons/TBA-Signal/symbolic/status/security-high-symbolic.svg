@@ -1,11 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img"><title>TBA shield symbolic icon</title><g transform="translate(13,12) scale(.15)"><g fill="none" stroke="#E5E7EB" stroke-linejoin="round">
-      <path d="M128 16 217 47 209 135Q201 192 128 236Q55 192 47 135L39 47Z" stroke-width="8"/>
-      <path d="M65 57 128 35 191 57" stroke-width="2" opacity=".35"/>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="64"
+   height="64"
+   viewBox="0 0 64 64"
+   role="img"
+   version="1.1"
+   id="svg5"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs5" />
+  <title
+     id="title1">TBA shield symbolic icon</title>
+  <g
+     transform="translate(13,12) scale(.15)"
+     id="g5">
+    <g
+       fill="none"
+       stroke="#E5E7EB"
+       stroke-linejoin="round"
+       id="g2">
+      <path
+         style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#e5e7eb;stroke:none;stroke-linejoin:miter;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+         d="m 126.68359,12.222656 -88.999996,31 a 4.0004,4.0004 0 0 0 -2.667969,4.138672 l 8,88.000002 a 4.0004,4.0004 0 0 0 0.02344,0.19531 c 5.546397,39.51807 33.631105,74.17494 82.896488,103.86914 a 4.0004,4.0004 0 0 0 4.1289,0 c 49.26538,-29.6942 77.35009,-64.35107 82.89649,-103.86914 a 4.0004,4.0004 0 0 0 0.0234,-0.19531 l 8,-88.000002 a 4.0004,4.0004 0 0 0 -2.66796,-4.138672 l -89,-31 a 4.0004,4.0004 0 0 0 -2.63282,0 z M 128,20.236328 212.73437,49.75 205.0293,134.49023 C 199.97128,170.39894 174.65479,202.60183 128,231.23242 81.345205,202.60183 56.028719,170.39894 50.970703,134.49023 L 43.265625,49.75 Z"
+         id="path1" />
+      <path
+         style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#e5e7eb;stroke:none;stroke-linejoin:miter;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:0.35"
+         d="m 127.66992,34.056641 -62.999998,22 0.660156,1.886718 L 128,36.058594 l 62.66992,21.884765 0.66016,-1.886718 -63,-22 a 1.0001,1.0001 0 0 0 -0.66016,0 z"
+         id="path2" />
     </g>
-    <path fill="#E5E7EB" fill-rule="evenodd" d="M128 55C87 55 66 77 68 109L74 131 81 151 95 164 99 188 114 202H142L157 188 161 164 175 151 182 131 188 109C190 77 169 55 128 55Z
-      M79 111 119 123 111 144 88 140Z M177 111 137 123 145 144 168 140Z
-      M128 138 117 157 123 164H133L139 157Z
-      M109 170H116V190L110 186Z M123 170H130V195H123Z M137 170H144L143 186 137 191Z"/>
-    <path d="M146 62 139 80 149 92 141 108" fill="none" stroke="#050608" stroke-width="4" stroke-linejoin="miter"/>
-    <path d="M58 52 72 48M184 48 198 52" fill="none" stroke="#E5E7EB" stroke-width="2"/>
-    </g></svg>
+    <path
+       fill="#E5E7EB"
+       fill-rule="evenodd"
+       d="M128 55C87 55 66 77 68 109L74 131 81 151 95 164 99 188 114 202H142L157 188 161 164 175 151 182 131 188 109C190 77 169 55 128 55Z       M79 111 119 123 111 144 88 140Z M177 111 137 123 145 144 168 140Z       M128 138 117 157 123 164H133L139 157Z       M109 170H116V190L110 186Z M123 170H130V195H123Z M137 170H144L143 186 137 191Z"
+       id="path3" />
+    <path
+       style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#050608;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+       d="m 144.13672,61.275391 -7.42774,19.099609 9.91797,11.900391 -7.41601,14.830079 3.57812,1.78906 8.58399,-17.169921 L 141.29102,79.625 147.86328,62.724609 Z"
+       id="path4" />
+    <path
+       style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#e5e7eb;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+       d="m 71.724609,47.039062 -14,4 0.550782,1.921875 14,-4 z m 112.550781,0 -0.55078,1.921875 14,4 0.55078,-1.921875 z"
+       id="path5" />
+  </g>
+</svg>

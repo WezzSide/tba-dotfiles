@@ -4,6 +4,16 @@ All five packages (`tba-zorin-assets`, `tba-zorin-boot`, `tba-zorin-defaults`, `
 `tba-zorin-desktop`) share the version in `VERSION`. Releases are at
 <https://github.com/WezzSide/tba-releases/releases>.
 
+## 1.3.0~beta4 (2026-12-02)
+
+Not installed or boot-tested on any machine yet.
+
+- Fixed: the symbolic icons shipped since 1.1.0 were drawn as strokes, and GTK's recolouring filled them
+  in, so "information" showed as a solid disc and "warning" as a solid triangle. They are now outlines.
+- 44 new symbolic status icons for the top bar and quick settings: wifi levels, wired, bluetooth off,
+  volume, battery levels with charging, brightness, microphone, camera, airplane mode, VPN, night light,
+  keyboard and notifications off.
+
 ## 1.3.0~beta3 (2026-12-02)
 
 Not installed or boot-tested on any machine yet.

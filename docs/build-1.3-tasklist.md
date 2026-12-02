@@ -214,7 +214,8 @@ Before any item here: phase 1 done, fallback kernel present, and this check list
 
 ## Phase 5. Coverage (C)
 
-- [ ] **C2** About 45 symbolic icons for the top bar and quick settings (M, P0)
+- [x] **C2** About 45 symbolic icons for the top bar and quick settings (M, P0)
+  - Result 2 December (beta4): 44 symbolic status icons added (wifi levels, wired, bluetooth off, volume, battery 0 to 100 with charging, brightness, microphone, camera, airplane mode, VPN, night light, keyboard, notifications off), 62 symbolic icons in all. Found and fixed on the way: the 18 symbolic icons shipped since 1.1.0 were stroke drawings, which GTK's recolouring turns into solid blobs. All symbolic icons are now outlined by Inkscape from `symbolic-source/` and were checked through `gtk-encode-symbolic-svg`. Not seen in the top bar yet.
 - [x] **C1** App icons, most used first (L, P0)
   - Result 2 December (beta3): 174 of 185 visible launchers have a TBA icon in the source (the installed theme covers 38 by the same count). Sixteen pictograms were drawn (sheet, slides, pen, brush, cube, film, mic, key, map, printer, sliders, type, weather, rss, remote, clipboard), making 64, and about a hundred application names were mapped onto the set. Apps of one kind still share a pictogram (for example GIMP, Krita and OpenToonz all use the brush). The 11 uncovered launchers point at an image file by path, which no icon theme can override. Not seen in the menu yet; needs the package installed.
   - Do: regenerate the gap list with the script from the 2 December inspection (visible `.desktop` files against `scalable/apps`), sort by dash and menu favourites, then the 43 Flatpak apps.

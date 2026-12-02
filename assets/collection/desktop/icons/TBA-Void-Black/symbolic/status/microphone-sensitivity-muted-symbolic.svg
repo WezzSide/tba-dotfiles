@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="64"
+   height="64"
+   viewBox="0 0 64 64"
+   role="img"
+   version="1.1"
+   id="svg2"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs2" />
+  <title
+     id="title1">TBA symbolic icon</title>
+  <g
+     fill="none"
+     stroke="#E5E7EB"
+     stroke-width="3.5"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     id="g2">
+    <g
+       opacity=".35"
+       id="g1">
+      <path
+         style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#e5e7eb;stroke:none;stroke-linecap:butt;stroke-linejoin:miter;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+         d="m 32,6.25 c -4.81723,0 -8.75,3.93277 -8.75,8.75 v 12 c 0,4.81723 3.93277,8.75 8.75,8.75 4.81723,0 8.75,-3.93277 8.75,-8.75 V 15 C 40.75,10.18277 36.81723,6.25 32,6.25 Z m 0,3.5 c 2.93877,0 5.25,2.31123 5.25,5.25 v 12 c 0,2.93877 -2.31123,5.25 -5.25,5.25 -2.93877,0 -5.25,-2.31123 -5.25,-5.25 V 15 c 0,-2.93877 2.31123,-5.25 5.25,-5.25 z"
+         id="rect1" />
+      <path
+         style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#e5e7eb;stroke:none;stroke-linecap:butt;stroke-linejoin:miter;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+         d="M 17,28.25 A 1.75,1.75 0 0 0 15.25,30 c 0,8.630755 6.5998,15.682057 15,16.572266 V 54 a 1.75,1.75 0 0 0 0.25,0.25 H 24 A 1.75,1.75 0 0 0 22.25,56 1.75,1.75 0 0 0 24,57.75 H 40 A 1.75,1.75 0 0 0 41.75,56 1.75,1.75 0 0 0 40,54.25 H 33.5 A 1.75,1.75 0 0 0 33.75,54 V 46.572266 C 42.1502,45.682057 48.75,38.630755 48.75,30 A 1.75,1.75 0 0 0 47,28.25 1.75,1.75 0 0 0 45.25,30 C 45.25,37.338507 39.338503,43.25 32,43.25 24.661497,43.25 18.75,37.338507 18.75,30 A 1.75,1.75 0 0 0 17,28.25 Z"
+         id="path1" />
+    </g>
+    <path
+       style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#e5e7eb;stroke:none;stroke-linecap:butt;stroke-linejoin:miter;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+       d="m 10.761719,10.761719 a 1.75,1.75 0 0 0 0,2.476562 l 40,40 a 1.75,1.75 0 0 0 2.476562,0 1.75,1.75 0 0 0 0,-2.476562 l -40,-40 a 1.75,1.75 0 0 0 -2.476562,0 z"
+       id="path2" />
+  </g>
+</svg>

@@ -1,1 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img"><title>TBA backup symbolic icon</title><g fill="none" stroke="#E5E7EB" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 22a19 19 0 1 1-4 22M12 13v13h13M32 20v14l9 6"/></g></svg>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="64"
+   height="64"
+   viewBox="0 0 64 64"
+   role="img"
+   version="1.1"
+   id="svg1"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <title
+     id="title1">TBA backup symbolic icon</title>
+  <g
+     fill="none"
+     stroke="#E5E7EB"
+     stroke-width="3.5"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     id="g1">
+    <path
+       style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#e5e7eb;stroke:none;stroke-linecap:butt;stroke-linejoin:miter;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+       d="M 12,11.25 A 1.75,1.75 0 0 0 10.25,13 V 26 A 1.750175,1.750175 0 0 0 12,27.75 H 25 A 1.75,1.75 0 0 0 26.75,26 1.75,1.75 0 0 0 25,24.25 H 13.75 V 13 A 1.75,1.75 0 0 0 12,11.25 Z m 16.841797,3.810547 c -4.231383,0.445752 -8.450237,2.241082 -12.048828,5.673828 a 1.75,1.75 0 0 0 -0.05859,2.472656 1.75,1.75 0 0 0 2.472656,0.05859 c 3.757995,-3.584804 8.157041,-4.828048 12.421875,-4.644531 A 1.75,1.75 0 0 0 30.25,20 v 14 a 1.750175,1.750175 0 0 0 0.779297,1.457031 l 9,6 a 1.75,1.75 0 0 0 2.427734,-0.486328 1.75,1.75 0 0 0 -0.486328,-2.427734 L 33.75,33.0625 V 20 a 1.75,1.75 0 0 0 -1.335938,-1.335938 c 2.402418,0.216322 4.760072,0.75473 6.884766,1.900391 6.108329,3.293686 10.297002,9.954378 8.785156,18.269531 -1.337625,7.35694 -7.243137,13.003465 -14.652343,14.007813 -7.409245,1.004353 -14.607924,-2.866141 -17.855469,-9.601563 a 1.75,1.75 0 0 0 -2.335938,-0.816406 1.75,1.75 0 0 0 -0.816406,2.335938 c 3.899874,8.088355 12.578827,12.756905 21.476563,11.550781 8.897701,-1.20612 16.020705,-8.017199 17.626953,-16.851563 C 53.30617,29.675439 48.24964,21.412581 40.960937,17.482422 37.316586,15.517342 33.07318,14.614795 28.841797,15.060547 Z"
+       id="path1" />
+  </g>
+</svg>

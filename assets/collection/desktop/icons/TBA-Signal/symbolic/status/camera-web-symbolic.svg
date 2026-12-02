@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="64"
+   height="64"
+   viewBox="0 0 64 64"
+   role="img"
+   version="1.1"
+   id="svg2"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs2" />
+  <title
+     id="title1">TBA symbolic icon</title>
+  <g
+     fill="none"
+     stroke="#E5E7EB"
+     stroke-width="3.5"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     id="g2">
+    <path
+       style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#e5e7eb;stroke:none;stroke-linecap:butt;stroke-linejoin:miter;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+       d="M 32,8.25 C 21.665389,8.25 13.25,16.665389 13.25,27 13.25,37.334611 21.665389,45.75 32,45.75 42.334611,45.75 50.75,37.334611 50.75,27 50.75,16.665389 42.334611,8.25 32,8.25 Z m 0,3.5 c 8.443071,0 15.25,6.806929 15.25,15.25 0,8.443071 -6.806929,15.25 -15.25,15.25 -8.443071,0 -15.25,-6.806929 -15.25,-15.25 0,-8.443071 6.806929,-15.25 15.25,-15.25 z"
+       id="circle1" />
+    <path
+       style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#e5e7eb;stroke:none;stroke-linecap:butt;stroke-linejoin:miter;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+       d="m 32,19.25 c -4.259479,0 -7.75,3.490521 -7.75,7.75 0,4.259479 3.490521,7.75 7.75,7.75 4.259479,0 7.75,-3.490521 7.75,-7.75 0,-4.259479 -3.490521,-7.75 -7.75,-7.75 z m 0,3.5 c 2.367938,0 4.25,1.882062 4.25,4.25 0,2.367938 -1.882062,4.25 -4.25,4.25 -2.367938,0 -4.25,-1.882062 -4.25,-4.25 0,-2.367938 1.882062,-4.25 4.25,-4.25 z"
+       id="circle2" />
+    <path
+       style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#e5e7eb;stroke:none;stroke-linecap:butt;stroke-linejoin:miter;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+       d="m 26.423828,41.302734 a 1.75,1.75 0 0 0 -2.121094,1.273438 L 21.634766,53.25 H 20 A 1.75,1.75 0 0 0 18.25,55 1.75,1.75 0 0 0 20,56.75 H 44 A 1.75,1.75 0 0 0 45.75,55 1.75,1.75 0 0 0 44,53.25 H 42.365234 L 39.697266,42.576172 a 1.75,1.75 0 0 0 -2.121094,-1.273438 1.75,1.75 0 0 0 -1.273438,2.121094 L 38.759766,53.25 H 25.240234 l 2.457032,-9.826172 a 1.75,1.75 0 0 0 -1.273438,-2.121094 z"
+       id="path2" />
+  </g>
+</svg>

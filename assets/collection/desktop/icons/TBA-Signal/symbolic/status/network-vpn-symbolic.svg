@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="64"
+   height="64"
+   viewBox="0 0 64 64"
+   role="img"
+   version="1.1"
+   id="svg2"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs2" />
+  <title
+     id="title1">TBA symbolic icon</title>
+  <g
+     fill="none"
+     stroke="#E5E7EB"
+     stroke-width="3.5"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     id="g2">
+    <path
+       style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#e5e7eb;stroke:none;stroke-linecap:butt;stroke-linejoin:miter;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+       d="m 31.365234,8.3691406 -18,7.0000004 A 1.750175,1.750175 0 0 0 12.25,17 v 14 a 1.750175,1.750175 0 0 0 0.06641,0.480469 c 2.793661,9.777811 9.209287,17.238432 18.900391,22.083984 a 1.750175,1.750175 0 0 0 1.566406,0 C 42.474307,48.718901 48.889933,41.25828 51.683594,31.480469 A 1.750175,1.750175 0 0 0 51.75,31 V 17 a 1.750175,1.750175 0 0 0 -1.115234,-1.630859 l -18,-7.0000004 a 1.750175,1.750175 0 0 0 -1.269532,0 z M 32,11.876953 48.25,18.197266 V 30.685547 C 45.769733,39.199753 40.418768,45.512442 32,49.953125 23.581232,45.512442 18.230267,39.199753 15.75,30.685547 V 18.197266 Z"
+       id="path1" />
+    <path
+       style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#e5e7eb;stroke:none;stroke-linecap:butt;stroke-linejoin:miter;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+       d="M 32,25.25 A 1.75,1.75 0 0 0 30.25,27 V 37 A 1.75,1.75 0 0 0 32,38.75 1.75,1.75 0 0 0 33.75,37 V 27 A 1.75,1.75 0 0 0 32,25.25 Z"
+       id="path2" />
+  </g>
+</svg>

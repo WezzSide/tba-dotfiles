@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="64"
+   height="64"
+   viewBox="0 0 64 64"
+   role="img"
+   version="1.1"
+   id="svg4"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs4" />
+  <title
+     id="title1">TBA symbolic icon</title>
+  <g
+     fill="none"
+     stroke="#E5E7EB"
+     stroke-width="3.5"
+     stroke-linecap="round"
+     stroke-linejoin="round"
+     id="g4">
+    <g
+       opacity=".35"
+       id="g1">
+      <path
+         style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#e5e7eb;stroke:none;stroke-linecap:butt;stroke-linejoin:miter;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+         d="m 32,16.857422 c -7.712554,0 -15.425109,2.972964 -21.25,8.917969 A 1.75,1.75 0 0 0 10.775391,28.25 1.75,1.75 0 0 0 13.25,28.224609 c 10.308311,-10.520875 27.191689,-10.520875 37.5,0 A 1.75,1.75 0 0 0 53.224609,28.25 1.75,1.75 0 0 0 53.25,25.775391 C 47.425109,19.830386 39.712554,16.857422 32,16.857422 Z"
+         id="path1" />
+    </g>
+    <path
+       style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#e5e7eb;stroke:none;stroke-linecap:butt;stroke-linejoin:miter;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+       d="m 32,27.712891 c -5.192037,0 -10.383856,2.024926 -14.263672,6.076171 a 1.75,1.75 0 0 0 0.05273,2.47461 1.75,1.75 0 0 0 2.47461,-0.05273 c 6.414357,-6.697776 17.058299,-6.697776 23.472656,0 a 1.75,1.75 0 0 0 2.474609,0.05273 1.75,1.75 0 0 0 0.05273,-2.47461 C 42.383856,29.737817 37.192037,27.712891 32,27.712891 Z"
+       id="path2" />
+    <path
+       style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#e5e7eb;stroke:none;stroke-linecap:butt;stroke-linejoin:miter;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+       d="m 32,38.558594 c -2.690844,0 -5.381688,1.093868 -7.3125,3.283203 A 1.75,1.75 0 0 0 24.841797,44.3125 1.75,1.75 0 0 0 27.3125,44.158203 c 2.508163,-2.843989 6.866837,-2.843989 9.375,0 A 1.75,1.75 0 0 0 39.158203,44.3125 1.75,1.75 0 0 0 39.3125,41.841797 C 37.381688,39.652462 34.690844,38.558594 32,38.558594 Z"
+       id="path3" />
+    <path
+       style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#e5e7eb;stroke:none;stroke-linecap:butt;stroke-linejoin:miter;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+       d="M 32,49.25 A 1.75,1.75 0 0 0 30.25,51 1.75,1.75 0 0 0 32,52.75 h 0.0098 a 1.75,1.75 0 0 0 1.75,-1.75 1.75,1.75 0 0 0 -1.75,-1.75 z"
+       id="path4" />
+  </g>
+</svg>
