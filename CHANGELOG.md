@@ -4,6 +4,15 @@ All five packages (`tba-zorin-assets`, `tba-zorin-boot`, `tba-zorin-defaults`, `
 `tba-zorin-desktop`) share the version in `VERSION`. Releases are at
 <https://github.com/WezzSide/tba-releases/releases>.
 
+## 1.3.0~beta8 (2026-12-02)
+
+Not installed or boot-tested on any machine yet.
+
+- GTK 4 themes: all three pages of `gtk4-widget-factory` render on the profile colours. Fixed were the
+  blue keyboard focus ring, the checked page button in the header bar, and the Adwaita grey of lists,
+  sidebars and toolbars. Settings and Files are libadwaita and have not been checked.
+- `tools/theme-shots/run` captures the three GTK 4 pages; `preview/gtk/` holds them for Void Black and Signal.
+
 ## 1.3.0~beta7 (2026-12-02)
 
 Not installed or boot-tested on any machine yet.

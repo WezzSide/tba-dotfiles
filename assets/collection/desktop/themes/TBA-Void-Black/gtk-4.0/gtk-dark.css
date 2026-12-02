@@ -60,3 +60,15 @@ link, button.link, button.link > label, *:link { color: #FF1744; }
 *:visited { color: #A65F74; }
 popover > contents, menu, tooltip { background-color: #171C24; color: #E5E7EB; border-color: #394250; }
 frame, .frame, separator { border-color: #303641; }
+/* Found on pages 2 and 3: the keyboard focus ring, the header bar's checked page button, and the
+ * Adwaita grey of lists and toolbars. */
+*:focus:focus-visible, button:focus:focus-visible, headerbar stackswitcher button:focus:focus-visible,
+row:focus:focus-visible, tab:focus:focus-visible, switch:focus:focus-visible { outline-color: #FF1744; }
+headerbar stackswitcher button:checked, headerbar button:checked, headerbar button.toggle:checked {
+  background-image: none; background-color: #35131F; border-color: #FF1744;
+}
+list, listbox { background-color: #0B0E13; color: #E5E7EB; border-color: #303641; }
+list > row:selected, listbox > row:selected { background-color: #35131F; }
+.sidebar, stacksidebar, stacksidebar list, .toolbar, toolbar, actionbar > revealer > box, searchbar > revealer > box, statusbar {
+  background-image: none; background-color: #101319; color: #E5E7EB; border-color: #303641;
+}
