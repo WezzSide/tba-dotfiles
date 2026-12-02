@@ -253,6 +253,22 @@ ALIASES = {
  "download": ["document-save"], "upload": ["document-send"],
  "backup": ["document-revert"],
 },
+# File types, so Files shows the same pictograms as the app grid (build 1.3, C3).
+"mimetypes": {
+ "document": ["text-x-generic", "text-plain", "x-office-document", "application-pdf", "application-msword", "application-vnd.oasis.opendocument.text", "application-rtf"],
+ "sheet": ["x-office-spreadsheet", "application-vnd.oasis.opendocument.spreadsheet", "application-vnd.ms-excel", "text-csv"],
+ "slides": ["x-office-presentation", "application-vnd.oasis.opendocument.presentation", "application-vnd.ms-powerpoint"],
+ "image": ["image-x-generic"],
+ "film": ["video-x-generic"],
+ "audio": ["audio-x-generic"],
+ "archive": ["package-x-generic", "application-x-archive", "application-zip", "application-x-tar", "application-x-compressed-tar", "application-x-7z-compressed", "application-x-deb"],
+ "code": ["text-x-script", "text-x-python", "text-html", "text-x-csrc", "text-css", "application-json", "application-xml", "application-javascript", "application-x-shellscript"],
+ "type": ["font-x-generic"],
+ "terminal": ["application-x-executable"],
+ "disk": ["application-x-cd-image", "application-x-raw-disk-image"],
+ "key": ["application-pgp-keys", "application-pgp-encrypted", "application-x-x509-ca-cert"],
+ "book": ["application-epub+zip"],
+},
 "status": {
  "wifi": ["network-wireless"], "bluetooth": ["bluetooth-active"],
  "battery": ["battery-full"], "volume": ["audio-volume-high"],
@@ -343,6 +359,7 @@ def build_icons():
         for directory in directories:
             context = directory.split("/")[-1].capitalize()
             if context == "Apps": context = "Applications"
+            if context == "Mimetypes": context = "MimeTypes"
             index += f"\n[{directory}]\nSize={16 if directory.startswith('symbolic') else 48}\nMinSize=16\nMaxSize=512\nType=Scalable\nContext={context}\n"
         write(f"icons/{theme}/index.theme", index)
         for context, mapping in ALIASES.items():

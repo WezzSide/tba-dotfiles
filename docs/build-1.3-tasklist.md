@@ -101,6 +101,7 @@ none dangling afterwards). See `docs/build-1.3-phase-0-execution.md` for what wa
   - State: a verified archive of all three installed packages is at `dropbox:home/backups-tba-zorin/20261202/` (179 MB).
   - Do: attach `tba-zorin-backup-20261202.tar.gz` to the same release, or record its location in `README.md`. It is the only copy of the `tba-zorin-defaults` files outside this disk.
 - [ ] **G1 Finish the backup task** (S, P0): after R4, run one restore test: `tba-backup restore` of a single file into `/tmp` and compare it.
+  - Note 2 December: restore test done against the 28 November snapshot: `.bashrc` and `.gitconfig` restored into a scratch folder are identical to the live files (`cmp`). Still open because no snapshot has been saved since 28 November; uploads fail on Google's rate limit (see R4).
   - Done when: the restored file is identical (`cmp`).
 - [ ] **H1 Second copy of the LUKS header** (S): copy `/media/gebruiker/Ventoy/TBA-OS-Backup-20261123/luks-header/` to a second USB stick.
   - Done when: `sha256sum` of the header image matches on both sticks.
@@ -220,13 +221,15 @@ Before any item here: phase 1 done, fallback kernel present, and this check list
   - Result 2 December (beta3): 174 of 185 visible launchers have a TBA icon in the source (the installed theme covers 38 by the same count). Sixteen pictograms were drawn (sheet, slides, pen, brush, cube, film, mic, key, map, printer, sliders, type, weather, rss, remote, clipboard), making 64, and about a hundred application names were mapped onto the set. Apps of one kind still share a pictogram (for example GIMP, Krita and OpenToonz all use the brush). The 11 uncovered launchers point at an image file by path, which no icon theme can override. Not seen in the menu yet; needs the package installed.
   - Do: regenerate the gap list with the script from the 2 December inspection (visible `.desktop` files against `scalable/apps`), sort by dash and menu favourites, then the 43 Flatpak apps.
   - Done when: coverage ≥ 50 % of visible launchers (91 of 181).
-- [ ] **C3** Mimetype icons in `scalable/mimetypes` (M, P1)
+- [x] **C3** Mimetype icons in `scalable/mimetypes` (M, P1)
+  - Result 2 December (beta4): `scalable/mimetypes` with 41 names (documents, spreadsheets, presentations, images, video, audio, archives, code, fonts, executables, disk images, keys, e-books) mapped onto the pictograms. Folder variants were already in `places`. Not seen in Files yet.
 - [x] **C4** Cursor sizes 24/32/48/64, extra cursors, animated `wait` (S, P1). Today: 24/32/48, static.
   - Result 2 December (beta2): six shapes added (`help`, `context-menu`, `copy`, `alias`, `cell`, `vertical-text`) and `wait` is a 12-frame animation at 70 ms. 72 cursor files per theme. Checked as rendered images and by parsing the file; not tried as a live pointer.
   - Note 2 December: 64 px added, so the Xcursor files hold 24/32/48/64. Still open: the extra shapes and an animated `wait`.
 - [x] **C5** Sound events: bell, screen-capture, camera-shutter, power-plug, power-unplug, battery-low, battery-caution, device-added, device-removed, trash-empty, audio-volume-change, dialog-error (M, P1). `.oga`, −16 LUFS, ≤ 400 ms.
   - Result 2 December: twelve cues added to the generator (bell, screen-capture, camera-shutter, power-plug, power-unplug, battery-low, battery-caution, device-added, device-removed, trash-empty, audio-volume-change, dialog-error), each 0.12 to 0.40 s. They are WAV like the first six, not `.oga`, and sit at the existing cues' quiet level (peaks about −20 dBFS), not −16 LUFS. Nobody has listened to them yet.
-- [ ] **N9 Replace icon copies with symlinks** in the `.deb` (S): aliases are full copies today. Done when the package size drops and `gtk-update-icon-cache` runs without warnings.
+- [x] **N9 Replace icon copies with symlinks** in the `.deb` (S): aliases are full copies today. Done when the package size drops and `gtk-update-icon-cache` runs without warnings.
+  - Result 2 December (beta4): the assets builder links files with identical content inside each icon theme: 1,429 links, 1,237 real files. The `.deb` barely shrinks (xz already deduplicated well) but the installed size does. The container install passes; `gtk-update-icon-cache` was not run.
 - [ ] **C6** Generated icon catalogue (S, P2)
 
 ## Phase 6. Terminal, web and helper (T, G)

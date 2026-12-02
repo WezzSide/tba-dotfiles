@@ -3,7 +3,7 @@ Name=TBA-Blackout
 Comment=THE BLACK AGENCY Blackout desktop companion icons
 Inherits=ZorinGrey-Dark,Adwaita,hicolor
 Example=utilities-terminal
-Directories=scalable/apps,scalable/places,scalable/categories,scalable/actions,scalable/status,symbolic/status,symbolic/actions
+Directories=scalable/apps,scalable/places,scalable/categories,scalable/actions,scalable/mimetypes,scalable/status,symbolic/status,symbolic/actions
 
 [scalable/apps]
 Size=48
@@ -32,6 +32,13 @@ MinSize=16
 MaxSize=512
 Type=Scalable
 Context=Actions
+
+[scalable/mimetypes]
+Size=48
+MinSize=16
+MaxSize=512
+Type=Scalable
+Context=MimeTypes
 
 [scalable/status]
 Size=48

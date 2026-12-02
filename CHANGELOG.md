@@ -10,6 +10,8 @@ Not installed or boot-tested on any machine yet.
 
 - Fixed: the symbolic icons shipped since 1.1.0 were drawn as strokes, and GTK's recolouring filled them
   in, so "information" showed as a solid disc and "warning" as a solid triangle. They are now outlines.
+- File-type icons: 41 names in `scalable/mimetypes`, so Files uses the pictograms too.
+- Alias icons and cursors are symbolic links in the package instead of copies.
 - 44 new symbolic status icons for the top bar and quick settings: wifi levels, wired, bluetooth off,
   volume, battery levels with charging, brightness, microphone, camera, airplane mode, VPN, night light,
   keyboard and notifications off.

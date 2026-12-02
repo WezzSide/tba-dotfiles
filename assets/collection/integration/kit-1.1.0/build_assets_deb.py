@@ -110,6 +110,20 @@ def build(source: Path, output: Path) -> dict:
         for name in ('TBA-Redline', 'TBA-Signal', 'TBA-Blackout', 'TBA-Void-Black'):
             copy_tree('icons/' + name, 'usr/share/icons/' + name)
             copy_tree('themes/' + name, 'usr/share/themes/' + name)
+        # The source keeps every alias icon and cursor as a full copy, so a ZIP extraction needs no
+        # links. A package can link them: one real file per distinct content, the rest relative links.
+        linked = 0
+        for name in ('TBA-Redline', 'TBA-Signal', 'TBA-Blackout', 'TBA-Void-Black'):
+            first = {}
+            files = [f for f in (stage / 'usr/share/icons' / name).rglob('*') if f.is_file()]
+            for entry in sorted(files, key=lambda f: (not f.name.startswith('tba-'), f.as_posix())):
+                content = digest(entry)
+                if content in first:
+                    entry.unlink()
+                    entry.symlink_to(os.path.relpath(first[content], entry.parent))
+                    linked += 1
+                else:
+                    first[content] = entry
         copy_tree('sounds/TBA', 'usr/share/sounds/TBA')
         wallpapers = sorted((source / 'wallpapers').glob('*.png'))
         if len(wallpapers) != 23:
@@ -170,7 +184,7 @@ No proprietary Zorin binaries, Pro entitlement or original ISO is bundled.
               json.dumps({'source_release': 'TBA-Zorin-Desktop-1.1.0',
                           'source_manifest_sha256': digest(source / 'SHA256SUMS'),
                           'copied_files': copies}, indent=2) + '\n')
-        payload = sorted(x for x in stage.rglob('*') if x.is_file())
+        payload = sorted(x for x in stage.rglob('*') if x.is_file() and not x.is_symlink())
         size_kib = (sum(x.stat().st_size for x in payload) + 1023) // 1024
         write(stage / 'DEBIAN/control', f'''Package: {PACKAGE}
 Version: {VERSION}
@@ -189,6 +203,9 @@ Description: THE BLACK AGENCY desktop artwork for a personal Zorin image
                      for x in payload]
         write(stage / 'DEBIAN/md5sums', '\n'.join(md5_lines) + '\n')
         for entry in sorted(stage.rglob('*'), reverse=True):
+            if entry.is_symlink():
+                os.utime(entry, (EPOCH, EPOCH), follow_symlinks=False)
+                continue
             entry.chmod(0o755 if entry.is_dir() else 0o644)
             os.utime(entry, (EPOCH, EPOCH))
         stage.chmod(0o755)
@@ -214,7 +231,7 @@ Description: THE BLACK AGENCY desktop artwork for a personal Zorin image
         validator = shutil.which('desktop-file-validate')
         if validator:
             subprocess.run([validator, str(extracted / 'usr/share/applications/tba-zorin-collection.desktop')], check=True, capture_output=True)
-        extracted_files = [x for x in extracted.rglob('*') if x.is_file()]
+        extracted_files = [x for x in extracted.rglob('*') if x.is_file() and not x.is_symlink()]
         if len(extracted_files) != len(payload):
             raise ValueError('Extracted payload file count does not match staged payload')
         os.replace(built, destination)
