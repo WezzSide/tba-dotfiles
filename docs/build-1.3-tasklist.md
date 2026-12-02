@@ -208,9 +208,11 @@ Before any item here: phase 1 done, fallback kernel present, and this check list
   - Done when: `dpkg -S /boot/grub/tba-void-pulse/theme.txt` names a package, or the README says why not.
 - [ ] **N7 Install `tba-zorin-boot` 1.1.0-2** (S): `sudo apt install "$REPO"/dist/tba-zorin-boot_1.1.0-2_all.deb`. Required before any dracut work (H5). Done when `dpkg -l tba-zorin-boot` shows `1.1.0-2` and the check list above passes after one reboot.
 - [ ] **D1** Plymouth text PNGs in the new lettering (M, P0). Same filenames, theme ≤ 2 MB.
+  - Note 2 December: candidate files exist in `design/v2/plymouth/`: all 50 images with the same names and sizes, text in the new lettering, reds on `#FF1744`, 96 KiB, plus the script with the background and prompt colours on the tokens. Not previewed, not copied into `system/plymouth`, not booted.
 - [ ] **D2** Plymouth motion per the brief (M, P0). Done when `tba boot preview` runs smoothly.
 - [ ] **D4** GRUB: new background, HUD timeout scale, `.pf2` font from A6 (M, P0). `build-theme.py` v2, checked on a reboot.
 - [ ] **D5** GDM logo 400×72 + @2x, background with detail layer (S, P0)
+  - Note 2 December: the logo exists as `design/v2/gdm/boot-wordmark.png` (400×72) and `@2x`. The background with the detail layer and the user list colours are not done; nothing is installed.
 - [ ] **N8 Greeter cursor and icons** (S, P2): add a `[org.gnome.desktop.interface:GNOME-Greeter]` group to the defaults override, then `sudo glib-compile-schemas /usr/share/glib-2.0/schemas`. Done when the login screen shows the TBA cursor.
 - [ ] **D7** Classic `tba-void` with the new wordmark (S, P2)
 - [ ] **D3** Glyph renderer for live Plymouth text (M, P2)

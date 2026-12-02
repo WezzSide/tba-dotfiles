@@ -417,6 +417,21 @@ def glyph_underscore(s):
     return [rect(0, top, s.r(520 * s.h / H), top + s.bar, (s.radius,) * 4)]
 
 
+def glyph_middot(s):
+    m0, _ = _mid(s)
+    return [rect(0, m0, s.stem, m0 + s.stem, (s.radius,) * 4)]
+
+
+def glyph_bracketleft(s):
+    w, h, st, b = s.r(280 * s.h / H), s.h, s.stem, s.bar
+    return [[(0, 0, s.radius), (w, 0, s.radius), (w, b, s.radius), (st, b, 0), (st, h - b, 0), (w, h - b, s.radius),
+             (w, h, s.radius), (0, h, s.radius)]]
+
+
+def glyph_bracketright(s):
+    return mirror(glyph_bracketleft(s), s.r(280 * s.h / H))
+
+
 def glyph_parenleft(s):
     w, h, st, b = s.r(300 * s.h / H), s.h, s.stem, s.bar
     c, c2 = 0.4 * st, 0.9 * st
@@ -451,7 +466,8 @@ GLYPHS = {"T": glyph_T, "B": glyph_B, "A": glyph_A, "O": glyph_O, "S": glyph_S, 
           "0": glyph_0, "1": glyph_1, "2": glyph_2, "3": glyph_3, "4": glyph_4, "5": glyph_5, "6": glyph_6,
           "7": glyph_7, "8": glyph_8, "9": glyph_9, ".": glyph_period, ":": glyph_colon, "-": glyph_hyphen,
           "_": glyph_underscore, "(": glyph_parenleft, ")": glyph_parenright, "↑": glyph_arrowup,
-          "↓": glyph_arrowdown, "›": glyph_chevron}
+          "↓": glyph_arrowdown, "›": glyph_chevron,
+          "·": glyph_middot, "[": glyph_bracketleft, "]": glyph_bracketright}
 # Optical corrections in font units on the 700 cap height, added to the tracking after the left glyph.
 KERN = {("T", "B"): -26, ("B", "A"): -34, ("O", "S"): -6, ("A", "/"): -70, ("/", "O"): -92, ("/", "/"): 0}
 
@@ -609,34 +625,37 @@ def svg_stacked(s):
             f'<g transform="translate(0 {fmt(size + gap)})">{paths}</g></svg>\n')
 
 
-def png_logotype(s, path, compact=False, scale=1.0, ss=8, ink=INK, accent=ACCENT, bg=None, pad=0):
-    """Rasterise the outlines directly; ss is the supersampling factor."""
+def raster(items, width, s, colour_of, scale=1.0, ss=8, pad=0, bg=None):
+    """Rasterise laid-out glyphs to an RGBA image; colour_of(char) picks the colour. ss is the supersampling."""
     from PIL import Image, ImageChops, ImageDraw
-    items, width = layout(s, compact)
     # one spare pixel so the edge correction never wraps around
     w, h = math.ceil(width * scale) + 2 * pad + 1, math.ceil(s.h * scale) + 2 * pad + 1
+
     def exact(mask):
         # Pillow fills a polygon including its far edge, one supersampled pixel too many to the right
         # and below. Keeping only pixels whose right and lower neighbours are also filled removes it.
         return ImageChops.darker(mask, ImageChops.darker(ImageChops.offset(mask, -1, 0), ImageChops.offset(mask, 0, -1)))
 
-    layers = []
-    for colour in (ink, accent):
+    out = Image.new("RGBA", (w, h), bg or (0, 0, 0, 0))
+    for colour in sorted({colour_of(ch) for ch, _, _ in items}):
         solid = Image.new("L", (w * ss, h * ss), 0)
         holes = Image.new("L", (w * ss, h * ss), 0)
         for ch, x, contours in items:
-            if (ch == "/") != (colour == accent):
+            if colour_of(ch) != colour:
                 continue
             for i, poly in enumerate(flatten(contours, x, s.trap)):
                 pts = [((px * scale + pad) * ss, (py * scale + pad) * ss) for px, py in poly]
                 ImageDraw.Draw(holes if is_counter(contours, i) else solid).polygon(pts, fill=255)
         mask = ImageChops.subtract(exact(solid), exact(holes))
         # BOX keeps whole-pixel stems exactly black or white; LANCZOS would ring into the next pixel
-        layers.append((colour, mask.resize((w, h), Image.BOX if s.snap else Image.LANCZOS)))
-    out = Image.new("RGBA", (w, h), bg or (0, 0, 0, 0))
-    for colour, mask in layers:
+        mask = mask.resize((w, h), Image.BOX if s.snap else Image.LANCZOS)
         out.paste(Image.new("RGBA", (w, h), colour), (0, 0), mask)
-    out.save(path, optimize=True)
+    return out
+
+
+def png_logotype(s, path, compact=False, scale=1.0, ss=8, ink=INK, accent=ACCENT, bg=None, pad=0):
+    items, width = layout(s, compact)
+    raster(items, width, s, lambda ch: accent if ch == "/" else ink, scale, ss, pad, bg).save(path, optimize=True)
 
 
 def build(write):

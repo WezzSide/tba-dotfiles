@@ -53,10 +53,29 @@ space. Lowercase letters map to the capitals. The tracking is built into the adv
 Previews: `preview/glyph-set.png` (the outlines) and `preview/font-sample.png` (text set with the built
 font from 64 down to 12 px). `fonts/LICENSE.md` explains the open licence question.
 
+## plymouth/
+
+`build_plymouth.py` writes drop-in replacements for all 50 images of the Pulse theme, with the same file
+names and pixel sizes as `system/plymouth/tba-void-pulse` (D1). Text images are reset in the lettering,
+pixel-fitted at 10 to 18 px cap height; the other images keep their drawing and move from `#ff1a1a` to
+`#FF1744`. The set is 96 KiB. `tba-void-pulse.script` is the theme script with the background on `#050608`
+and the prompt colours on the tokens; nothing else in it changed. The stage numbers read `0X01` because the
+font is caps-only.
+
+**Not tried:** the theme has not been previewed with `tba boot preview` or booted. Copying these files over
+`system/plymouth/tba-void-pulse` changes the boot splash and the passphrase screen at the next initramfs
+build, so that step waits for you.
+
+## gdm/
+
+`boot-wordmark.png` (400×72) and `boot-wordmark@2x.png` for the login screen logo (part of D5).
+
 ### Not done
 
 - Acceptance. Nothing here has been judged by anyone but the generator's author.
 - Hand kerning beyond the pairs in the logotype; the font has no kerning table.
-- A Plymouth sprite sheet, and the animated variants.
-- Every surface in the brief's §5: wallpapers, lock screen, Plymouth, GRUB and GDM still show JetBrains Mono.
-  The GRUB fonts exist as files only; no theme uses them.
+- A Plymouth sprite sheet for live text (the password prompt still uses Ubuntu Mono), the motion in D2,
+  and the animated variants.
+- Every surface in the brief's §5 still shows JetBrains Mono on the machine. Replacements exist as files for
+  Plymouth and the GDM logo; the wallpapers, the lock screen and the GRUB theme have none yet. The GRUB fonts
+  exist as files only; no theme uses them.

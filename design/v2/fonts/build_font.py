@@ -24,6 +24,7 @@ FAMILY = "TBA Caps"
 ASCENT, DESCENT = 800, -200
 NAMES = {"/": "slash", ".": "period", ":": "colon", "-": "hyphen", "_": "underscore", "(": "parenleft",
          ")": "parenright", "↑": "arrowup", "↓": "arrowdown", "›": "guilsinglright",
+         "·": "periodcentered", "[": "bracketleft", "]": "bracketright",
          **{str(d): n for d, n in enumerate(["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"])}}
 
 
