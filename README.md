@@ -36,7 +36,7 @@ reloads the desktop settings and resets the wallpaper.
 | `dconf/` | Desktop settings, the terminal profile and the Astra Monitor colours (`dconf load`). |
 | `apps/open-webui/` | TBA CSS for Open WebUI (`tba webui`). |
 | `system/` | Root-only parts: `root-setup.sh`, the GRUB theme generator, the Pulse boot splash. |
-| `packaging/` | `build-deb.sh` (tba-os-desktop), `build-assets.sh` (the tba-zorin packages) and `iso-chroot.sh` (Cubic). |
+| `packaging/` | `build-deb.sh` (tba-os-desktop), `build-assets.sh` (the tba-zorin packages), `test-install.sh` (install and remove in a container) and `iso-chroot.sh` (Cubic). |
 | `assets/` | Source of the tba-zorin packages; see `assets/README.md`. |
 | `VERSION` | The one version all five packages are built at. |
 | `home/tba-thema-plan.md` | The checklist that drove all of this. |
