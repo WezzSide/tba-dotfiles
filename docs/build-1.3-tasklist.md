@@ -233,6 +233,7 @@ Before any item here: phase 1 done, fallback kernel present, and this check list
 - [x] **G2** `tba doctor` (M, P1). Add two checks from this inspection: dangling links into the repo, and `tba-backup.timer` active with a snapshot younger than 48 hours.
   - Result 2 December: `tba doctor` runs `tba-ops posture`, which gained three checks: user-layer links resolve, backup timer active, last backup under 48 h (from a stamp `tba-backup run` writes on success).
 - [ ] **G4** `tba screenshot-sheet` → `preview/contact-sheet.png` (M, P1)
+  - Note 2 December: `tools/contact-sheet` writes `preview/contact-sheet.png` from the artwork in the repo (wallpapers, a 100 % crop, boot splash, branding, icons, cursors, the logotype candidate). It is not wired to `tba screenshot-sheet` and does not show GTK widgets, Plymouth in motion or GRUB, so this stays open.
 - [x] **G5** Confirm file search works in Files and the overview (S)
   - Result 2 December: `tracker-miner-fs-3` is active and `tracker3 search tba` returns files (50,447 indexed). Not tried in Files or the overview.
 - [ ] **N10 Native Qt apps** (S, P2): Qt Flatpaks are themed through `kdeglobals`; native Qt apps are not (`QT_QPA_PLATFORMTHEME` is unset, no `qt6ct`). Decide whether any native Qt app is in use before doing this.

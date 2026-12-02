@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Compose one PNG of the Void Black artwork in the repo, for a visual check before installing (build 1.3 G4).
+
+It shows files as they are in assets/collection and design/v2, not the running desktop: Wayland does not
+let a script capture the shell, the lock screen or the login screen, so those stay an owner check.
+
+  contact-sheet [output.png]      default: preview/contact-sheet.png
+"""
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+REPO = Path(__file__).resolve().parent.parent
+D = REPO / "assets/collection/desktop"
+CANVAS, SURFACE, INK, DIM = "#050608", "#121317", "#E5E7EB", "#8b919c"
+W, PAD, GAP = 2400, 60, 36
+
+
+def font(size):
+    for name in ("JetBrainsMonoNerdFontMono-Regular.ttf", "JetBrainsMono-Regular.ttf", "DejaVuSansMono.ttf"):
+        try:
+            return ImageFont.truetype(name, size)
+        except OSError:
+            continue
+    return ImageFont.load_default()
+
+
+def fit(path, width, height=None):
+    im = Image.open(path).convert("RGBA")
+    scale = width / im.width if height is None else min(width / im.width, height / im.height)
+    return im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS)
+
+
+def tile(sheet, im, x, y, label, on=CANVAS):
+    box = Image.new("RGBA", im.size, on)
+    box.alpha_composite(im)
+    sheet.paste(box.convert("RGB"), (x, y))
+    ImageDraw.Draw(sheet).text((x, y + im.height + 8), label, fill=DIM, font=font(20))
+    return y + im.height + 8 + 28
+
+
+def main():
+    out = Path(sys.argv[1]) if len(sys.argv) > 1 else REPO / "preview/contact-sheet.png"
+    sheet = Image.new("RGB", (W, 8000), CANVAS)
+    draw = ImageDraw.Draw(sheet)
+    version = (REPO / "VERSION").read_text().strip()
+    draw.text((PAD, PAD), f"TBA // OS {version} · Void Black · artwork in the repo, not the running desktop",
+              fill=INK, font=font(30))
+    y = PAD + 70
+    col = (W - 2 * PAD - GAP) // 2
+
+    # wallpapers and lock screen
+    a = tile(sheet, fit(D / "wallpapers/void-black-vector-4k.png", col), PAD, y, "wallpaper 4K")
+    b = tile(sheet, fit(D / "wallpapers/void-black-lockscreen-4k.png", col), PAD + col + GAP, y, "lock-screen artwork 4K")
+    y = max(a, b) + GAP
+    third = (W - 2 * PAD - 2 * GAP) // 3
+    a = tile(sheet, fit(D / "wallpapers/void-black-vector-ultrawide.png", third), PAD, y, "ultrawide")
+    b = tile(sheet, fit(D / "wallpapers/void-black-vector-16x10.png", third), PAD + third + GAP, y, "16:10")
+    c = tile(sheet, fit(D / "wallpapers/void-black-vector-portrait.png", third, a - y - 36), PAD + 2 * (third + GAP), y, "portrait")
+    y = max(a, b, c) + GAP
+
+    # 100 % crop: banding and dither show only at full size
+    full = Image.open(D / "wallpapers/void-black-vector-4k.png").convert("RGB")
+    crop = full.crop((1500, 1300, 1500 + W - 2 * PAD, 1300 + 420))
+    sheet.paste(crop, (PAD, y))
+    draw.text((PAD, y + 428), "wallpaper 4K, 100 % crop of the glow (check for rings)", fill=DIM, font=font(20))
+    y += 428 + 28 + GAP
+
+    # boot and branding
+    a = tile(sheet, fit(D / "boot/void-black/splash-1920.png", col), PAD, y, "classic boot splash (tba-zorin-boot)")
+    lock = fit(D / "branding/void-black/lockup-1320.png", col)
+    b = tile(sheet, lock, PAD + col + GAP, y, "lockup", SURFACE)
+    b = tile(sheet, fit(D / "branding/void-black/wordmark-1520.png", col), PAD + col + GAP, b + 12, "wordmark", SURFACE)
+    y = max(a, b) + GAP
+
+    # icons and cursors
+    a = tile(sheet, fit(D / "branding/void-black/icon-catalogue.png", col), PAD, y, "icon catalogue (48 pictograms)")
+    x, cy = PAD + col + GAP, y
+    for name in sorted(p.stem for p in (D / "icons/TBA-Void-Black/cursor-source").glob("*.png")):
+        im = fit(D / f"icons/TBA-Void-Black/cursor-source/{name}.png", 96)
+        box = Image.new("RGBA", (96, 96), SURFACE)
+        box.alpha_composite(im)
+        sheet.paste(box.convert("RGB"), (x, cy))
+        x += 96 + 12
+        if x + 96 > W - PAD:
+            x, cy = PAD + col + GAP, cy + 96 + 12
+    draw.text((PAD + col + GAP, cy + 96 + 8), "cursors (14 shapes; files hold 24/32/48/64 px)", fill=DIM, font=font(20))
+    y = max(a, cy + 96 + 36) + GAP
+
+    # logotype candidate
+    logo = REPO / "design/v2/preview/logotype-sheet.png"
+    if logo.exists():
+        y = tile(sheet, fit(logo, W - 2 * PAD), PAD, y, "logotype candidate (design/v2, not used by any surface yet)") + GAP
+
+    out.parent.mkdir(parents=True, exist_ok=True)
+    sheet.crop((0, 0, W, y)).save(out, optimize=True)
+    print(out)
+
+
+if __name__ == "__main__":
+    main()
