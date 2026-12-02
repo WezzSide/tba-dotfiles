@@ -4,6 +4,15 @@ All five packages (`tba-zorin-assets`, `tba-zorin-boot`, `tba-zorin-defaults`, `
 `tba-zorin-desktop`) share the version in `VERSION`. Releases are at
 <https://github.com/WezzSide/tba-releases/releases>.
 
+## 1.3.0~beta5 (2026-12-02)
+
+Not installed or boot-tested on any machine yet.
+
+- `tba wallpaper day` picks the wallpaper variant that fits the display: 4K, 16:10, ultrawide or portrait.
+- `tba screenshot-sheet` writes the contact sheet when run from the repo.
+- Design candidates, not used by any package: the full alphabet of the lettering, the full-name lockup,
+  the TBA Caps font with two GRUB fonts, replacement images for the Pulse boot splash, and the login logo.
+
 ## 1.3.0~beta4 (2026-12-02)
 
 Not installed or boot-tested on any machine yet.

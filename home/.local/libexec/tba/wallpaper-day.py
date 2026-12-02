@@ -1,11 +1,28 @@
 #!/usr/bin/env python3
 """Builds the day-cycle wallpaper: four moods of Void Black plus a GNOME slideshow XML.
-Usage: wallpaper-day.py <source.png> <out-dir>"""
+Usage: wallpaper-day.py <source.png | folder with void-black-vector-*.png> <out-dir>
+Given a folder, the variant that fits the first connected display is used."""
 import sys
 from pathlib import Path
 from PIL import Image, ImageEnhance
 
+
+def variant():
+    """4k, 16x10, ultrawide or portrait, from the preferred mode of the first connected display."""
+    for status in sorted(Path("/sys/class/drm").glob("card*-*/status")):
+        modes = (status.parent / "modes").read_text().split()
+        if status.read_text().strip() == "connected" and modes:
+            w, h = (int(v) for v in modes[0].rstrip("i").split("x"))
+            ratio = w / h
+            if ratio < 1: return "portrait"
+            if ratio > 2.1: return "ultrawide"
+            return "16x10" if abs(ratio - 1.6) < 0.04 else "4k"
+    return "4k"
+
+
 src, out = Path(sys.argv[1]), Path(sys.argv[2])
+if src.is_dir():
+    src = src / f"void-black-vector-{variant()}.png"
 out.mkdir(parents=True, exist_ok=True)
 base = Image.open(src).convert("RGB")
 

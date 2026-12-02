@@ -187,7 +187,8 @@ Needs phase 2 (source) and, for the wordmark items, phase 3.
 - [ ] **E3** Wordmark from A1, four HUD corners (S, P0)
 - [ ] **D6** Lock screen artwork with the detail layer (S, P0). Done when no rings are visible at 100 %.
   - Note 2 December: the banding is gone (see E1); the detail layer still needs the lettering from phase 3.
-- [ ] **E4** Day cycle for 16:10, ultrawide and portrait (S, P1)
+- [x] **E4** Day cycle for 16:10, ultrawide and portrait (S, P1)
+  - Result 2 December (beta5): `wallpaper-day.py` accepts the wallpaper folder and picks 4k, 16:10, ultrawide or portrait from the preferred mode of the first connected display (`/sys/class/drm`); `tba wallpaper day` passes the folder. On this 1920×1080 panel it picks 4k. Tested into a scratch folder; other ratios not tried on real displays.
 - [ ] **N5 Void Black cinematic wallpaper** (M, P2): the default profile is the only one without it.
 - [ ] **E5** Second composition "Void Grid" and a neutral one for `tba present` (M, P2)
 
@@ -243,7 +244,7 @@ Before any item here: phase 1 done, fallback kernel present, and this check list
 - [x] **G2** `tba doctor` (M, P1). Add two checks from this inspection: dangling links into the repo, and `tba-backup.timer` active with a snapshot younger than 48 hours.
   - Result 2 December: `tba doctor` runs `tba-ops posture`, which gained three checks: user-layer links resolve, backup timer active, last backup under 48 h (from a stamp `tba-backup run` writes on success).
 - [ ] **G4** `tba screenshot-sheet` → `preview/contact-sheet.png` (M, P1)
-  - Note 2 December: `tools/contact-sheet` writes `preview/contact-sheet.png` from the artwork in the repo (wallpapers, a 100 % crop, boot splash, branding, icons, cursors, the logotype candidate). It is not wired to `tba screenshot-sheet` and does not show GTK widgets, Plymouth in motion or GRUB, so this stays open.
+  - Note 2 December: `tba screenshot-sheet` runs it from the repo (beta5). `tools/contact-sheet` writes `preview/contact-sheet.png` from the artwork in the repo (wallpapers, a 100 % crop, boot splash, branding, icons, cursors, the logotype candidate). It is not wired to `tba screenshot-sheet` and does not show GTK widgets, Plymouth in motion or GRUB, so this stays open.
 - [x] **G5** Confirm file search works in Files and the overview (S)
   - Result 2 December: `tracker-miner-fs-3` is active and `tracker3 search tba` returns files (50,447 indexed). Not tried in Files or the overview.
 - [ ] **N10 Native Qt apps** (S, P2): Qt Flatpaks are themed through `kdeglobals`; native Qt apps are not (`QT_QPA_PLATFORMTHEME` is unset, no `qt6ct`). Decide whether any native Qt app is in use before doing this.

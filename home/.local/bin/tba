@@ -16,6 +16,7 @@ ${R}${B}tba${Z} ${D}· THE BLACK AGENCY toolkit${Z}
   ${T}tba banner${Z} ${D}[--compact]${Z}       show the terminal banner
   ${T}tba tools${Z}                      cheat sheet for the CLI tools
   ${T}tba doctor${Z}                     workstation check: encryption, backup, links, failed units
+  ${T}tba screenshot-sheet${Z}           one image of the artwork in the repo, for a visual check
   ${T}tba boot${Z} ${D}status${Z}                which boot screen is active
   ${T}tba boot${Z} ${D}pulse | classic${Z}       switch boot screen (animated / static) and rebuild initramfs
   ${T}tba boot${Z} ${D}preview [theme]${Z}       play a boot screen in a window for 15 s
@@ -133,7 +134,8 @@ wallpaper() {
     case ${1:-day} in
         day)
             say "rendering the four moods (night, dawn, day, dusk)"
-            uri=file://$(python3 "$HOME/.local/libexec/tba/wallpaper-day.py" "$src" "$dir") ;;
+            # the folder lets the script pick the variant for this display: 4k, 16:10, ultrawide or portrait
+            uri=file://$(python3 "$HOME/.local/libexec/tba/wallpaper-day.py" "$(dirname "$src")" "$dir") ;;
         static) uri=file://$src ;;
         *) echo "use: tba wallpaper day | static" >&2; exit 2 ;;
     esac
@@ -209,6 +211,10 @@ webui() {
 case ${1:-help} in
     banner) shift; exec "$HOME/.local/bin/tba-banner" "$@" ;;
     doctor) shift; exec "$HOME/.local/bin/tba-ops" posture "$@" ;;
+    screenshot-sheet)   # needs the repo: the artwork source is not part of the package
+        sheet="$(dirname "$(readlink -f "$0")")/../../../tools/contact-sheet"
+        [[ -d $(dirname "$sheet")/../assets ]] || { echo "tba screenshot-sheet needs the tba-dotfiles repo with assets/" >&2; exit 2; }
+        shift; exec python3 "$sheet" "$@" ;;
     version|--version) cat "$(dirname "$(readlink -f "$0")")/../../../VERSION" ;;
     tools) tools ;;
     boot)
