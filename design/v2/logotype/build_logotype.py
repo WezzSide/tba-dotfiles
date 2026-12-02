@@ -265,19 +265,27 @@ def svg_stacked(s):
 
 def png_logotype(s, path, compact=False, scale=1.0, ss=8, ink=INK, accent=ACCENT, bg=None, pad=0):
     """Rasterise the outlines directly; ss is the supersampling factor."""
-    from PIL import Image, ImageDraw
+    from PIL import Image, ImageChops, ImageDraw
     items, width = layout(s, compact)
-    w, h = math.ceil(width * scale) + 2 * pad, math.ceil(s.h * scale) + 2 * pad
+    # one spare pixel so the edge correction never wraps around
+    w, h = math.ceil(width * scale) + 2 * pad + 1, math.ceil(s.h * scale) + 2 * pad + 1
+    def exact(mask):
+        # Pillow fills a polygon including its far edge, one supersampled pixel too many to the right
+        # and below. Keeping only pixels whose right and lower neighbours are also filled removes it.
+        return ImageChops.darker(mask, ImageChops.darker(ImageChops.offset(mask, -1, 0), ImageChops.offset(mask, 0, -1)))
+
     layers = []
     for colour in (ink, accent):
-        mask = Image.new("L", (w * ss, h * ss), 0)
-        draw = ImageDraw.Draw(mask)
+        solid = Image.new("L", (w * ss, h * ss), 0)
+        holes = Image.new("L", (w * ss, h * ss), 0)
         for ch, x, contours in items:
             if (ch == "/") != (colour == accent):
                 continue
             for i, poly in enumerate(flatten(contours, x, s.trap)):
                 pts = [((px * scale + pad) * ss, (py * scale + pad) * ss) for px, py in poly]
-                draw.polygon(pts, fill=0 if i else 255)      # contours after the first are counters
+                # contours after the first are counters
+                ImageDraw.Draw(holes if i else solid).polygon(pts, fill=255)
+        mask = ImageChops.subtract(exact(solid), exact(holes))
         # BOX keeps whole-pixel stems exactly black or white; LANCZOS would ring into the next pixel
         layers.append((colour, mask.resize((w, h), Image.BOX if s.snap else Image.LANCZOS)))
     out = Image.new("RGBA", (w, h), bg or (0, 0, 0, 0))
