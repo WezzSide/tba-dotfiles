@@ -149,36 +149,76 @@ GLYPHS = {
 "container": '<path d="m10 22 22-12 22 12v24L32 58 10 46ZM10 22l22 12 22-12M32 34v24M21 16l22 12M43 28v12"/>',
 "brain": '<path d="M32 17c-8-10-21-2-18 8-10 5-8 18 1 20 0 10 13 14 17 5 4 9 17 5 17-5 9-2 11-15 1-20 3-10-10-18-18-8ZM32 17v33M18 26l7 5-7 8M46 26l-7 5 7 8"/>',
 "book": '<path d="M10 15h12a14 14 0 0 1 10 5 14 14 0 0 1 10-5h12v34H42a14 14 0 0 0-10 5 14 14 0 0 0-10-5H10ZM32 20v34M17 25h7M17 33h7M40 25h7M40 33h7"/>',
+# build 1.3: sixteen more, so applications of one kind no longer all share "image", "media" or "document"
+"sheet": '<rect x="11" y="13" width="42" height="38" rx="3"/><path d="M11 25h42M11 38h42M25 13v38M39 25v26"/>',
+"slides": '<rect x="9" y="12" width="46" height="30" rx="3"/><path d="M32 42v8M22 54l10-4 10 4M19 34v-7M27 34V21M35 34v-9M43 34V19"/>',
+"pen": '<path d="M32 8 44 34 32 52 20 34ZM32 8v25"/><circle cx="32" cy="36" r="3"/><path d="M22 57h20"/>',
+"brush": '<path d="M44 8 54 18 31 41 23 33ZM23 33c-8 0-10 7-9 13-2 3-4 3-6 3 6 6 21 6 23-8"/>',
+"cube": '<path d="M32 8 53 20v24L32 56 11 44V20ZM11 20l21 12 21-12M32 32v24"/>',
+"film": '<rect x="9" y="14" width="46" height="36" rx="3"/><path d="M9 24h46M9 40h46M19 14v10M32 14v10M45 14v10M19 40v10M32 40v10M45 40v10"/>',
+"mic": '<rect x="24" y="8" width="16" height="28" rx="8"/><path d="M16 30a16 16 0 0 0 32 0M32 46v10M23 56h18"/>',
+"key": '<circle cx="21" cy="32" r="11"/><path d="M32 32h24M46 32v9M54 32v6"/>',
+"map": '<path d="M9 16 24 10l16 6 15-6v38l-15 6-16-6-15 6ZM24 10v38M40 16v38"/>',
+"printer": '<path d="M19 22V10h26v12M19 44h-8V24a2 2 0 0 1 2-2h38a2 2 0 0 1 2 2v20h-8"/><rect x="19" y="36" width="26" height="18"/><path d="M25 43h14M25 48h10"/>',
+"sliders": '<path d="M10 18h22M42 18h12M10 32h8M28 32h26M10 46h26M46 46h8"/><circle cx="37" cy="18" r="5"/><circle cx="23" cy="32" r="5"/><circle cx="41" cy="46" r="5"/>',
+"type": '<path d="M14 52 30 12h4l16 40M21 38h22"/>',
+"weather": '<circle cx="24" cy="24" r="8"/><path d="M24 8v4M10 24H6M12 13l3 3M36 13l-3 3"/><path d="M26 52h22a9 9 0 0 0 0-18 13 13 0 0 0-25 4 7 7 0 0 0 3 14Z"/>',
+"rss": '<circle cx="16" cy="48" r="4"/><path d="M12 30a22 22 0 0 1 22 22M12 14a38 38 0 0 1 38 38"/>',
+"remote": '<rect x="8" y="12" width="48" height="32" rx="3"/><path d="M24 54h16M32 44v10M25 35l13-12M38 32v-9h-9"/>',
+"clipboard": '<rect x="16" y="14" width="32" height="40" rx="3"/><path d="M25 14v-4h14v4M24 28h16M24 36h16M24 44h10"/>',
 }
 
 ALIASES = {
 "apps": {
- "terminal": ["utilities-terminal", "org.gnome.Terminal", "gnome-terminal", "com.mitchellh.ghostty", "kitty", "foot"],
- "folder": ["org.gnome.Nautilus", "system-file-manager", "org.gnome.Files"],
- "browser": ["firefox", "firefox-esr", "google-chrome", "chromium", "org.gnome.Epiphany", "web-browser"],
- "code": ["code", "visual-studio-code", "vscodium", "windsurf", "cursor", "dev.zed.Zed"],
- "settings": ["org.gnome.Settings", "preferences-system", "org.gnome.tweaks", "zorin-appearance"],
- "shield": ["tba-control", "org.gnome.Security", "tba-agency"],
- "appgrid": ["org.gnome.Software", "system-software-install", "zorin-app-store"],
- "calculator": ["org.gnome.Calculator", "accessories-calculator"],
- "calendar": ["org.gnome.Calendar", "x-office-calendar"],
- "mail": ["org.gnome.Geary", "thunderbird", "internet-mail"],
- "media": ["org.gnome.Totem", "vlc", "multimedia-video-player"],
- "audio": ["org.gnome.Music", "rhythmbox", "spotify"],
- "image": ["org.gnome.Loupe", "org.gnome.eog", "org.gnome.Photos"],
+ "terminal": ["utilities-terminal", "org.gnome.Terminal", "gnome-terminal", "com.mitchellh.ghostty", "kitty", "foot", "org.xfce.terminal", "org.xfce.terminalemulator", "Alacritty"],
+ "folder": ["org.gnome.Nautilus", "system-file-manager", "org.gnome.Files", "org.xfce.thunar", "org.xfce.filemanager"],
+ "browser": ["firefox", "firefox-esr", "google-chrome", "chromium", "org.gnome.Epiphany", "web-browser", "brave-browser", "org.xfce.webbrowser", "webapp-manager"],
+ "code": ["code", "visual-studio-code", "vscodium", "windsurf", "cursor", "dev.zed.Zed", "vscode", "gvim", "nvim", "com.google.AndroidStudio", "org.gnome.Meld", "org.gtk.Demo4", "org.gtk.gtk4.NodeEditor", "org.gtk.IconBrowser4", "org.gtk.PrintEditor4", "org.gtk.WidgetFactory4"],
+ "settings": ["org.gnome.Settings", "preferences-system", "org.gnome.tweaks", "zorin-appearance", "alacarte", "ibus-setup", "input-keyboard", "preferences-desktop-locale", "session-properties", "com.mattjakeman.ExtensionManager", "org.xfce.settings.manager", "org.xfce.settings.editor", "org.xfce.settings.accessibility", "org.xfce.settings.appearance", "org.xfce.settings.color", "org.xfce.settings.default-applications", "org.xfce.settings.keyboard", "org.xfce.settings.mouse", "org.xfce.terminal-settings", "org.xfce.panel", "org.xfce.session", "org.xfce.workspaces", "org.xfce.xfdesktop", "org.xfce.xfwm4", "org.xfce.xfwm4-tweaks"],
+ "shield": ["tba-control", "org.gnome.Security", "tba-agency", "gufw", "org.freedesktop.MalcontentControl", "com.github.tchx84.Flatseal"],
+ "appgrid": ["org.gnome.Software", "system-software-install", "zorin-app-store", "software-properties", "org.xfce.appfinder", "wine"],
+ "calculator": ["org.gnome.Calculator", "accessories-calculator", "fr.free.Homebank", "org.nickvision.money"],
+ "calendar": ["org.gnome.Calendar", "x-office-calendar", "io.github.alainm23.planify", "com.odnoyko.valot"],
+ "mail": ["org.gnome.Geary", "thunderbird", "internet-mail", "evolution", "org.xfce.mailreader"],
+ "media": ["org.gnome.Totem", "vlc", "multimedia-video-player", "org.videolan.VLC"],
+ "audio": ["org.gnome.Music", "rhythmbox", "spotify", "org.gnome.Rhythmbox3", "com.spotify.Client", "com.rafaelmardojai.Blanket", "io.github.revisto.drum-machine"],
+ "image": ["org.gnome.Loupe", "org.gnome.eog", "org.gnome.Photos", "org.gnome.Shotwell", "org.darktable.Darktable", "io.gitlab.theevilskeleton.Upscaler", "be.alexandervanhee.gradia", "com.github.finefindus.eyedropper", "org.gnome.SimpleScan"],
  "camera": ["org.gnome.Snapshot", "org.gnome.Cheese"],
- "document": ["org.gnome.TextEditor", "org.gnome.gedit", "accessories-text-editor"],
- "charts": ["org.gnome.SystemMonitor", "utilities-system-monitor"],
+ "document": ["org.gnome.TextEditor", "org.gnome.gedit", "accessories-text-editor", "libreoffice-writer", "libreoffice-startcenter", "org.gnome.Evince", "org.gnome.gitlab.somas.Apostrophe", "com.github.xournalpp.xournalpp", "org.gnome.Logs", "io.github.wezzside.TbaLabelStudio"],
+ "charts": ["org.gnome.SystemMonitor", "utilities-system-monitor", "io.missioncenter.MissionCenter", "btop", "org.gnome.PowerStats"],
  "archive": ["org.gnome.FileRoller", "org.gnome.ArchiveManager"],
- "disk": ["org.gnome.DiskUtility", "gnome-disks"],
+ "disk": ["org.gnome.DiskUtility", "gnome-disks", "org.gnome.baobab", "brasero", "cubic"],
  "backup": ["org.gnome.DejaDup", "deja-dup"],
- "help": ["org.gnome.Yelp", "help-browser"],
- "clock": ["org.gnome.clocks"],
- "network": ["nm-connection-editor", "network-manager"],
+ "help": ["org.gnome.Yelp", "help-browser", "org.gnome.Tour", "org.xfce.about"],
+ "clock": ["org.gnome.clocks", "io.gitlab.idevecore.Pomodoro", "org.gnome.Solanum"],
+ "network": ["nm-connection-editor", "network-manager", "preferences-system-network", "nl.tba.NetWatch", "tba-ipam", "zorin-connect"],
  "git": ["gitg", "org.gnome.gitg"],
  "container": ["docker-desktop", "com.github.marhkb.Pods"],
- "book": ["obsidian"],
- "brain": ["lm-studio", "ollama"],
+ "book": ["obsidian", "com.github.johnfactotum.Foliate", "com.logseq.Logseq", "tba-roadmapcentrum"],
+ "sheet": ["libreoffice-calc", "x-office-spreadsheet"],
+ "slides": ["libreoffice-impress", "x-office-presentation"],
+ "pen": ["org.inkscape.Inkscape", "libreoffice-draw", "net.scribus.Scribus"],
+ "brush": ["gimp", "org.kde.krita", "io.github.OpenToonz"],
+ "cube": ["org.blender.Blender", "org.freecad.FreeCAD", "librecad"],
+ "film": ["org.kde.kdenlive", "fr.handbrake.ghb", "com.obsproject.Studio"],
+ "mic": ["org.gnome.SoundRecorder", "org.audacityteam.Audacity", "org.ardour.Ardour"],
+ "key": ["keepassxc", "org.gnome.seahorse.Application", "org.gnome.World.Secrets"],
+ "map": ["org.gnome.Maps"],
+ "printer": ["printer"],
+ "sliders": ["com.github.wwmm.easyeffects", "org.mixxx.Mixxx"],
+ "type": ["org.gnome.font-viewer", "org.gnome.Characters"],
+ "weather": ["org.gnome.Weather"],
+ "rss": ["io.gitlab.news_flash.NewsFlash"],
+ "remote": ["org.remmina.Remmina", "rustdesk", "org.deskflow.deskflow", "org.gnome.NetworkDisplays", "org.xfce.settings.display"],
+ "clipboard": ["copyq", "espanso"],
+ "refresh": ["system-software-update", "zorin-os-upgrader"],
+ "cloud": ["syncthing"],
+ "upload": ["app.drey.Warp"],
+ "download": ["de.haeckerfelix.Fragments"],
+ "people": ["org.gnome.Contacts"],
+ "power": ["xfsm-logout"],
+ "vpn": ["zero-trust-orange"],
+ "brain": ["lm-studio", "ollama", "com.jeffser.Alpaca", "io.github.phase1geo.minder"],
 },
 "places": {
  "folder": ["folder", "folder-open", "inode-directory"],
@@ -280,8 +320,8 @@ gsettings set org.gnome.desktop.interface cursor-theme '{theme}'
 ```
 
 Record the first command's value to restore it. Cursor activation and Wayland
-application consistency require validation on your actual desktop. Wait and
-progress indicators are deliberately static; no animation is claimed.
+application consistency require validation on your actual desktop. `wait` is
+animated; `progress` is static.
 """)
     write("icons/README.md", """# Icon collection
 
@@ -292,17 +332,18 @@ or reconfigured by the icons. Symbolic variants have transparent canvases and
 single-colour geometry for system menus.
 """)
     for key,p in PROFILES.items():
-        body=f'<rect width="1200" height="1000" fill="{BG}"/>'
+        rows=-(-len(GLYPHS)//8); height=256+rows*124
+        body=f'<rect width="1200" height="{height}" fill="{BG}"/>'
         body+=f'<text x="48" y="61" font-family="{FONT}" font-size="14" letter-spacing="4" fill="{p["accent"]}">THE BLACK AGENCY / {p["title"].upper()}</text>'
         body+=f'<text x="48" y="113" font-family="{FONT}" font-size="35" font-weight="700" fill="{TEXT}">A coherent desktop, down to the icon.</text>'
-        body+=f'<text x="48" y="146" font-family="{FONT}" font-size="15" fill="{MUTED}">48 original pictograms · scalable vectors · shared geometry</text>'
+        body+=f'<text x="48" y="146" font-family="{FONT}" font-size="15" fill="{MUTED}">{len(GLYPHS)} original pictograms · scalable vectors · shared geometry</text>'
         for i,glyph in enumerate(GLYPHS):
             x=48+(i%8)*139;y=192+(i//8)*124
             drawing=icon(glyph,p).split('</title>',1)[1].rsplit('</svg>',1)[0]
             body+=f'<g transform="translate({x+24},{y}) scale(1.1)">{drawing}</g>'
             body+=f'<text x="{x+59}" y="{y+94}" text-anchor="middle" font-family="DejaVu Sans Mono,monospace" font-size="12" fill="{MUTED}">{glyph}</text>'
-        body+=f'<path d="M48 956H1152" stroke="#303641"/><text x="48" y="980" font-family="{FONT}" font-size="12" fill="{MUTED}">DESKTOP COMPANION COLLECTION  /  01</text>'
-        write(f"branding/{key}/icon-catalogue.svg",svg(body,1200,1000,f"TBA {p['title']} icon catalogue"))
+        body+=f'<path d="M48 {height-44}H1152" stroke="#303641"/><text x="48" y="{height-20}" font-family="{FONT}" font-size="12" fill="{MUTED}">DESKTOP COMPANION COLLECTION  /  01</text>'
+        write(f"branding/{key}/icon-catalogue.svg",svg(body,1200,height,f"TBA {p['title']} icon catalogue"))
 
 
 GTK_CSS = r'''/* TBA __TITLE__ — GTK 3 companion theme.

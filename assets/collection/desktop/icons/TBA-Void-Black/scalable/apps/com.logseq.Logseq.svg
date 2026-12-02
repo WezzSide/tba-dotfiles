@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img"><title>TBA Void Black book icon</title><defs><linearGradient id="tile" x2="0" y2="1"><stop stop-color="#1B2029"/><stop offset="1" stop-color="#090C11"/></linearGradient></defs>
+      <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#tile)"/>
+      <rect x="2.5" y="2.5" width="59" height="59" rx="14.5" fill="none" stroke="#303641"/>
+      <path d="M16 59H27" stroke="#FF1744" stroke-width="1.5" opacity=".75"/>
+      <g transform="translate(5,5) scale(.84)"><g fill="none" stroke="#FF1744" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15h12a14 14 0 0 1 10 5 14 14 0 0 1 10-5h12v34H42a14 14 0 0 0-10 5 14 14 0 0 0-10-5H10ZM32 20v34M17 25h7M17 33h7M40 25h7M40 33h7"/></g></g></svg>

@@ -18,5 +18,5 @@ gsettings set org.gnome.desktop.interface cursor-theme 'TBA-Signal'
 ```
 
 Record the first command's value to restore it. Cursor activation and Wayland
-application consistency require validation on your actual desktop. Wait and
-progress indicators are deliberately static; no animation is claimed.
+application consistency require validation on your actual desktop. `wait` is
+animated; `progress` is static.

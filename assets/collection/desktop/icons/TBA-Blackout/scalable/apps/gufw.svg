@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img"><title>TBA Blackout shield icon</title><defs><linearGradient id="tile" x2="0" y2="1"><stop stop-color="#1B2029"/><stop offset="1" stop-color="#090C11"/></linearGradient></defs>
+      <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#tile)"/>
+      <rect x="2.5" y="2.5" width="59" height="59" rx="14.5" fill="none" stroke="#303641"/>
+      <path d="M16 59H27" stroke="#C1C7D0" stroke-width="1.5" opacity=".75"/>
+      <g transform="translate(5,5) scale(.84)"><g transform="translate(13,12) scale(.15)"><g fill="none" stroke="#C1C7D0" stroke-linejoin="round">
+      <path d="M128 16 217 47 209 135Q201 192 128 236Q55 192 47 135L39 47Z" stroke-width="8"/>
+      <path d="M65 57 128 35 191 57" stroke-width="2" opacity=".35"/>
+    </g>
+    <path fill="#C1C7D0" fill-rule="evenodd" d="M128 55C87 55 66 77 68 109L74 131 81 151 95 164 99 188 114 202H142L157 188 161 164 175 151 182 131 188 109C190 77 169 55 128 55Z
+      M79 111 119 123 111 144 88 140Z M177 111 137 123 145 144 168 140Z
+      M128 138 117 157 123 164H133L139 157Z
+      M109 170H116V190L110 186Z M123 170H130V195H123Z M137 170H144L143 186 137 191Z"/>
+    <path d="M146 62 139 80 149 92 141 108" fill="none" stroke="#050608" stroke-width="4" stroke-linejoin="miter"/>
+    <path d="M58 52 72 48M184 48 198 52" fill="none" stroke="#C1C7D0" stroke-width="2"/>
+    </g></g></svg>

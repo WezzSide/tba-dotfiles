@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img"><title>TBA Signal weather icon</title><defs><linearGradient id="tile" x2="0" y2="1"><stop stop-color="#1B2029"/><stop offset="1" stop-color="#090C11"/></linearGradient></defs>
+      <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#tile)"/>
+      <rect x="2.5" y="2.5" width="59" height="59" rx="14.5" fill="none" stroke="#303641"/>
+      <path d="M16 59H27" stroke="#27F3FF" stroke-width="1.5" opacity=".75"/>
+      <g transform="translate(5,5) scale(.84)"><g fill="none" stroke="#27F3FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="8"/><path d="M24 8v4M10 24H6M12 13l3 3M36 13l-3 3"/><path d="M26 52h22a9 9 0 0 0 0-18 13 13 0 0 0-25 4 7 7 0 0 0 3 14Z"/></g></g></svg>

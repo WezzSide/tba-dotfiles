@@ -215,7 +215,8 @@ Before any item here: phase 1 done, fallback kernel present, and this check list
 ## Phase 5. Coverage (C)
 
 - [ ] **C2** About 45 symbolic icons for the top bar and quick settings (M, P0)
-- [ ] **C1** App icons, most used first (L, P0)
+- [x] **C1** App icons, most used first (L, P0)
+  - Result 2 December (beta3): 174 of 185 visible launchers have a TBA icon in the source (the installed theme covers 38 by the same count). Sixteen pictograms were drawn (sheet, slides, pen, brush, cube, film, mic, key, map, printer, sliders, type, weather, rss, remote, clipboard), making 64, and about a hundred application names were mapped onto the set. Apps of one kind still share a pictogram (for example GIMP, Krita and OpenToonz all use the brush). The 11 uncovered launchers point at an image file by path, which no icon theme can override. Not seen in the menu yet; needs the package installed.
   - Do: regenerate the gap list with the script from the 2 December inspection (visible `.desktop` files against `scalable/apps`), sort by dash and menu favourites, then the 43 Flatpak apps.
   - Done when: coverage ≥ 50 % of visible launchers (91 of 181).
 - [ ] **C3** Mimetype icons in `scalable/mimetypes` (M, P1)

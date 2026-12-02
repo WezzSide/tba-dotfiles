@@ -4,6 +4,14 @@ All five packages (`tba-zorin-assets`, `tba-zorin-boot`, `tba-zorin-defaults`, `
 `tba-zorin-desktop`) share the version in `VERSION`. Releases are at
 <https://github.com/WezzSide/tba-releases/releases>.
 
+## 1.3.0~beta3 (2026-12-02)
+
+Not installed or boot-tested on any machine yet.
+
+- Application icon coverage: 174 of the 185 visible launchers on the ProBook get a TBA icon, up from 38.
+- Sixteen new pictograms (64 in total): sheet, slides, pen, brush, cube, film, mic, key, map, printer,
+  sliders, type, weather, rss, remote and clipboard.
+
 ## 1.3.0~beta2 (2026-12-02)
 
 Not installed or boot-tested on any machine yet.
