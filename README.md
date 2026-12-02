@@ -38,6 +38,9 @@ reloads the desktop settings and resets the wallpaper.
 | `system/` | Root-only parts: `root-setup.sh`, the GRUB theme generator, the Pulse boot splash. |
 | `packaging/` | `build-deb.sh` (tba-os-desktop), `build-assets.sh` (the tba-zorin packages), `test-install.sh` (install and remove in a container) and `iso-chroot.sh` (Cubic). |
 | `assets/` | Source of the tba-zorin packages; see `assets/README.md`. |
+| `design/v2/` | Lettering, font and boot artwork candidates; see `design/v2/README.md`. Not used by any package. |
+| `tools/` | `tba-tokens` (palette sync and lint), `contact-sheet` (artwork overview), `theme-shots/run` (widget gallery screenshots). |
+| `preview/` | Output of the two preview tools. |
 | `VERSION` | The one version all five packages are built at. |
 | `home/tba-thema-plan.md` | The checklist that drove all of this. |
 

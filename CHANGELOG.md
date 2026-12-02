@@ -4,6 +4,16 @@ All five packages (`tba-zorin-assets`, `tba-zorin-boot`, `tba-zorin-defaults`, `
 `tba-zorin-desktop`) share the version in `VERSION`. Releases are at
 <https://github.com/WezzSide/tba-releases/releases>.
 
+## 1.3.0~beta6 (2026-12-02)
+
+Not installed or boot-tested on any machine yet.
+
+- GTK 3 themes: no more Adwaita blue on checked checkboxes and radios, active notebook tabs, the selected
+  calendar day, links and focused entries; text views, toolbars and menu bars are dark. All four profiles.
+- GTK 4 themes: real widget rules. Before, only named colours were set and plain GTK 4 applications stayed
+  blue throughout.
+- `tools/theme-shots/run` renders the widget galleries with a theme in a container; results in `preview/gtk/`.
+
 ## 1.3.0~beta5 (2026-12-02)
 
 Not installed or boot-tested on any machine yet.

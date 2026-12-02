@@ -549,6 +549,52 @@ decoration { border-radius: 10px 10px 0 0; border: 1px solid #394250; box-shadow
 .maximized decoration, .fullscreen decoration { border-radius: 0; border: none; box-shadow: none; }
 label:link, link, button:link { color: __ACCENT__; }
 label:visited, button:visited { color: __MUTED__; }
+
+/* Adwaita states that outrank the rules above: it paints its blue as a background image or with a
+ * selector that names the position, so each of those is answered here in the same form.
+ * Found by rendering gtk3-widget-factory with this theme (build 1.3, B3). */
+check:checked, check:indeterminate, radio:checked, radio:indeterminate,
+check:checked:hover, check:indeterminate:hover, radio:checked:hover, radio:indeterminate:hover,
+check:checked:active, radio:checked:active, check:checked:backdrop, check:indeterminate:backdrop,
+radio:checked:backdrop, radio:indeterminate:backdrop,
+treeview.view check:checked, treeview.view check:indeterminate, treeview.view radio:checked,
+treeview.view check:selected:checked, treeview.view radio:selected:checked {
+  background-image: none; background-color: __ACCENT__; border-color: __ACCENT__; color: #050608;
+  box-shadow: none;
+}
+check:hover, radio:hover, check:active, radio:active, check:backdrop, radio:backdrop,
+treeview.view check, treeview.view radio { background-image: none; box-shadow: none; }
+check:disabled, radio:disabled { background-image: none; background-color: #13171D; border-color: #343D49; }
+check:checked:disabled, check:indeterminate:disabled, radio:checked:disabled, radio:indeterminate:disabled {
+  background-image: none; background-color: __SOFT__; border-color: __SOFT__; color: __MUTED__;
+}
+notebook > header.top > tabs > tab:checked { box-shadow: inset 0 -3px __ACCENT__; }
+notebook > header.bottom > tabs > tab:checked { box-shadow: inset 0 3px __ACCENT__; }
+notebook > header.left > tabs > tab:checked { box-shadow: inset -3px 0 __ACCENT__; }
+notebook > header.right > tabs > tab:checked { box-shadow: inset 3px 0 __ACCENT__; }
+notebook > header.top > tabs > tab:hover, notebook > header.bottom > tabs > tab:hover,
+notebook > header.left > tabs > tab:hover, notebook > header.right > tabs > tab:hover { box-shadow: none; }
+notebook > header.left > tabs > tab, notebook > header.right > tabs > tab { border-radius: 0; }
+notebook > stack:not(:only-child) { background-color: #121317; }
+entry:focus, spinbutton:focus:not(.vertical), spinbutton.vertical:focus, combobox entry:focus {
+  border-color: __ACCENT__; box-shadow: inset 0 0 0 1px __ACCENT__;
+}
+spinbutton entry, spinbutton:not(.vertical) entry { box-shadow: none; border: none; }
+spinbutton button { border-radius: 0; }
+textview, textview text, textview.view text, .view text, textview border {
+  background-color: #0B0E13; color: #E5E7EB;
+}
+calendar { background-color: #0B0E13; color: #E5E7EB; border: 1px solid #303641; }
+calendar:selected { background-color: __ACCENT__; color: #050608; border-radius: 4px; }
+calendar.header { border-color: #303641; }
+calendar:indeterminate, calendar:disabled { color: #748091; }
+button.link, button.link > label, button.link:hover > label, *:link { color: __ACCENT__; }
+button.link:visited > label, *:visited { color: __MUTED__; }
+toolbar, .toolbar, .inline-toolbar, actionbar > revealer > box, statusbar, menubar, .menubar {
+  background-color: #101319; border-color: #303641; color: #E5E7EB;
+}
+frame > border, .frame { border-color: #303641; }
+stackswitcher button:checked { background-color: __SOFT__; border-color: __ACCENT__; }
 '''
 
 SHELL_CSS = r'''/* THE BLACK AGENCY — __TITLE__ optional GNOME Shell styling.
@@ -657,6 +703,51 @@ GTK4_CSS = r'''/* TBA __TITLE__ colours for native GTK 4 and libadwaita widgets.
 selection, row:selected { background-color: @accent_bg_color; color: @accent_fg_color; }
 button.suggested-action { background-color: @accent_bg_color; color: @accent_fg_color; }
 entry:focus-within, button:focus-visible { outline-color: @accent_color; }
+
+/* Plain GTK 4 (not libadwaita) does not read the named colours above: its Default theme paints the
+ * accent itself. These rules put the profile colours on the widgets that showed Adwaita blue when
+ * gtk4-widget-factory was rendered with this theme (build 1.3, B4). */
+window, .background { background-color: #121317; color: #E5E7EB; }
+headerbar { background-color: #101319; background-image: none; border-color: #303641; box-shadow: inset 0 -1px #252C36; }
+.view, textview, textview > text, listview, columnview, treeview.view { background-color: #0B0E13; color: #E5E7EB; }
+button { background-image: none; background-color: #1B2029; color: #E5E7EB; border-color: #343D49; box-shadow: none; }
+button:hover { background-color: #252D38; }
+button:checked, button:active, stackswitcher button:checked { background-color: __SOFT__; border-color: __ACCENT__; }
+button.suggested-action { background-color: __ACCENT__; color: #050608; border-color: __ACCENT__; }
+entry, spinbutton, dropdown > button, combobox > box > button { background-color: #0B0E13; background-image: none; border-color: #394250; }
+entry:focus-within, spinbutton:focus-within { outline-color: __ACCENT__; border-color: __ACCENT__; }
+entry > text > selection, text > selection, selection, label > selection { background-color: __ACCENT__; color: #050608; }
+checkbutton > check, checkbutton > radio, check, radio { background-image: none; background-color: #0B0E13; border: 1px solid #647083; color: #050608; }
+checkbutton > check:checked, checkbutton > check:indeterminate, checkbutton > radio:checked, checkbutton > radio:indeterminate,
+check:checked, check:indeterminate, radio:checked, radio:indeterminate,
+treeview.view check:checked, treeview.view radio:checked, columnview check:checked {
+  background-image: none; background-color: __ACCENT__; border-color: __ACCENT__; color: #050608;
+}
+switch { background-color: #343D49; background-image: none; }
+switch:checked { background-color: __ACCENT__; background-image: none; }
+switch > slider { background-color: #E5E7EB; background-image: none; }
+scale > trough, progressbar > trough, levelbar > trough { background-color: #303641; }
+scale > trough > highlight, progressbar > trough > progress, levelbar > trough > block.filled {
+  background-image: none; background-color: __ACCENT__; border-color: __ACCENT__;
+}
+scale > trough > slider { background-color: #E5E7EB; border: 2px solid __ACCENT__; }
+notebook > header { background-color: #101319; border-color: #303641; }
+notebook > header > tabs > tab:checked { box-shadow: none; }
+notebook > header.top > tabs > tab:checked { box-shadow: inset 0 -3px __ACCENT__; }
+notebook > header.bottom > tabs > tab:checked { box-shadow: inset 0 3px __ACCENT__; }
+notebook > header.left > tabs > tab:checked { box-shadow: inset -3px 0 __ACCENT__; }
+notebook > header.right > tabs > tab:checked { box-shadow: inset 3px 0 __ACCENT__; }
+notebook > stack, notebook > stack:not(:only-child) { background-color: #121317; }
+text > selection:focus-within, entry > text > selection:focus-within, selection:focus-within,
+textview > text > selection:focus-within { background-color: __ACCENT__; color: #050608; }
+entry:disabled, spinbutton:disabled, button:disabled { background-color: #13171D; border-color: #252C35; color: #748091; }
+row:selected, listview > row:selected, columnview row:selected, treeview.view:selected { background-color: __SOFT__; color: #E5E7EB; }
+calendar { background-color: #0B0E13; color: #E5E7EB; }
+calendar > grid > label.day-number:selected { background-color: __ACCENT__; color: #050608; }
+link, button.link, button.link > label, *:link { color: __ACCENT__; }
+*:visited { color: __MUTED__; }
+popover > contents, menu, tooltip { background-color: #171C24; color: #E5E7EB; border-color: #394250; }
+frame, .frame, separator { border-color: #303641; }
 '''
 
 

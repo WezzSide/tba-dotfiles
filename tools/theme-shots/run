@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Renders gtk3-widget-factory (three pages) and gtk4-widget-factory (first page) with a TBA theme from
+# assets/collection, inside a container with a virtual display, and saves the PNGs to preview/gtk/.
+# This is how leaks of Adwaita blue were found; rerun it after any change to the GTK templates.
+#   tools/theme-shots/run [theme ...]      default: TBA-Void-Black
+set -euo pipefail
+HERE=$(cd "$(dirname "$0")" && pwd -P)
+REPO=$(cd "$HERE/../.." && pwd -P)
+docker build -q -t tba-gtkshot "$HERE" >/dev/null
+out=$(mktemp -d); mkdir -p "$REPO/preview/gtk"
+for theme in "${@:-TBA-Void-Black}"; do
+    for script in gtk3.sh gtk4.sh; do
+        docker run --rm -v "$REPO/assets/collection/desktop/themes:/themes:ro" -v "$HERE:/w:ro" -v "$out:/out" \
+            tba-gtkshot "/w/$script" "$theme" >/dev/null 2>&1
+    done
+done
+cp "$out"/*.png "$REPO/preview/gtk/"
+ls "$REPO/preview/gtk"

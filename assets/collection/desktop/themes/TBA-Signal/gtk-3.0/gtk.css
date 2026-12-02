@@ -125,3 +125,49 @@ decoration { border-radius: 10px 10px 0 0; border: 1px solid #394250; box-shadow
 .maximized decoration, .fullscreen decoration { border-radius: 0; border: none; box-shadow: none; }
 label:link, link, button:link { color: #27F3FF; }
 label:visited, button:visited { color: #62999F; }
+
+/* Adwaita states that outrank the rules above: it paints its blue as a background image or with a
+ * selector that names the position, so each of those is answered here in the same form.
+ * Found by rendering gtk3-widget-factory with this theme (build 1.3, B3). */
+check:checked, check:indeterminate, radio:checked, radio:indeterminate,
+check:checked:hover, check:indeterminate:hover, radio:checked:hover, radio:indeterminate:hover,
+check:checked:active, radio:checked:active, check:checked:backdrop, check:indeterminate:backdrop,
+radio:checked:backdrop, radio:indeterminate:backdrop,
+treeview.view check:checked, treeview.view check:indeterminate, treeview.view radio:checked,
+treeview.view check:selected:checked, treeview.view radio:selected:checked {
+  background-image: none; background-color: #27F3FF; border-color: #27F3FF; color: #050608;
+  box-shadow: none;
+}
+check:hover, radio:hover, check:active, radio:active, check:backdrop, radio:backdrop,
+treeview.view check, treeview.view radio { background-image: none; box-shadow: none; }
+check:disabled, radio:disabled { background-image: none; background-color: #13171D; border-color: #343D49; }
+check:checked:disabled, check:indeterminate:disabled, radio:checked:disabled, radio:indeterminate:disabled {
+  background-image: none; background-color: #113138; border-color: #113138; color: #62999F;
+}
+notebook > header.top > tabs > tab:checked { box-shadow: inset 0 -3px #27F3FF; }
+notebook > header.bottom > tabs > tab:checked { box-shadow: inset 0 3px #27F3FF; }
+notebook > header.left > tabs > tab:checked { box-shadow: inset -3px 0 #27F3FF; }
+notebook > header.right > tabs > tab:checked { box-shadow: inset 3px 0 #27F3FF; }
+notebook > header.top > tabs > tab:hover, notebook > header.bottom > tabs > tab:hover,
+notebook > header.left > tabs > tab:hover, notebook > header.right > tabs > tab:hover { box-shadow: none; }
+notebook > header.left > tabs > tab, notebook > header.right > tabs > tab { border-radius: 0; }
+notebook > stack:not(:only-child) { background-color: #121317; }
+entry:focus, spinbutton:focus:not(.vertical), spinbutton.vertical:focus, combobox entry:focus {
+  border-color: #27F3FF; box-shadow: inset 0 0 0 1px #27F3FF;
+}
+spinbutton entry, spinbutton:not(.vertical) entry { box-shadow: none; border: none; }
+spinbutton button { border-radius: 0; }
+textview, textview text, textview.view text, .view text, textview border {
+  background-color: #0B0E13; color: #E5E7EB;
+}
+calendar { background-color: #0B0E13; color: #E5E7EB; border: 1px solid #303641; }
+calendar:selected { background-color: #27F3FF; color: #050608; border-radius: 4px; }
+calendar.header { border-color: #303641; }
+calendar:indeterminate, calendar:disabled { color: #748091; }
+button.link, button.link > label, button.link:hover > label, *:link { color: #27F3FF; }
+button.link:visited > label, *:visited { color: #62999F; }
+toolbar, .toolbar, .inline-toolbar, actionbar > revealer > box, statusbar, menubar, .menubar {
+  background-color: #101319; border-color: #303641; color: #E5E7EB;
+}
+frame > border, .frame { border-color: #303641; }
+stackswitcher button:checked { background-color: #113138; border-color: #27F3FF; }
