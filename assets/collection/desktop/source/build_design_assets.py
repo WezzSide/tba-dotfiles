@@ -724,10 +724,25 @@ def build_sounds():
     tone("complete",.8,[(0,.5,392,.5),(.12,.6,523.25,.45)],.06)
     tone("dialog-information",.7,[(0,.5,523.25,.55),(.1,.5,659.25,.3)],.055)
     tone("dialog-warning",.85,[(0,.3,330,.6),(.35,.4,293.66,.55)],.06)
+    # Short system events, 0.4 s at most: rising pairs for "on/added", falling pairs for "off/removed".
+    tone("dialog-error",.4,[(0,.16,220,.6),(.18,.2,196,.6)],.06)
+    tone("bell",.25,[(0,.22,880,.6)],.055)
+    tone("screen-capture",.2,[(0,.06,1320,.5),(.07,.1,990,.4)],.09)
+    tone("camera-shutter",.18,[(0,.05,1568,.5),(.06,.08,1174.66,.45)],.09)
+    tone("power-plug",.35,[(0,.15,330,.5),(.12,.2,440,.45)],.055)
+    tone("power-unplug",.35,[(0,.15,440,.5),(.12,.2,330,.45)],.055)
+    tone("battery-low",.4,[(0,.14,392,.55),(.2,.18,311.13,.55)],.06)
+    tone("battery-caution",.4,[(0,.1,392,.55),(.13,.1,392,.5),(.26,.13,293.66,.55)],.06)
+    tone("device-added",.3,[(0,.12,523.25,.5),(.1,.18,783.99,.4)],.055)
+    tone("device-removed",.3,[(0,.12,783.99,.5),(.1,.18,523.25,.4)],.055)
+    tone("trash-empty",.4,[(0,.3,196,.5),(.05,.3,147,.4)],.055)
+    tone("audio-volume-change",.12,[(0,.1,660,.5)],.075)
     write("sounds/README.md", """# Optional TBA sound theme
 
-Six original synthesized PCM WAV cues: login, logout, instant message,
-completion, information, and warning. Each is 44.1 kHz, 16-bit stereo with
+Eighteen original synthesized PCM WAV cues: login, logout, instant message,
+completion, information, warning and error, and twelve short system events
+(bell, screen capture, camera shutter, power plug and unplug, battery low and
+caution, device added and removed, trash, volume change). Each is 44.1 kHz, 16-bit stereo with
 smooth attacks/releases and a deliberately quiet digital peak. System and
 speaker gain still determine the audible level.
 
@@ -792,7 +807,7 @@ def png_export(source: Path, output: Path, width: int):
 
 def xcursor(image_path: Path, output: Path, hotspot):
     from PIL import Image
-    sizes=[24,32,48]
+    sizes=[24,32,48,64]
     chunks=[]
     im=Image.open(image_path).convert("RGBA")
     for size in sizes:

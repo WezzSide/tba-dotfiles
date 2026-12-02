@@ -1,7 +1,9 @@
 # Optional TBA sound theme
 
-Six original synthesized PCM WAV cues: login, logout, instant message,
-completion, information, and warning. Each is 44.1 kHz, 16-bit stereo with
+Eighteen original synthesized PCM WAV cues: login, logout, instant message,
+completion, information, warning and error, and twelve short system events
+(bell, screen capture, camera shutter, power plug and unplug, battery low and
+caution, device added and removed, trash, volume change). Each is 44.1 kHz, 16-bit stereo with
 smooth attacks/releases and a deliberately quiet digital peak. System and
 speaker gain still determine the audible level.
 

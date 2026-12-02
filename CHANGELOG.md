@@ -1,0 +1,41 @@
+# Changelog
+
+All five packages (`tba-zorin-assets`, `tba-zorin-boot`, `tba-zorin-defaults`, `tba-os-desktop`,
+`tba-zorin-desktop`) share the version in `VERSION`. Releases are at
+<https://github.com/WezzSide/tba-releases/releases>.
+
+## 1.3.0~beta1 (2026-12-02)
+
+Not installed or boot-tested on any machine yet.
+
+- Void Black uses the TBA OS 2.0 tokens: canvas `#050608`, accent `#FF1744`, status `#43F05D`. This covers
+  the GTK, shell, icon and cursor themes, branding, boot artwork and wallpapers of that profile.
+- Void Black wallpapers and lock-screen artwork are rendered with a dithered gradient, which removes the
+  banding. They are about 5 MB each instead of 350 KB.
+- Icon themes inherit `ZorinGrey-Dark` before Adwaita.
+- The collection launcher uses the icon name `tba-zorin`.
+- The sound theme has 18 cues instead of 6: an error cue and eleven short system events are new.
+- Cursor files include a 64 px size for HiDPI displays.
+- The assets package ships `PACKAGES.md`, `COMPATIBILITY.md` and `IMAGE-PROMPTS.md`.
+- The boot package takes its colours, wordmark and login background from the source tree.
+- `tba doctor` runs the workstation check, which now covers dangling user-layer links, the backup timer
+  and the age of the last backup. `tba --version` prints the version.
+- Unchanged: the blue-grey neutrals in the GTK and shell stylesheets, which wait for a visual review, and
+  the Pulse boot splash and Pulse GRUB theme.
+
+## 1.2.1 (2026-12-02)
+
+First build from source. Published as a pre-release; not installed or boot-tested.
+
+- The collection source was recovered and is in `assets/collection`; `packaging/build-assets.sh` builds from it.
+- `tba-zorin-defaults` exists as a package, generated and checked against Zorin OS 18.1.
+- New metapackage `tba-zorin-desktop`.
+- `tba-zorin-boot` is generated against Zorin OS 18.1 and depends on `initramfs-tools | linux-initramfs-tool`.
+- `tba-os-desktop` no longer ships `docs/` or `assets/`.
+- `install.sh --check` fails when `~/tba-dotfiles` does not resolve to the repo.
+- `tba-backup` covers `~/Development/Projects/tba-os`, without VM and ISO images.
+
+## 1.2.0 (2026-11-19)
+
+`tba-os-desktop` 1.2.0 with `tba-zorin-assets` 1.1.0-1 and `tba-zorin-boot` 1.1.0-1 and 1.1.0-2, the last
+three as `dpkg-repack` copies of the installed packages.

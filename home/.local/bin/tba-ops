@@ -246,12 +246,23 @@ def cmd_posture(a):
               (sh("systemctl", "--failed", "--no-legend") + "\n" + sh("systemctl", "--user", "--failed", "--no-legend")).splitlines() if l.strip()]
     swaps = Path("/proc/swaps").read_text().splitlines()[1:] if Path("/proc/swaps").exists() else []
     dot = home / "tba-dotfiles"
+    uactive = lambda u: sh("systemctl", "--user", "is-active", u) == "active"
+    # every link of the user layer goes through ~/tba-dotfiles; a moved repo leaves them all dangling
+    dangling = sh("find", str(home), str(home / ".config"), str(home / ".local"), "-maxdepth", "6", "-xtype", "l",
+                  "-lname", "*tba-dotfiles*").splitlines()
+    stamp = Path(os.environ.get("XDG_STATE_HOME", home / ".local/state")) / "tba/backup.last"
+    age_h = (datetime.datetime.now().timestamp() - stamp.stat().st_mtime) / 3600 if stamp.exists() else None
     checks = [  # (critical, label, pass, fix)
         (1, "system disk encrypted (LUKS)", on_luks("/"), "reinstall with full-disk encryption"),
         (1, "ops root on encrypted volume", ROOT.is_dir() and on_luks(ROOT), "mount the data disk, then: tba-ops setup"),
         (1, "firewall active", active("ufw"), "sudo ufw enable"),
         (1, "no LUKS header backup left on the disk itself", not (home / "luks-header.img").exists(), "copy to 2 USB sticks, then sudo shred -u ~/luks-header.img"),
         (1, "backup tool installed (restic)", have("restic"), "sudo apt install restic; build 1.3 item G1"),
+        (1, "user-layer links resolve" + (f" ({len(dangling)} dangling)" if dangling else ""), dot.is_dir() and not dangling,
+         "ln -sfn <repo> ~/tba-dotfiles; see README, Location"),
+        (1, "daily backup timer active", uactive("tba-backup.timer"), "systemctl --user enable --now tba-backup.timer"),
+        (1, "last backup under 48 h old" + (f" ({age_h:.0f} h)" if age_h is not None else " (none recorded)"),
+         age_h is not None and age_h < 48, "tba-backup run; journalctl --user -u tba-backup"),
         (1, "dotfiles repo has a remote", bool(sh("git", "-C", str(dot), "remote")), "gh repo create --private --source ~/tba-dotfiles --push"),
         (0, "Secure Boot enabled", "enabled" in sh("mokutil", "--sb-state"), "enable in firmware after the header backup is off-disk"),
         (0, "TPM 2.0 present", Path("/sys/class/tpm/tpm0").exists(), "no TPM: use a FIDO2 key for LUKS instead"),

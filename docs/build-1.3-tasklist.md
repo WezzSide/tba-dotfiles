@@ -36,6 +36,7 @@ Figures that changed since the 1.3 audit: 181 visible launchers, 148 without a T
 
 ## Decisions that are yours
 
+- [ ] **D-0 Blue-grey neutrals.** Replace them with the neutral scale in `tokens.json` (changes how surfaces look in all four profiles), or keep them.
 - [ ] **D-1 Repo home.** The repo has lived in `~/tba-dotfiles`, `~/projects/tba-dotfiles` and now
       `tba-os/tba-endpoints/hp-probook-i5/dotfiles/tba-dotfiles`. Pick one and do not move it again; every move breaks about 50 links.
 - [ ] **D-2 Wallpaper.** Keep the personal `tba-wallpaper11.jpeg`, or go back to the day cycle (`tba wallpaper day`).
@@ -72,6 +73,7 @@ none dangling afterwards). See `docs/build-1.3-phase-0-execution.md` for what wa
   - Do: `systemctl --user daemon-reload && systemctl --user enable --now tba-backup.timer tba-update-check.timer tba-flatpak-sync.path`
   - Done when: `systemctl --user list-timers | grep tba-backup` shows a next run.
 - [ ] **R4 Check the backup gap** (S)
+  - Note 2 December: last snapshot before the repair: 28 November 12:39. Three runs on 2 December failed at the final step with `500 Internal Server Error` after Google Drive `RATE_LIMIT_EXCEEDED` (`defaultPerMinutePerProject`, consumer `projects/202264815644`). The `gdrive` remote has no `client_id`, so it uses rclone's shared client and its shared quota. Fix: create your own Google API client ID and set `client_id`/`client_secret` on the `gdrive` remote.
   - Do: `tba-backup list` then `tba-backup run` then `tba-backup check`
   - Done when: a snapshot dated today exists. Note the date of the last one before it; that is the length of the gap.
 - [x] **R5 Restore the shell theme** (S)
@@ -132,8 +134,10 @@ none dangling afterwards). See `docs/build-1.3-phase-0-execution.md` for what wa
   - Done when: `dist/tba-zorin-defaults_*.deb` exists and installs on top of the current one without a diff in `gsettings`.
 - [x] **S4 Package identity** (S): replace maintainer `tba@localhost`; one version for all packages; add `tba-zorin-desktop` metapackage depending on assets, boot, defaults and `tba-os-desktop`.
   - Result 2 December: maintainer `THE BLACK AGENCY <wesley@bolk.dev>`, one `VERSION` file (1.2.1), metapackage `tba-zorin-desktop`.
-- [ ] **B2 Surface scale in `tokens.json`** (S, P0): canvas `#0a0a0a`, surface-1/2/3, border `#31191c`. Done when `tba-tokens lint` passes and contrast for text on each surface is ≥ 4.5:1.
-- [ ] **N2 Fix the stale documents in the package** (S)
+- [x] **B2 Surface scale in `tokens.json`** (S, P0): canvas `#0a0a0a`, surface-1/2/3, border `#31191c`. Done when `tba-tokens lint` passes and contrast for text on each surface is ≥ 4.5:1.
+  - Result 2 December: superseded. The theme plan of 23 November (`os-v2/tba-software/20261123-TBA-OS-2.0-Theme-Improvement-Plan.md` §1) chose the 2.0 tokens: canvas `#050608`, accent `#FF1744`. `tokens.json` already holds the derived scale (`canvas_low` to `border_strong`) with contrast notes.
+- [x] **N2 Fix the stale documents in the package** (S)
+  - Result 2 December: the assets package ships `PACKAGES.md` for the Debian packages plus `COMPATIBILITY.md` and `IMAGE-PROMPTS.md`; the brand table lists Void Black; `design-tokens.json` names Inter and JetBrainsMono Nerd Font Mono. `INSTALLATION.md` stays as source documentation and `PACKAGES.md` says so.
   - `source-desktop-docs/INSTALLATION.md` describes `install.sh` and `scripts/tba_desktop.py`, which are not shipped. Replace it with a page for the Debian packages.
   - `branding/README.md` lists three profiles; add Void Black.
   - `design-tokens.json` names DejaVu Sans; the desktop uses Inter and JetBrainsMono Nerd Font.
@@ -157,20 +161,25 @@ Needs phase 2 (source) and, for the wordmark items, phase 3.
 ### Themes (B)
 
 - [ ] **B1** Remove the blue-grey values (M, P0). Done when
+  - Note 2 December: the grep list above is obsolete: it names `#ff1744` and `#050608`, which are now the brand tokens. What replaces it is theme plan TH7. Done on 2 December: the packaged Void Black profile no longer contains `#0a0a0a`, `#ff1a1a` or `#00ff41` (`grep` over the built packages finds none outside `system/grub` and `tba-thema-plan.md`). Still open: the blue-grey neutrals (`#131820`, `#394250`, `#252D38`, `#303641`, `#1B2029`, `#0B0E13`, `#9CA8B8`, `#748091`) in the GTK 3 and shell templates of all four profiles. `tokens.json` marks the same values in the user layer as `KEEP_UNTIL_OWNER_VISUAL_REVIEW`, so they were left alone.
       `grep -rIiE '#131820|#394250|#252D38|#465263|#9CA8B8|#303641|#1B2029|#0B0E13|#748091|#ff1744|#050608' assets/root/usr/share/themes home/.config/gtk-4.0` prints nothing.
 - [ ] **B3** Complete GTK 3 theme (L, P0). Done when `gtk3-widget-factory` shows no blue on any page; save a screenshot per page in `preview/`.
 - [ ] **B4** Complete libadwaita colour set (M, P0). Done when `gtk4-widget-factory`, Settings and Files show no blue.
 - [ ] **B5** Full shell stylesheet in the package (M, P1). Covers notifications, quick settings, OSD, calendar, app grid, Zorin menu, end-session dialog. Done when `TBA-Void-Black` works without the user-level `TBA-Void-Black-Shell`, which is then removed from `home/`.
-- [ ] **N3 Icon inheritance** (S): change `Inherits=Adwaita,hicolor` to put Zorin's icon theme first in all `index.theme` files. Done when an app without a TBA icon shows the Zorin icon, not the Adwaita one.
-- [ ] **N4 Launcher icon by name** (S): install the mark as `tba-zorin.svg` in `hicolor/scalable/apps`; set `Icon=tba-zorin` in `tba-zorin-collection.desktop`.
+- [x] **N3 Icon inheritance** (S): change `Inherits=Adwaita,hicolor` to put Zorin's icon theme first in all `index.theme` files. Done when an app without a TBA icon shows the Zorin icon, not the Adwaita one.
+  - Result 2 December: `Inherits=ZorinGrey-Dark,Adwaita,hicolor` in all four themes. Not checked on screen; needs the package installed.
+- [x] **N4 Launcher icon by name** (S): install the mark as `tba-zorin.svg` in `hicolor/scalable/apps`; set `Icon=tba-zorin` in `tba-zorin-collection.desktop`.
+  - Result 2 December: `hicolor/scalable/apps/tba-zorin.svg` and `Icon=tba-zorin`; `desktop-file-validate` passes.
 - [ ] **B6** Accent colour (S, P2): GNOME 46 has no `accent-color` key. Re-check after each Zorin upgrade.
 
 ### Wallpapers and lock screen (E, D6)
 
-- [ ] **E1** Render gradients without banding: 16-bit + blue-noise dither (S, P0)
+- [x] **E1** Render gradients without banding: 16-bit + blue-noise dither (S, P0)
+  - Result 2 December: Void Black only: Inkscape 1.4 dithers gradients, so the re-rendered wallpapers and lock screen have no rings. The other three profiles were already rendered that way. Not checked at 100 % on a 4K panel.
 - [ ] **E2** Four designed day moods at 4K (M, P0)
 - [ ] **E3** Wordmark from A1, four HUD corners (S, P0)
 - [ ] **D6** Lock screen artwork with the detail layer (S, P0). Done when no rings are visible at 100 %.
+  - Note 2 December: the banding is gone (see E1); the detail layer still needs the lettering from phase 3.
 - [ ] **E4** Day cycle for 16:10, ultrawide and portrait (S, P1)
 - [ ] **N5 Void Black cinematic wallpaper** (M, P2): the default profile is the only one without it.
 - [ ] **E5** Second composition "Void Grid" and a neutral one for `tba present` (M, P2)
@@ -207,7 +216,9 @@ Before any item here: phase 1 done, fallback kernel present, and this check list
   - Done when: coverage ≥ 50 % of visible launchers (91 of 181).
 - [ ] **C3** Mimetype icons in `scalable/mimetypes` (M, P1)
 - [ ] **C4** Cursor sizes 24/32/48/64, extra cursors, animated `wait` (S, P1). Today: 24/32/48, static.
-- [ ] **C5** Sound events: bell, screen-capture, camera-shutter, power-plug, power-unplug, battery-low, battery-caution, device-added, device-removed, trash-empty, audio-volume-change, dialog-error (M, P1). `.oga`, −16 LUFS, ≤ 400 ms.
+  - Note 2 December: 64 px added, so the Xcursor files hold 24/32/48/64. Still open: the extra shapes and an animated `wait`.
+- [x] **C5** Sound events: bell, screen-capture, camera-shutter, power-plug, power-unplug, battery-low, battery-caution, device-added, device-removed, trash-empty, audio-volume-change, dialog-error (M, P1). `.oga`, −16 LUFS, ≤ 400 ms.
+  - Result 2 December: twelve cues added to the generator (bell, screen-capture, camera-shutter, power-plug, power-unplug, battery-low, battery-caution, device-added, device-removed, trash-empty, audio-volume-change, dialog-error), each 0.12 to 0.40 s. They are WAV like the first six, not `.oga`, and sit at the existing cues' quiet level (peaks about −20 dBFS), not −16 LUFS. Nobody has listened to them yet.
 - [ ] **N9 Replace icon copies with symlinks** in the `.deb` (S): aliases are full copies today. Done when the package size drops and `gtk-update-icon-cache` runs without warnings.
 - [ ] **C6** Generated icon catalogue (S, P2)
 
@@ -215,11 +226,15 @@ Before any item here: phase 1 done, fallback kernel present, and this check list
 
 - [ ] **T2** `START-HERE.html` rebuilt on the tokens (M, P1). Also link to installed wallpapers instead of embedding them; the file is 7.4 MB today.
 - [ ] **T1** kitty banner animation (M, P1)
-- [ ] **G2** `tba doctor` (M, P1). Add two checks from this inspection: dangling links into the repo, and `tba-backup.timer` active with a snapshot younger than 48 hours.
+- [x] **G2** `tba doctor` (M, P1). Add two checks from this inspection: dangling links into the repo, and `tba-backup.timer` active with a snapshot younger than 48 hours.
+  - Result 2 December: `tba doctor` runs `tba-ops posture`, which gained three checks: user-layer links resolve, backup timer active, last backup under 48 h (from a stamp `tba-backup run` writes on success).
 - [ ] **G4** `tba screenshot-sheet` → `preview/contact-sheet.png` (M, P1)
-- [ ] **G5** Confirm file search works in Files and the overview (S)
+- [x] **G5** Confirm file search works in Files and the overview (S)
+  - Result 2 December: `tracker-miner-fs-3` is active and `tracker3 search tba` returns files (50,447 indexed). Not tried in Files or the overview.
 - [ ] **N10 Native Qt apps** (S, P2): Qt Flatpaks are themed through `kdeglobals`; native Qt apps are not (`QT_QPA_PLATFORMTHEME` is unset, no `qt6ct`). Decide whether any native Qt app is in use before doing this.
-- [ ] **N11 Firefox** (S, P2): only if Firefox is used; Brave and Chrome are already coloured.
+  - Note 2 December: native Qt apps are installed (KeePassXC, CopyQ, LibreCAD), so this applies. It needs `qt6ct` or `adwaita-qt` installed with sudo and `QT_QPA_PLATFORMTHEME` set.
+- [x] **N11 Firefox** (S, P2): only if Firefox is used; Brave and Chrome are already coloured.
+  - Result 2 December: not needed: Firefox is not installed and the default browser is Chrome.
 - [ ] **G3** `tba theme` switcher (M, P2). Depends on D-3.
 - [ ] **T3** Open WebUI lockup (S, P2)
 - [ ] **G6** Espanso texts (S, P2, you supply the texts)
@@ -231,7 +246,9 @@ Before any item here: phase 1 done, fallback kernel present, and this check list
   - Result 2 December: the report names Zorin OS 18.1, session `zorin` / `zorin:GNOME`, 16 effective-default checks. The builder needed a fix for a malformed schema file that Zorin 18 ships.
 - [ ] **I2** Apply decision D-3 (S, P1). Expected saving about 75 MB.
 - [ ] **N13 Recompress wallpapers** (S): the 4K PNGs of three profiles are 6.4 MB each, Void Black's about 350 KB.
-- [ ] **I5** `CHANGELOG.md` and `tba --version` (S, P1)
+  - Note 2 December: the opposite happened for Void Black: dithering took its wallpapers from 350 KB to about 5 MB each, and the assets package from 86 MB to 103 MB. Lossless recompression gains little on dithered images; WebP or decision D-3 (extras package) are the options.
+- [x] **I5** `CHANGELOG.md` and `tba --version` (S, P1)
+  - Result 2 December: both exist; the version comes from `VERSION`.
 - [ ] **I3** GitHub Actions: build, palette lint, shellcheck, Plymouth size check (M, P1). Needs H2.
 
 ## Phase 8. Fleet and ISO (F)

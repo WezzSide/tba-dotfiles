@@ -15,6 +15,7 @@ ${R}${B}tba${Z} ${D}· THE BLACK AGENCY toolkit${Z}
 
   ${T}tba banner${Z} ${D}[--compact]${Z}       show the terminal banner
   ${T}tba tools${Z}                      cheat sheet for the CLI tools
+  ${T}tba doctor${Z}                     workstation check: encryption, backup, links, failed units
   ${T}tba boot${Z} ${D}status${Z}                which boot screen is active
   ${T}tba boot${Z} ${D}pulse | classic${Z}       switch boot screen (animated / static) and rebuild initramfs
   ${T}tba boot${Z} ${D}preview [theme]${Z}       play a boot screen in a window for 15 s
@@ -207,6 +208,8 @@ webui() {
 
 case ${1:-help} in
     banner) shift; exec "$HOME/.local/bin/tba-banner" "$@" ;;
+    doctor) shift; exec "$HOME/.local/bin/tba-ops" posture "$@" ;;
+    version|--version) cat "$(dirname "$(readlink -f "$0")")/../../../VERSION" ;;
     tools) tools ;;
     boot)
         case ${2:-status} in

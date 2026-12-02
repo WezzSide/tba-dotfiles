@@ -25,7 +25,10 @@ case ${1:-run} in
                  "$HOME/Documents" "$HOME/projects" "$HOME/Development/Projects/tba-os" \
                  "$HOME/Pictures" "$HOME/Downloads" "$HOME/Desktop" \
                  "$HOME/.ssh" "$HOME/.config" "$HOME/.local/bin" "$HOME/.zshrc" "$HOME/.bashrc" "$HOME/.gitconfig"
-             restic forget --tag tba --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune ;;
+             restic forget --tag tba --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune
+             # read by `tba-ops posture`; only reached when the snapshot was saved
+             stamp=${XDG_STATE_HOME:-$HOME/.local/state}/tba/backup.last
+             mkdir -p "$(dirname "$stamp")" && touch "$stamp" ;;
     check)   need_remote; restic check ;;
     list)    need_remote; restic snapshots ;;
     restore) need_remote; restic restore "${2:?snapshot id or latest}" --target "${3:?target dir}" ;;
