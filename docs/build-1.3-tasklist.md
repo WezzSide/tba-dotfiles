@@ -1,0 +1,264 @@
+# TBA // OS build 1.3: task list
+
+Written 2026-12-02. This merges `docs/build-1.3-plan.md` (IDs A–I kept as they are) with the
+findings of the 2 December inspection of the ProBook (new IDs: `R` repair, `S` source, `N` new, `F` fleet).
+Scope: this ProBook, the other Zorin laptops, and an ISO.
+
+How to read a task: **Do** is what to run or make, **Done when** is the acceptance check, **Undo** is the way back.
+Effort: S (≤ 1 h), M (half a day), L (≥ 1 day). Commands are written for this machine and have not been run
+unless the status says so. Anything that touches the boot chain is marked **BOOT** and needs phase 1 finished first.
+
+```sh
+# used throughout
+REPO=/home/gebruiker/Development/Projects/tba-os/tba-endpoints/hp-probook-i5/dotfiles/tba-dotfiles
+OLD=/home/gebruiker/Development/Projects/tba-os/hp-probook-i5/dotfiles/tba-dotfiles
+```
+
+## Status of the 1.3 plan on 2 December
+
+| ID | 1.3 item | Status | Evidence |
+|---|---|---|---|
+| A7 | `tokens.json` + generator | Done | `tokens.json`, `tools/tba-tokens sync` exist |
+| B8 | Palette lint | Done | `tools/tba-tokens lint -q` exits 0; called by `install.sh` |
+| G1 | `tba backup` (restic) | Built, **not running** | Timer link is dangling, see R2 |
+| G5 | Tracker fix | Probably done | `tracker-miner-fs-3` is not failed; search not tested |
+| H1 | LUKS header off the disk | Done | `~/luks-header.img` is gone; copy on the Ventoy USB per the handoff. Second USB copy not confirmed |
+| H3 | Git author and signing | Partly | Author is `WezzCore`; first signed commit still open |
+| H4 | gitleaks hook | Reported done | Handoff of 23 November; not re-checked |
+| T4, T5 | tmux bar, MOTD | Reported done | Handoff of 23 November; not re-checked |
+| H2 | Private remote + release store | **Open** | `git remote -v` is empty |
+| H5 | Secure Boot + TPM2 | Partly | Secure Boot is now on; still `initramfs-tools`, no dracut |
+| B7 | Assets source in the repo | **Open** | `assets/` does not exist |
+| A1–A6 | Lettering | Open | `design/v2/` does not exist |
+| everything else | | Open | |
+
+Figures that changed since the 1.3 audit: 181 visible launchers, 148 without a TBA icon (coverage 18 %).
+
+## Decisions that are yours
+
+- [ ] **D-1 Repo home.** The repo has lived in `~/tba-dotfiles`, `~/projects/tba-dotfiles` and now
+      `tba-os/tba-endpoints/hp-probook-i5/dotfiles/tba-dotfiles`. Pick one and do not move it again; every move breaks about 50 links.
+- [ ] **D-2 Wallpaper.** Keep the personal `tba-wallpaper11.jpeg`, or go back to the day cycle (`tba wallpaper day`).
+- [ ] **D-3 Other profiles.** Follow I2 (move Blackout, Redline, Signal to `tba-zorin-extras`) or keep all four in the main package.
+- [ ] **D-4 Distribution.** GitHub Releases only (H2), or a signed APT repository as well (F2).
+- [ ] **D-5 ISO route.** Cubic (`docs/iso.md`, installs packages) or the offline pipeline in `hp-probook-i5/iso/` (data-only overlay, no packages).
+- [ ] **D-6 Zorin Pro licence.** Confirm every machine that gets a Pro-based ISO has its own Pro licence.
+
+---
+
+## Phase 0. Repair what broke on 1 December (do first, about 1 hour)
+
+The repo moved on 1 December. `~/tba-dotfiles` still points at the old path, so 47 links under `~/.config` and
+`~/.local` are dangling. Affected: `gtk-4.0/gtk.css`, `starship.toml`, `kitty.conf`, the `tba` command, the Void Black
+shell theme, and the user units for backup, update check and Flatpak sync.
+
+Status 2 December 18:15: R1 to R3 are done (45 links recorded in `~/.local/state/tba-repair/20261202/links-before.txt`,
+none dangling afterwards). See `docs/build-1.3-phase-0-execution.md` for what was run.
+
+- [x] **R1 Repoint the compat symlink** (S)
+  - Do: `ln -sfn "$REPO" ~/tba-dotfiles`
+  - Done when: `ls ~/tba-dotfiles/install.sh` works and `tba help` prints the command list.
+  - Undo: `ln -sfn "$OLD" ~/tba-dotfiles`
+- [x] **R2 Repair the links that hold the old absolute path** (S)
+  - Why: some links (`tba-backup.service`, `tba-backup.timer`, `restic/excludes`) point straight at `$OLD`, not through `~/tba-dotfiles`.
+  - Do:
+    ```sh
+    find ~/.config ~/.local -xtype l -lname "$OLD/*" -print0 |
+      while IFS= read -r -d '' l; do t=$(readlink "$l"); ln -sfn "$HOME/tba-dotfiles/${t#"$OLD"/}" "$l"; done
+    ```
+  - Do not use `install.sh` for this repair: it reloads `dconf/desktop.ini` and runs `tba wallpaper day`, which overwrites the current wallpaper and settings.
+  - Done when: `find ~ -maxdepth 1 -xtype l; find ~/.config ~/.local -xtype l -lname '*tba-dotfiles*'` prints nothing.
+- [x] **R3 Restart the user units** (S)
+  - Do: `systemctl --user daemon-reload && systemctl --user enable --now tba-backup.timer tba-update-check.timer tba-flatpak-sync.path`
+  - Done when: `systemctl --user list-timers | grep tba-backup` shows a next run.
+- [ ] **R4 Check the backup gap** (S)
+  - Do: `tba-backup list` then `tba-backup run` then `tba-backup check`
+  - Done when: a snapshot dated today exists. Note the date of the last one before it; that is the length of the gap.
+- [ ] **R5 Restore the shell theme** (S)
+  - Why: User Themes is set to `TBA-Redline`; the 1.3 audit recorded `TBA-Void-Black-Shell`.
+  - Do: `gsettings set org.gnome.shell.extensions.user-theme name 'TBA-Void-Black-Shell'`
+  - Done when: top bar and menu are black with red accents. If the change does not show at once, log out and in (Wayland cannot restart the shell in place).
+  - Undo: set the name back to `'TBA-Redline'`.
+- [ ] **R6 Apply decision D-2** (S): `tba wallpaper day`, or leave the wallpaper and add the JPEG to the repo under `home/.local/share/backgrounds/`.
+- [ ] **R7 Record the move** (S)
+  - Do: commit the untracked `home/tba-reboot-handoff.md`; add a "Location" section to `README.md` with decision D-1; add a check to `install.sh --check` that fails when `~/tba-dotfiles` does not resolve.
+  - Done when: `git status --short` is empty.
+- [ ] **R8 Refresh the package copy** (S, after R7): rebuild `tba-os-desktop` so `/usr/share/tba-os/dotfiles` matches the repo (see I1).
+
+## Phase 1. Safety (same day)
+
+- [ ] **H2 Private remote and release store** (S, P0)
+  - Do: `gh repo create tba-dotfiles --private --source "$REPO" --push`, then
+    `gh release create v1.2.0 "$REPO"/dist/*.deb --title "1.2.0 packages" --notes "dpkg-repack builds"`
+  - Done when: `git -C "$REPO" remote -v` shows the remote and the release lists four `.deb` files.
+- [ ] **N1 Keep the Zorin collection backup** (S)
+  - State: a verified archive of all three installed packages is at `dropbox:home/backups-tba-zorin/20261202/` (179 MB).
+  - Do: attach `tba-zorin-backup-20261202.tar.gz` to the same release, or record its location in `README.md`. It is the only copy of the `tba-zorin-defaults` files outside this disk.
+- [ ] **G1 Finish the backup task** (S, P0): after R4, run one restore test: `tba-backup restore` of a single file into `/tmp` and compare it.
+  - Done when: the restored file is identical (`cmp`).
+- [ ] **H1 Second copy of the LUKS header** (S): copy `/media/gebruiker/Ventoy/TBA-OS-Backup-20261123/luks-header/` to a second USB stick.
+  - Done when: `sha256sum` of the header image matches on both sticks.
+- [ ] **H3 First signed commit** (S): make the R7 commit signed. Done when `git log --show-signature -1` shows a good signature.
+
+## Phase 2. Foundation: get the source back
+
+- [ ] **S1 Search for the original collection** (S)
+  - Looked for: `TBA-Zorin-Desktop-1.1.0*`, `tba_desktop.py`, `build_design_assets.py`, `build_experience.py`, `IMAGE-PROMPTS.md`, `TBA-custom-assets.zip`.
+  - Already searched without a hit: `/home`, `/opt`, `/srv`, `/mnt`, and the contents of the local ZIP files.
+  - Still to search:
+    - [ ] Dropbox (a full listing was running on 2 December; result not in yet)
+    - [ ] `rclone lsf gdrive: -R --files-only --include '*TBA-Zorin*' --include '*tba_desktop.py'` and the same for `gdrive-bolky187:`, `gdrive-developer:`, `tba_cloud:`
+    - [ ] The Ventoy USB (`/media/gebruiker/Ventoy`), not mounted on 2 December
+    - [ ] The download in the chat or tool that generated the collection on 18 November
+    - [ ] The other laptops
+  - Done when: the ZIP is in `"$REPO"/assets/original/` with its SHA-256 noted, or every location is ticked and S2 starts.
+- [ ] **B7 / S2 Rebuild the assets source in the repo** (M, P0)
+  - Do, if S1 found nothing:
+    1. Unpack the backup: `tar -xzf tba-zorin-backup-20261202.tar.gz`
+    2. Copy `system/usr`, `system/boot`, `system/etc` into `"$REPO"/assets/root/`
+    3. Copy `dpkg-info/tba-zorin-*.{postinst,postrm,preinst}` into `"$REPO"/packaging/debian/<package>/`
+    4. Write `packaging/build-assets.sh`: one `dpkg-deb --build --root-owner-group` per package, control files generated from a shared `VERSION`
+    5. Add `assets/root/**/*.png` handling to `.gitattributes` (Git LFS) or keep wallpapers out of Git and in the release
+  - Done when: `packaging/build-assets.sh 1.1.0-3` produces three `.deb` files whose `dpkg-deb -c` listing equals `dpkg -L` of the installed packages, and `debsums`-style comparison against `dpkg-info/*.md5sums` shows no difference.
+- [ ] **S3 Rebuild `tba-zorin-defaults` as a package** (S): no `.deb` exists for it. Covered by step 4 above; check it separately.
+  - Done when: `dist/tba-zorin-defaults_*.deb` exists and installs on top of the current one without a diff in `gsettings`.
+- [ ] **S4 Package identity** (S): replace maintainer `tba@localhost`; one version for all packages; add `tba-zorin-desktop` metapackage depending on assets, boot, defaults and `tba-os-desktop`.
+- [ ] **B2 Surface scale in `tokens.json`** (S, P0): canvas `#0a0a0a`, surface-1/2/3, border `#31191c`. Done when `tba-tokens lint` passes and contrast for text on each surface is ≥ 4.5:1.
+- [ ] **N2 Fix the stale documents in the package** (S)
+  - `source-desktop-docs/INSTALLATION.md` describes `install.sh` and `scripts/tba_desktop.py`, which are not shipped. Replace it with a page for the Debian packages.
+  - `branding/README.md` lists three profiles; add Void Black.
+  - `design-tokens.json` names DejaVu Sans; the desktop uses Inter and JetBrainsMono Nerd Font.
+  - Done when: no shipped document refers to a file that is not in the package.
+
+## Phase 3. Lettering (A)
+
+Deliverables go to `design/v2/` as described in `docs/graphics-agent-brief.md` §8.
+
+- [ ] **A1** Primary logotype, `design/v2/logotype/primary.svg` + PNG @1x/@2x (L, P0)
+- [ ] **A2** Variants: compact, stacked, mono, outline (M, P0)
+- [ ] **A3** Pixel-hinted bitmaps at 16/24/32/48 px (M, P0). Done when stems sit on whole pixels at 100 % zoom.
+- [ ] **A6** Glyph set `fonts/TBA-Mono-Caps.otf` + OFL licence (L, P1). Needed by D4 and D3.
+- [ ] **A4** Micro-detail layer `primary-detail.svg` (S, P1)
+- [ ] **A5** Full-name lockup in the new lettering (M, P1)
+
+## Phase 4. Surfaces
+
+Needs phase 2 (source) and, for the wordmark items, phase 3.
+
+### Themes (B)
+
+- [ ] **B1** Remove the blue-grey values (M, P0). Done when
+      `grep -rIiE '#131820|#394250|#252D38|#465263|#9CA8B8|#303641|#1B2029|#0B0E13|#748091|#ff1744|#050608' assets/root/usr/share/themes home/.config/gtk-4.0` prints nothing.
+- [ ] **B3** Complete GTK 3 theme (L, P0). Done when `gtk3-widget-factory` shows no blue on any page; save a screenshot per page in `preview/`.
+- [ ] **B4** Complete libadwaita colour set (M, P0). Done when `gtk4-widget-factory`, Settings and Files show no blue.
+- [ ] **B5** Full shell stylesheet in the package (M, P1). Covers notifications, quick settings, OSD, calendar, app grid, Zorin menu, end-session dialog. Done when `TBA-Void-Black` works without the user-level `TBA-Void-Black-Shell`, which is then removed from `home/`.
+- [ ] **N3 Icon inheritance** (S): change `Inherits=Adwaita,hicolor` to put Zorin's icon theme first in all `index.theme` files. Done when an app without a TBA icon shows the Zorin icon, not the Adwaita one.
+- [ ] **N4 Launcher icon by name** (S): install the mark as `tba-zorin.svg` in `hicolor/scalable/apps`; set `Icon=tba-zorin` in `tba-zorin-collection.desktop`.
+- [ ] **B6** Accent colour (S, P2): GNOME 46 has no `accent-color` key. Re-check after each Zorin upgrade.
+
+### Wallpapers and lock screen (E, D6)
+
+- [ ] **E1** Render gradients without banding: 16-bit + blue-noise dither (S, P0)
+- [ ] **E2** Four designed day moods at 4K (M, P0)
+- [ ] **E3** Wordmark from A1, four HUD corners (S, P0)
+- [ ] **D6** Lock screen artwork with the detail layer (S, P0). Done when no rings are visible at 100 %.
+- [ ] **E4** Day cycle for 16:10, ultrawide and portrait (S, P1)
+- [ ] **N5 Void Black cinematic wallpaper** (M, P2): the default profile is the only one without it.
+- [ ] **E5** Second composition "Void Grid" and a neutral one for `tba present` (M, P2)
+
+### Boot chain and login (D) — BOOT
+
+Before any item here: phase 1 done, fallback kernel present, and this check list after every change:
+
+- [ ] LUKS passphrase prompt is readable and accepts input
+- [ ] Escape shows the boot messages
+- [ ] The recovery entry boots
+- [ ] GRUB menu visible for 5 seconds
+- [ ] `tba boot classic` still switches back
+
+- [ ] **N6 Make the boot stack owned** (S)
+  - State: two stacks exist on purpose (`tba boot pulse|classic`). `/boot/grub/tba-void-pulse` and `/etc/default/grub.d/95-tba-pulse.cfg` belong to no package; they come from `system/grub/install-theme.sh`.
+  - Do: ship both from `tba-os-desktop` (postinst runs `update-grub`), or document them in `README.md` as generated files.
+  - Done when: `dpkg -S /boot/grub/tba-void-pulse/theme.txt` names a package, or the README says why not.
+- [ ] **N7 Install `tba-zorin-boot` 1.1.0-2** (S): `sudo apt install "$REPO"/dist/tba-zorin-boot_1.1.0-2_all.deb`. Required before any dracut work (H5). Done when `dpkg -l tba-zorin-boot` shows `1.1.0-2` and the check list above passes after one reboot.
+- [ ] **D1** Plymouth text PNGs in the new lettering (M, P0). Same filenames, theme ≤ 2 MB.
+- [ ] **D2** Plymouth motion per the brief (M, P0). Done when `tba boot preview` runs smoothly.
+- [ ] **D4** GRUB: new background, HUD timeout scale, `.pf2` font from A6 (M, P0). `build-theme.py` v2, checked on a reboot.
+- [ ] **D5** GDM logo 400×72 + @2x, background with detail layer (S, P0)
+- [ ] **N8 Greeter cursor and icons** (S, P2): add a `[org.gnome.desktop.interface:GNOME-Greeter]` group to the defaults override, then `sudo glib-compile-schemas /usr/share/glib-2.0/schemas`. Done when the login screen shows the TBA cursor.
+- [ ] **D7** Classic `tba-void` with the new wordmark (S, P2)
+- [ ] **D3** Glyph renderer for live Plymouth text (M, P2)
+
+## Phase 5. Coverage (C)
+
+- [ ] **C2** About 45 symbolic icons for the top bar and quick settings (M, P0)
+- [ ] **C1** App icons, most used first (L, P0)
+  - Do: regenerate the gap list with the script from the 2 December inspection (visible `.desktop` files against `scalable/apps`), sort by dash and menu favourites, then the 43 Flatpak apps.
+  - Done when: coverage ≥ 50 % of visible launchers (91 of 181).
+- [ ] **C3** Mimetype icons in `scalable/mimetypes` (M, P1)
+- [ ] **C4** Cursor sizes 24/32/48/64, extra cursors, animated `wait` (S, P1). Today: 24/32/48, static.
+- [ ] **C5** Sound events: bell, screen-capture, camera-shutter, power-plug, power-unplug, battery-low, battery-caution, device-added, device-removed, trash-empty, audio-volume-change, dialog-error (M, P1). `.oga`, −16 LUFS, ≤ 400 ms.
+- [ ] **N9 Replace icon copies with symlinks** in the `.deb` (S): aliases are full copies today. Done when the package size drops and `gtk-update-icon-cache` runs without warnings.
+- [ ] **C6** Generated icon catalogue (S, P2)
+
+## Phase 6. Terminal, web and helper (T, G)
+
+- [ ] **T2** `START-HERE.html` rebuilt on the tokens (M, P1). Also link to installed wallpapers instead of embedding them; the file is 7.4 MB today.
+- [ ] **T1** kitty banner animation (M, P1)
+- [ ] **G2** `tba doctor` (M, P1). Add two checks from this inspection: dangling links into the repo, and `tba-backup.timer` active with a snapshot younger than 48 hours.
+- [ ] **G4** `tba screenshot-sheet` → `preview/contact-sheet.png` (M, P1)
+- [ ] **G5** Confirm file search works in Files and the overview (S)
+- [ ] **N10 Native Qt apps** (S, P2): Qt Flatpaks are themed through `kdeglobals`; native Qt apps are not (`QT_QPA_PLATFORMTHEME` is unset, no `qt6ct`). Decide whether any native Qt app is in use before doing this.
+- [ ] **N11 Firefox** (S, P2): only if Firefox is used; Brave and Chrome are already coloured.
+- [ ] **G3** `tba theme` switcher (M, P2). Depends on D-3.
+- [ ] **T3** Open WebUI lockup (S, P2)
+- [ ] **G6** Espanso texts (S, P2, you supply the texts)
+
+## Phase 7. Packaging and QA (I)
+
+- [ ] **I1** `tba-zorin-*` 1.3.0 and `tba-os-desktop` 1.3.0 built from the repo (M, P0). Done when `apt install ./dist/*.deb` works on a clean Zorin 18.1 VM.
+- [ ] **N12 Rebuild the defaults against Zorin 18.1** (S): `build-report.json` records a Zorin 17.3 image. Done when the new report names 18.1 and lists the same session names.
+- [ ] **I2** Apply decision D-3 (S, P1). Expected saving about 75 MB.
+- [ ] **N13 Recompress wallpapers** (S): the 4K PNGs of three profiles are 6.4 MB each, Void Black's about 350 KB.
+- [ ] **I5** `CHANGELOG.md` and `tba --version` (S, P1)
+- [ ] **I3** GitHub Actions: build, palette lint, shellcheck, Plymouth size check (M, P1). Needs H2.
+
+## Phase 8. Fleet and ISO (F)
+
+- [ ] **F1 Eligibility per laptop** (S)
+  - Known from `tba-endpoints/`: ProBook 440 G7 reports Zorin OS 18.1 Pro. ZBook Fury runs Windows. EliteBook Folio, ProBook 450, ProBook 640 G3, ZenBook: OS not confirmed.
+  - Do: for each, record OS version, GNOME version, disk encryption and Secure Boot state in its endpoint folder.
+  - Done when: each laptop is marked "target", "not Zorin" or "unknown".
+- [ ] **F2 Distribution channel** (S to M, decision D-4)
+  - Releases only: `tba update` downloads the latest release assets and runs `apt install`.
+  - APT repository: `reprepro` with a signing key, served from a host you already run; laptops get a `.sources` file.
+  - Done when: a second laptop upgrades from 1.2 to 1.3 with one command.
+- [ ] **F3 Per-machine runbook** (S to write, about 1 hour per laptop)
+  1. `tba-backup run` or an equivalent backup; LUKS header copy off the machine
+  2. `dconf dump / > ~/dconf-voor-tba.ini`
+  3. `sudo apt install ./tba-zorin-desktop_*.deb` (pulls the rest)
+  4. `~/tba-dotfiles/install.sh --check`, read it, then `install.sh`
+  5. Reboot; run the BOOT check list from phase 4
+  6. Log in; walk the checklist in `home/tba-thema-plan.md` §6
+  - Undo: `dconf load / < ~/dconf-voor-tba.ini`, `sudo apt remove 'tba-zorin-*' tba-os-desktop`
+- [ ] **N14 dconf locks for managed laptops** (S, P2, optional): `/etc/dconf/db/local.d/` with a lock on `color-scheme` only. Not on your own machine.
+- [ ] **F4 ISO** (L, decision D-5 and D-6)
+  - Cubic route: follow `docs/iso.md` with the 1.3.0 packages; add the installer slide here (`welcome.html` from `tba-zorin-boot`; it is absent on the installed system because ubiquity is not installed).
+  - Pipeline route: `hp-probook-i5/iso/…/build-tba-iso.sh` accepts only data files under `etc/tba-os/`, `usr/share/tba-os/` and `usr/share/backgrounds/tba-os/`. It cannot install the packages, so it needs a first-boot installer or an extension of the overlay rules.
+- [ ] **I4** Test the ISO in a VM (L, P2). Done when: boot, install, reboot, login and banner work without manual steps, with Secure Boot on and with disk encryption chosen in the installer.
+
+## Phase 9. Security (H) — BOOT
+
+- [ ] **H5 Reconcile the dracut and TPM plan** (L, P2)
+  - State: the handoff of 23 November planned dracut first and Secure Boot after. Secure Boot is on now, dracut is not installed, and `initramfs-tools` is still in use.
+  - Do: `sudo cryptsetup luksDump /dev/nvme0n1p3 | grep -A3 -i token` to see whether a TPM keyslot exists; then follow `system/dracut/README.md`. N7 comes first.
+  - After any keyslot change: a fresh LUKS header copy to both USB sticks.
+- [ ] **H6** Your actions: log in to `codex`, `gemini`, `aider`; confirm the Krita and OBS themes; walk checklist §5/§6.
+
+---
+
+## Not merged here
+
+These exist under `tba-endpoints/hp-probook-i5/` and were not read in full for this list:
+`os-v2/tba-software/20261123-TBA-OS-2.0-Theme-Improvement-Plan.md`, `os-v3/` (v3 start pack), `launcher/`, `native/`, and
+`docs/build-2.0-ops-plan.md`. Check them for overlap before starting phases 4 to 6.

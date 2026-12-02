@@ -16,6 +16,16 @@ For a whole team, build an ISO: [docs/iso.md](docs/iso.md).
 
 `./install.sh --check` shows what would change. Running it again is safe: it only fixes what's missing.
 
+## Location
+
+The repo lives at `~/Development/Projects/tba-os/tba-endpoints/hp-probook-i5/dotfiles/tba-dotfiles`.
+`~/tba-dotfiles` and `~/Development/Projects/tba-dotfiles` are symlinks to it, and every link under `$HOME`
+goes through `~/tba-dotfiles`. The final home is still open (decision D-1 in `docs/build-1.3-tasklist.md`).
+
+After a move, repoint the two symlinks with `ln -sfn <new path>`. `./install.sh --check` fails while
+`~/tba-dotfiles` does not resolve to the repo. Do not run `install.sh` without `--check` as a repair: it
+reloads the desktop settings and resets the wallpaper.
+
 ## Layout
 
 | Path | What |

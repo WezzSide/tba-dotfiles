@@ -18,3 +18,5 @@
 .config/Slack
 .config/sublime-text/Cache
 .config/restic/password
+Development/Projects/tba-os/tba-sentinel/vm
+Development/Projects/tba-os/**/*.iso

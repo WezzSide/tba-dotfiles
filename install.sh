@@ -14,6 +14,15 @@ say() { printf '%s›%s %s\n' "$R" "$Z" "$*"; }
 ok() { printf '%s✔%s %s\n' "$G" "$Z" "$*"; }
 run() { if ((CHECK)); then printf '%s  would: %s%s\n' "$D" "$*" "$Z"; else "$@"; fi; }
 
+# Every link goes through ~/tba-dotfiles, so a moved repo breaks all of them at once.
+COMPAT=$HOME/tba-dotfiles REAL=$(readlink -f "$REPO")
+if [[ $(readlink -f "$COMPAT" 2>/dev/null) != "$REAL" ]]; then
+    say "~/tba-dotfiles does not resolve to $REAL"
+    ((CHECK)) && exit 1
+    if [[ -e $COMPAT && ! -L $COMPAT ]]; then say "~/tba-dotfiles is a real directory; move it away first"; exit 1; fi
+    ln -sfn "$REAL" "$COMPAT"; ok "~/tba-dotfiles repointed"
+fi
+
 say "palette (tokens.json)"
 if ! "$REPO/tools/tba-tokens" lint -q; then
     ((CHECK)) && exit 1
@@ -27,7 +36,7 @@ say "linking files"
 changed=0
 while IFS= read -r -d '' src; do
     rel=${src#"$REPO/home/"} dst=$HOME/$rel
-    [[ -L $dst && $(readlink -f "$dst") == "$src" ]] && continue
+    [[ -L $dst && $(readlink -f "$dst") == "$(readlink -f "$src")" ]] && continue
     run mkdir -p "$(dirname "$dst")"
     if [[ -e $dst || -L $dst ]]; then
         if cmp -s "$src" "$dst"; then run rm -f "$dst"

@@ -22,7 +22,8 @@ case ${1:-run} in
     init)    need_remote; restic init ;;
     run)     need_remote
              restic backup --one-file-system --exclude-file="$CONF/excludes" --tag tba \
-                 "$HOME/Documents" "$HOME/projects" "$HOME/Pictures" "$HOME/Downloads" "$HOME/Desktop" \
+                 "$HOME/Documents" "$HOME/projects" "$HOME/Development/Projects/tba-os" \
+                 "$HOME/Pictures" "$HOME/Downloads" "$HOME/Desktop" \
                  "$HOME/.ssh" "$HOME/.config" "$HOME/.local/bin" "$HOME/.zshrc" "$HOME/.bashrc" "$HOME/.gitconfig"
              restic forget --tag tba --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune ;;
     check)   need_remote; restic check ;;
