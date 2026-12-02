@@ -1,0 +1,63 @@
+
+=== base
+Ubuntu 24.04.5 LTS
+
+=== 1 assets + defaults
+rc=0
+Setting up gsettings-desktop-schemas (46.1-0ubuntu1) ...
+Setting up tba-zorin-defaults (1.3.0~beta3) ...
+Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+tba-zorin-assets 1.3.0~beta3
+tba-zorin-defaults 1.3.0~beta3
+XDG_CURRENT_DESKTOP=zorin gtk-theme='TBA-Void-Black'
+XDG_CURRENT_DESKTOP=GNOME gtk-theme='Adwaita'
+'file:///usr/share/backgrounds/tba/void-black-vector-4k.png'
+default wallpaper file exists
+72
+18
+/usr/share/icons/hicolor/scalable/apps/tba-zorin.svg
+
+=== 2 boot
+rc=0
+update-alternatives: warning: skip creation of /usr/share/man/man1/mt.1.gz because associated file /usr/share/man/man1/mt-gnu.1.gz (of link group mt) doesn't exist
+update-rc.d: warning: start and stop actions are no longer supported; falling back to defaults
+update-rc.d: warning: start and stop actions are no longer supported; falling back to defaults
+update-rc.d: warning: start and stop actions are no longer supported; falling back to defaults
+update-alternatives: warning: skip creation of /usr/share/man/man1/x-session-manager.1.gz because associated file /usr/share/man/man1/gnome-session.1.gz (of link group x-session-manager) doesn't exist
+default.plymouth - auto mode
+  link best version is /usr/share/plymouth/themes/tba-void/tba-void.plymouth
+  link currently points to /usr/share/plymouth/themes/tba-void/tba-void.plymouth
+gdm-theme.gresource - auto mode
+  link best version is /usr/share/gnome-shell/theme/TBA-Void-Black/gnome-shell-theme.gresource
+  link currently points to /usr/share/gnome-shell/theme/TBA-Void-Black/gnome-shell-theme.gresource
+27
+diversion of /usr/share/ubiquity-slideshow/slides/welcome.html to /usr/share/ubiquity-slideshow/slides/welcome.html.distrib by tba-zorin-boot
+
+=== 3 user layer + metapackage
+rc=0
+update-alternatives: warning: skip creation of /usr/share/man/man1/x-terminal-emulator.1.gz because associated file /usr/share/man/man1/kitty.1.gz (of link group x-terminal-emulator) doesn't exist
+tba-os-desktop: GRUB theme not applied
+5
+default.plymouth - manual mode
+  link best version is /usr/share/plymouth/themes/tba-void/tba-void.plymouth
+  link currently points to /usr/share/plymouth/themes/tba-void-pulse/tba-void-pulse.plymouth
+/etc/xdg/autostart/tba-os-setup.desktop
+/usr/bin/tba-os-setup
+ls: cannot access '/boot/grub/tba-void-pulse': No such file or directory
+ls: cannot access '/etc/default/grub.d/95-tba-pulse.cfg': No such file or directory
+audit rc=0
+
+=== 4 remove everything
+rc=0
+update-alternatives: warning: alternative /usr/share/plymouth/themes/tba-void/tba-void.plymouth (part of link group default.plymouth) doesn't exist; removing from list of alternatives
+update-alternatives: warning: /etc/alternatives/default.plymouth is dangling; it will be updated with best choice
+update-alternatives: warning: alternative /usr/share/gnome-shell/theme/TBA-Void-Black/gnome-shell-theme.gresource (part of link group gdm-theme.gresource) doesn't exist; removing from list of alternatives
+update-alternatives: warning: /etc/alternatives/gdm-theme.gresource is dangling; it will be updated with best choice
+rc tba-os-desktop
+rc tba-zorin-boot
+rc tba-zorin-defaults
+default.plymouth - auto mode
+  link best version is /usr/share/plymouth/themes/bgrt/bgrt.plymouth
+0
+'Adwaita'
+=== done

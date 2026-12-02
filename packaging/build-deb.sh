@@ -10,8 +10,9 @@ B=$(mktemp -d); trap 'rm -rf "$B"' EXIT
 P=$B/tba-os-desktop
 
 mkdir -p "$P/DEBIAN" "$P/usr/share/tba-os" "$P/usr/bin" "$P/etc/xdg/autostart" "$P/usr/share/plymouth/themes"
-# assets/ is the source of the tba-zorin packages; docs/ holds this machine's plans and handoffs. Neither is user layer.
-rsync -a --exclude .git --exclude dist --exclude packaging --exclude assets \
+# assets/ is the source of the tba-zorin packages, design/ and preview/ are artwork in progress, and docs/
+# holds this machine's plans and handoffs. None of it is user layer.
+rsync -a --exclude .git --exclude dist --exclude packaging --exclude assets --exclude design --exclude preview \
     --include docs/iso.md --exclude 'docs/*' "$REPO/" "$P/usr/share/tba-os/dotfiles/"
 cp -a "$REPO/system/plymouth/tba-void-pulse" "$P/usr/share/plymouth/themes/"
 
