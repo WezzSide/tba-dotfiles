@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Runs INSIDE Cubic's chroot terminal (step "Customize"). Turns a stock Zorin OS 18 ISO into TBA // OS.
-# Before running: copy dist/*.deb and this script into the chroot (drag them onto Cubic's terminal,
-# they land in the current directory), then: bash iso-chroot.sh
+# Runs INSIDE the chroot of an unpacked Zorin OS 18 ISO and turns it into TBA // OS.
+# packaging/build-iso.sh copies it there with the five packages and runs it. In Cubic's chroot terminal
+# (step "Customize"): drag dist/*.deb and this script onto the window, then: bash iso-chroot.sh
 set -euo pipefail
 cd "$(dirname "$0")"
 export DEBIAN_FRONTEND=noninteractive
 
 apt-get update
-apt-get install -y ./tba-zorin-assets_*.deb ./tba-zorin-boot_*.deb ./tba-os-desktop_*.deb
+apt-get install -y ./tba-zorin-assets_*.deb ./tba-zorin-boot_*.deb ./tba-zorin-defaults_*.deb ./tba-os-desktop_*.deb ./tba-zorin-desktop_*.deb
 apt-get install -y systemd-zram-generator ufw
 ufw --force enable >/dev/null 2>&1 || sed -i 's/^ENABLED=no/ENABLED=yes/' /etc/ufw/ufw.conf
 
@@ -19,4 +19,4 @@ dconf update
 
 apt-get clean
 rm -f ./*.deb
-echo "✔ TBA // OS layer is in the image. Continue in Cubic (kernel → compression → generate)."
+echo "✔ TBA // OS layer is in the image."

@@ -303,7 +303,9 @@ Before any item here: phase 1 done, fallback kernel present, and this check list
 - [ ] **F4 ISO** (L, decision D-5 and D-6)
   - Cubic route: follow `docs/iso.md` with the 1.3.0 packages; add the installer slide here (`welcome.html` from `tba-zorin-boot`; it is absent on the installed system because ubiquity is not installed).
   - Pipeline route: `hp-probook-i5/iso/…/build-tba-iso.sh` accepts only data files under `etc/tba-os/`, `usr/share/tba-os/` and `usr/share/backgrounds/tba-os/`. It cannot install the packages, so it needs a first-boot installer or an extension of the overlay rules.
+  - Note 3 December: built without Cubic by `packaging/build-iso.sh` from the Zorin 18.1 Core ISO (so D-6 does not apply to it): `~/.local/share/tba-iso/TBA-OS-1.3.0-beta9-zorin18.1-amd64.iso`. See `docs/iso.md`.
 - [ ] **I4** Test the ISO in a VM (L, P2). Done when: boot, install, reboot, login and banner work without manual steps, with Secure Boot on and with disk encryption chosen in the installer.
+  - Note 3 December: boot with Secure Boot, install with encryption, reboot, passphrase prompt, login and first-login setup pass in a VM (`docs/evidence/20261203-iso-1.3.0-beta9/README.md`). Not started through Ventoy and not on real hardware, so this stays open.
 
 ## Phase 9. Security (H) — BOOT
 

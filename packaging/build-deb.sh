@@ -25,6 +25,8 @@ cat > "$P/usr/bin/tba-os-setup" <<'SH'
 # Applies the TBA // OS user layer to the current account. --first-login runs it only once.
 marker="${XDG_STATE_HOME:-$HOME/.local/state}/tba/os-setup.done"
 [ "${1:-}" = --first-login ] && [ -e "$marker" ] && exit 0
+# not in the live session of an installer ISO: it would download tools into RAM before the install
+[ "${1:-}" = --first-login ] && [ -d /cdrom/casper ] && exit 0
 # links point into a per-user copy, so the user can still edit and commit their own dotfiles
 [ -d "$HOME/tba-dotfiles" ] || cp -a /usr/share/tba-os/dotfiles "$HOME/tba-dotfiles"
 "$HOME/tba-dotfiles/install.sh" && mkdir -p "$(dirname "$marker")" && touch "$marker"
