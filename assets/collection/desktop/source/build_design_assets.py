@@ -742,6 +742,8 @@ text > selection:focus-within, entry > text > selection:focus-within, selection:
 textview > text > selection:focus-within { background-color: __ACCENT__; color: #050608; }
 entry:disabled, spinbutton:disabled, button:disabled { background-color: #13171D; border-color: #252C35; color: #748091; }
 row:selected, listview > row:selected, columnview row:selected, treeview.view:selected { background-color: __SOFT__; color: #E5E7EB; }
+/* Files' icon grid took its selection from Default-dark (#15539e). */
+gridview > child:selected, flowbox > flowboxchild:selected, iconview:selected { background-color: __SOFT__; color: #E5E7EB; }
 calendar { background-color: #0B0E13; color: #E5E7EB; }
 calendar > grid > label.day-number:selected { background-color: __ACCENT__; color: #050608; }
 link, button.link, button.link > label, *:link { color: __ACCENT__; }

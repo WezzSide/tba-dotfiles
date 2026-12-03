@@ -1,0 +1,3 @@
+Setting up tba-os-desktop (1.3.0~beta9)…
+/boot/initrd.img-6.17.0-20-generic: 2 echo scripts, 52 pulse files
+/boot/initrd.img-7.0.0-44-generic: 2 echo scripts, 52 pulse files

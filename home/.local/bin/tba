@@ -51,7 +51,7 @@ boot_status() {
     # listing an initramfs takes up to a minute, so the answer is kept until the image changes
     local name img key cache=${XDG_CACHE_HOME:-$HOME/.cache}/tba/boot-status found other
     name=$(basename "$cur" .plymouth); img=/boot/initrd.img-$(uname -r)
-    key="$name $(stat -c '%s %Y' "$img" 2>/dev/null)"
+    key="$name $(stat -c '%s %Y' "$img" 2>/dev/null || true)"
     if [[ -r $cache && $(head -1 "$cache") == "$key" ]]; then
         found=$(sed -n 2p "$cache")
     else
@@ -59,7 +59,7 @@ boot_status() {
         # grep stops at the first hit; with pipefail the pipeline then reports lsinitramfs's SIGPIPE, hence || true
         found=$(lsinitramfs "$img" 2>/dev/null | grep -c -m1 "themes/$name/" || true)
         [[ $found == 1 ]] && found=yes || found=no
-        mkdir -p "$(dirname "$cache")" && printf '%s\n%s\n' "$key" "$found" > "$cache"
+        { mkdir -p "$(dirname "$cache")" && printf '%s\n%s\n' "$key" "$found" > "$cache"; } 2>/dev/null || true
     fi
     [[ $found == yes ]] && ok "initramfs of the running kernel $(uname -r) contains it" \
         || say "${R}initramfs does not match yet; run: tba boot $(echo "$name" | sed 's/tba-void-//;s/tba-void/classic/')${Z}"

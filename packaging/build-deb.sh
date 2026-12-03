@@ -64,7 +64,9 @@ if [ "$1" = configure ]; then
     update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth "$T" 150
     update-alternatives --set default.plymouth "$T"
     /usr/share/tba-os/dotfiles/system/grub/install-theme.sh >/dev/null 2>&1 || echo "tba-os-desktop: GRUB theme not applied" >&2
-    update-initramfs -u >/dev/null 2>&1 || true
+    # every kernel, not only the newest: an older image that has the Pulse splash without the console-echo
+    # script would still show the passphrase after Escape
+    update-initramfs -u -k all >/dev/null 2>&1 || echo "tba-os-desktop: initramfs not rebuilt for every kernel; run: sudo update-initramfs -u -k all" >&2
 fi
 PI
 cat > "$P/DEBIAN/prerm" <<'PR'
@@ -81,7 +83,7 @@ set -e
 if [ "$1" = remove ] || [ "$1" = purge ]; then
     rm -rf /boot/grub/tba-void-pulse
     command -v update-grub >/dev/null && update-grub >/dev/null 2>&1 || true
-    update-initramfs -u >/dev/null 2>&1 || true
+    update-initramfs -u -k all >/dev/null 2>&1 || true
 fi
 PO
 chmod 755 "$P/DEBIAN/postinst" "$P/DEBIAN/prerm" "$P/DEBIAN/postrm"
