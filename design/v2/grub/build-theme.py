@@ -110,7 +110,7 @@ terminal-border: "0"
     align = "left"
     color = "{_C["non_text"]}"
     font = "TBA Caps Bold 14"
-    text = "› @TIMEOUT_NOTIFICATION_MIDDLE@"
+    text = "AUTOBOOT IN %d S"
 }}
 
 + label {{

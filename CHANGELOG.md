@@ -4,6 +4,21 @@ All five packages (`tba-zorin-assets`, `tba-zorin-boot`, `tba-zorin-defaults`, `
 `tba-zorin-desktop`) share the version in `VERSION`. Releases are at
 <https://github.com/WezzSide/tba-releases/releases>.
 
+## 1.3.0~beta9 (2026-12-03)
+
+Tested in the Zorin 18.1 VM (`docs/evidence/20261203-vm-zorin181-1.3.0-beta9/`); not installed on any machine.
+
+- Security: Escape at the Pulse passphrase prompt no longer shows what is typed. `tba-os-desktop` installs
+  an initramfs script that turns console echo off before Plymouth starts and back on for the rescue shell.
+  The installed 1.2.0 package on the ProBook still has the leak until this version is installed there.
+- GRUB Pulse theme: the countdown reads `AUTOBOOT IN n S` instead of a literal placeholder, and the key
+  legend uses plain letters instead of glyphs the font lacks.
+- `tba boot status` remembers its answer until the initramfs changes (it took up to a minute every time),
+  names the kernel it checked and says that other kernels were not checked.
+- The day-cycle wallpapers are written about twenty times faster (163 s to 8 s for the 4K set), about 10 %
+  larger. This was the slow part of the first login.
+- Removal of all five packages was tested in the VM: stock splash, GRUB and login screen return.
+
 ## 1.3.0~beta8 (2026-12-02)
 
 Not installed or boot-tested on any machine yet.

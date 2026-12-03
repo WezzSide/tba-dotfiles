@@ -37,7 +37,8 @@ moods = {
     "dusk": red_boost(ImageEnhance.Brightness(base).enhance(1.05), 1.2),
 }
 for name, im in moods.items():
-    im.save(out / f"{name}.png", optimize=True)
+    # level 9 (optimize) took two CPU minutes for four 4K images at first login and saved about 10 %
+    im.save(out / f"{name}.png", compress_level=4)
 
 # (mood, static seconds, then cross-fade seconds into the next mood); starts at 00:00, sums to 24 h
 plan = [("night", 6, 1), ("dawn", 2, 1), ("day", 7, 1), ("dusk", 3, 1), ("night", 2, 0)]

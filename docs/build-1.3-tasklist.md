@@ -74,6 +74,7 @@ none dangling afterwards). See `docs/build-1.3-phase-0-execution.md` for what wa
   - Done when: `systemctl --user list-timers | grep tba-backup` shows a next run.
 - [ ] **R4 Check the backup gap** (S)
   - Note 2 December: last snapshot before the repair: 28 November 12:39. Three runs on 2 December failed at the final step with `500 Internal Server Error` after Google Drive `RATE_LIMIT_EXCEEDED` (`defaultPerMinutePerProject`, consumer `projects/202264815644`). The `gdrive` remote has no `client_id`, so it uses rclone's shared client and its shared quota. Fix: create your own Google API client ID and set `client_id`/`client_secret` on the `gdrive` remote.
+  - Note 3 December: a fourth run failed the same way (14 `rateLimitExceeded` replies, then `500` on saving the snapshot). Waiting does not help; the `gdrive` remote needs its own client ID.
   - Do: `tba-backup list` then `tba-backup run` then `tba-backup check`
   - Done when: a snapshot dated today exists. Note the date of the last one before it; that is the length of the gap.
 - [x] **R5 Restore the shell theme** (S)
@@ -268,6 +269,7 @@ Before any item here: phase 1 done, fallback kernel present, and this check list
 - [ ] **I1** `tba-zorin-*` 1.3.0 and `tba-os-desktop` 1.3.0 built from the repo (M, P0). Done when `apt install ./dist/*.deb` works on a clean Zorin 18.1 VM.
   - Note 2 December: built as `1.3.0~beta1`. `packaging/test-install.sh` installs and removes all five in a clean Ubuntu 24.04 container without errors (`docs/evidence/20261202-container-install-1.3.0-beta1.log`). A Zorin 18.1 VM and a real boot are still open, so this stays unticked.
   - Note 3 December (beta8): installed on a clean Zorin 18.1 VM with Secure Boot and LUKS (`tools/vm-test/`). Install, GRUB, the passphrase prompt, login, first-login setup, recovery and the fallback kernel work. Eight findings, the first being that Escape at the Pulse passphrase prompt shows the passphrase in clear text; see `docs/evidence/20261203-vm-zorin181-1.3.0-beta8/README.md`. Unticked until those are judged and removal and the upgrade path are tested.
+  - Note 3 December (beta9): findings 1, 2, 5 and 6 are fixed and re-tested in the VM, and removal of all five packages was tested (`docs/evidence/20261203-vm-zorin181-1.3.0-beta9/README.md`). Open: findings 3, 4, 7 (now reported by `tba boot status`, not changed) and 8, a first login on beta 9, and the upgrade from the installed 1.1.0-1/1.2.0 packages. beta 9 is built in `dist/` but not published as a release. Until it is installed on the ProBook, Escape at the passphrase prompt there still shows what is typed.
 - [x] **N12 Rebuild the defaults against Zorin 18.1** (S): `build-report.json` records a Zorin 17.3 image. Done when the new report names 18.1 and lists the same session names.
   - Result 2 December: the report names Zorin OS 18.1, session `zorin` / `zorin:GNOME`, 16 effective-default checks. The builder needed a fix for a malformed schema file that Zorin 18 ships.
 - [ ] **I2** Apply decision D-3 (S, P1). Expected saving about 75 MB.

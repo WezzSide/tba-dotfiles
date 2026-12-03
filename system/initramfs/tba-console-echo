@@ -1,0 +1,16 @@
+#!/bin/sh
+# TBA // OS: keeps the disk passphrase off the screen.
+# Plymouth 24 with a script theme (tba-void-pulse) hands the keyboard back to the console when Escape
+# switches to the text view at the passphrase prompt, and the console then echoes what is typed
+# (docs/evidence/20261203-vm-zorin181-1.3.0-beta8, finding 1). Installed twice by tba-os-desktop:
+#   scripts/init-top/  turns console echo off before plymouthd starts
+#   scripts/panic/     turns it back on for the (initramfs) rescue shell, which does not echo by itself
+# After boot, getty and the display manager set up their own terminals.
+# In panic it must run after plymouth: when plymouthd quits it puts back the settings it found (echo off).
+case "$0" in */init-top/*) mode='-echo'; PREREQ="" ;; *) mode='echo'; PREREQ="plymouth" ;; esac
+prereqs() { echo "$PREREQ"; }
+case "${1:-}" in prereqs) prereqs; exit 0 ;; esac
+for t in /dev/console /dev/tty1 /dev/tty2 /dev/tty3 /dev/tty4 /dev/tty5 /dev/tty6 /dev/tty7; do
+    [ -c "$t" ] && busybox stty -F "$t" "$mode" 2>/dev/null
+done
+exit 0

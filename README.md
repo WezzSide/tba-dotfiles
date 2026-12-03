@@ -71,6 +71,13 @@ A copy of the three installed 1.1.0-1 packages, taken on 2 December 2026, is at
 `system/grub/install-theme.sh`, which the `tba-os-desktop` postinst runs. `dpkg -S` does not know them, but
 the package removes both when it is removed. Two boot stacks exist on purpose: `tba boot pulse|classic`.
 
+## Passphrase prompt and Escape
+
+With the Pulse splash, Escape at the disk passphrase prompt switches to a text view in which Plymouth 24
+no longer reads the keyboard, and the console would show the keys. `system/initramfs/tba-console-echo`
+(installed by `tba-os-desktop` into the initramfs) turns console echo off before Plymouth starts, so nothing
+typed is shown; press Enter to get the prompt back. It turns echo on again for the `(initramfs)` rescue shell.
+
 ## Undo
 
 - Single file: `rm` the symlink, then copy the repo file back if you want to keep it.

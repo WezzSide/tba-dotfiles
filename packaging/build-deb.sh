@@ -15,6 +15,10 @@ mkdir -p "$P/DEBIAN" "$P/usr/share/tba-os" "$P/usr/bin" "$P/etc/xdg/autostart" "
 rsync -a --exclude .git --exclude .github --exclude dist --exclude packaging --exclude assets --exclude design --exclude preview \
     --include docs/iso.md --exclude 'docs/*' "$REPO/" "$P/usr/share/tba-os/dotfiles/"
 cp -a "$REPO/system/plymouth/tba-void-pulse" "$P/usr/share/plymouth/themes/"
+# console echo off before the passphrase prompt, back on for the rescue shell (see the script)
+for d in init-top panic; do
+    install -D -m 755 "$REPO/system/initramfs/tba-console-echo" "$P/usr/share/initramfs-tools/scripts/$d/tba-console-echo"
+done
 
 cat > "$P/usr/bin/tba-os-setup" <<'SH'
 #!/bin/sh

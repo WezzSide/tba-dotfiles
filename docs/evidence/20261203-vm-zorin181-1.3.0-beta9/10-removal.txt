@@ -1,0 +1,48 @@
+=== remove
+update-alternatives: warning: alternative /usr/share/gnome-shell/theme/TBA-Void-Black/gnome-shell-theme.gresource (part of link group gdm-theme.gresource) doesn't exist; removing from list of alternatives
+update-alternatives: warning: /etc/alternatives/gdm-theme.gresource is dangling; it will be updated with best choice
+update-alternatives: using /usr/share/gnome-shell/theme/ZorinBlue-Dark/gnome-shell-theme.gresource to provide /usr/share/gnome-shell/gdm-theme.gresource (gdm-theme.gresource) in auto mode
+Removing “diversion of /usr/share/ubiquity-slideshow/slides/welcome.html to /usr/share/ubiquity-slideshow/slides/welcome.html.distrib by tba-zorin-boot”
+Sourcing file `/etc/default/grub'
+Generating grub configuration file ...
+Found linux image: /boot/vmlinuz-7.0.0-44-generic
+Found initrd image: /boot/initrd.img-7.0.0-44-generic
+Found linux image: /boot/vmlinuz-6.17.0-20-generic
+Found initrd image: /boot/initrd.img-6.17.0-20-generic
+Warning: os-prober will not be executed to detect other bootable partitions.
+Systems on them will not be added to the GRUB boot configuration.
+Check GRUB_DISABLE_OS_PROBER documentation entry.
+Adding boot menu entry for UEFI Firmware Settings ...
+done
+Removing tba-zorin-assets (1.3.0~beta9)…
+Processing triggers for initramfs-tools (0.142ubuntu25.8)…
+update-initramfs: Generating /boot/initrd.img-7.0.0-44-generic
+I: The initramfs will attempt to resume from /dev/dm-2
+I: (/dev/mapper/vgzorin-swap_1)
+I: Set the RESUME variable to override this.
+Processing triggers for hicolor-icon-theme (0.17-2)…
+Processing triggers for gnome-menus (3.36.0-1.1ubuntu3)…
+Processing triggers for libglib2.0-0t64:amd64 (2.80.0-6ubuntu3.9)…
+Processing triggers for desktop-file-utils (0.27-2build1)…
+=== state
+rc tba-os-desktop
+rc tba-zorin-boot
+rc tba-zorin-defaults
+default.plymouth - auto mode
+  link best version is /usr/share/plymouth/themes/zorin-logo/zorin-logo.plymouth
+gdm-theme.gresource - auto mode
+  link best version is /usr/share/gnome-shell/theme/ZorinBlue-Dark/gnome-shell-theme.gresource
+0
+2
+0
+GRUB_TIMEOUT_STYLE=hidden
+GRUB_TIMEOUT=0
+GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"
+GRUB_CMDLINE_LINUX=""
+GRUB_THEME=/usr/share/grub/themes/zorin/theme.txt
+'ZorinBlue-Light'
+/home/tester/.local/state/tba
+/home/tester/tba-dotfiles
+0
+usr/lib/modules/7.0.0-44-generic/kernel/drivers/message/fusion/mptbase.ko.zst
+usr/lib/modules/7.0.0-44-generic/kernel/drivers/net/mdio/mdio-bitbang.ko.zst

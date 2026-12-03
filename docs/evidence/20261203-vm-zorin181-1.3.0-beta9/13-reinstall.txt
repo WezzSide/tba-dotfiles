@@ -1,0 +1,18 @@
+13978fcc4aa3  /home/tester/b9/tba-os-desktop_1.3.0~beta9_all.deb
+486f14545f7c  /home/tester/b9/tba-zorin-assets_1.3.0~beta9_all.deb
+a9de296db35d  /home/tester/b9/tba-zorin-boot_1.3.0~beta9_all.deb
+d3ef878b74d3  /home/tester/b9/tba-zorin-defaults_1.3.0~beta9_all.deb
+e227c0b39316  /home/tester/b9/tba-zorin-desktop_1.3.0~beta9_all.deb
+Setting up tba-zorin-assets (1.3.0~beta9)…
+Setting up tba-zorin-boot (1.3.0~beta9)…
+Warning: os-prober will not be executed to detect other bootable partitions.
+Setting up tba-os-desktop (1.3.0~beta9)…
+Setting up tba-zorin-defaults (1.3.0~beta9)…
+Setting up tba-zorin-desktop (1.3.0~beta9)…
+tba-os-desktop 1.3.0~beta9
+tba-zorin-assets 1.3.0~beta9
+tba-zorin-boot 1.3.0~beta9
+tba-zorin-defaults 1.3.0~beta9
+tba-zorin-desktop 1.3.0~beta9
+54
+1

@@ -104,7 +104,7 @@ terminal-border: "0"
     align = "left"
     color = "#5a4e50"
     font = "JetBrains Mono Regular 14"
-    text = "› @TIMEOUT_NOTIFICATION_MIDDLE@"
+    text = "AUTOBOOT IN %d S"
 }}
 
 + label {{
@@ -115,7 +115,7 @@ terminal-border: "0"
     align = "center"
     color = "#5a4e50"
     font = "JetBrains Mono Regular 14"
-    text = "↑ ↓  select    ENTER  boot    E  edit    C  console"
+    text = "UP / DOWN  select    ENTER  boot    E  edit    C  console"
 }}
 """)
 print(out)

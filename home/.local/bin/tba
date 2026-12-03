@@ -48,8 +48,24 @@ EOF
 boot_status() {
     local cur; cur=$(readlink -f "$THEMES/default.plymouth")
     say "boot screen: ${T}$(basename "$cur" .plymouth)${Z}  ${D}($cur)${Z}"
-    (( $(lsinitramfs "/boot/initrd.img-$(uname -r)" 2>/dev/null | grep -c "themes/$(basename "$cur" .plymouth)/") > 0 )) \
-        && ok "initramfs contains it" || say "${R}initramfs does not match yet; run: tba boot $(basename "$cur" .plymouth | sed 's/tba-void-//;s/tba-void/classic/')${Z}"
+    # listing an initramfs takes up to a minute, so the answer is kept until the image changes
+    local name img key cache=${XDG_CACHE_HOME:-$HOME/.cache}/tba/boot-status found other
+    name=$(basename "$cur" .plymouth); img=/boot/initrd.img-$(uname -r)
+    key="$name $(stat -c '%s %Y' "$img" 2>/dev/null)"
+    if [[ -r $cache && $(head -1 "$cache") == "$key" ]]; then
+        found=$(sed -n 2p "$cache")
+    else
+        say "${D}reading $img (slow the first time)${Z}"
+        # grep stops at the first hit; with pipefail the pipeline then reports lsinitramfs's SIGPIPE, hence || true
+        found=$(lsinitramfs "$img" 2>/dev/null | grep -c -m1 "themes/$name/" || true)
+        [[ $found == 1 ]] && found=yes || found=no
+        mkdir -p "$(dirname "$cache")" && printf '%s\n%s\n' "$key" "$found" > "$cache"
+    fi
+    [[ $found == yes ]] && ok "initramfs of the running kernel $(uname -r) contains it" \
+        || say "${R}initramfs does not match yet; run: tba boot $(echo "$name" | sed 's/tba-void-//;s/tba-void/classic/')${Z}"
+    other=$(ls /boot/initrd.img-* 2>/dev/null | grep -vcx "$img" || true)
+    (( other > 0 )) && say "${D}$other other kernel(s) not checked: they keep the splash they were built with (sudo update-initramfs -u -k all rebuilds them)${Z}"
+    return 0
 }
 
 boot_set() {
