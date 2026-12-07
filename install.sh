@@ -32,10 +32,18 @@ fi
 dpkg -s tba-zorin-assets >/dev/null 2>&1 \
     || say "package tba-zorin-assets is not installed; themes, icons and wallpapers will be missing"
 
+# While TBA BLACK VAULT is applied it owns some files and settings: leave those to it.
+BV=$(command -v tba-black-vault || true)
+[[ -n $BV ]] && "$BV" active || BV=
+owned=""
+if [[ -n $BV ]]; then owned=$("$BV" owns); say "TBA BLACK VAULT is active: its files, fonts and icon theme are kept"; fi
+dconf_without_owned() { if [[ -n $BV ]]; then "$BV" filter-dconf "$1"; else cat; fi; }
+
 say "linking files"
 changed=0
 while IFS= read -r -d '' src; do
     rel=${src#"$REPO/home/"} dst=$HOME/$rel
+    grep -qxF -- "$rel" <<< "$owned" && continue
     [[ -L $dst && $(readlink -f "$dst") == "$(readlink -f "$src")" ]] && continue
     run mkdir -p "$(dirname "$dst")"
     if [[ -e $dst || -L $dst ]]; then
@@ -59,10 +67,10 @@ git config --global --get-all include.path 2>/dev/null | grep -qx '~/.config/git
     || run git config --global --add include.path '~/.config/git/tba.gitconfig'
 
 say "desktop settings"
-run dconf load / < "$REPO/dconf/desktop.ini"
+run dconf load / < <(dconf_without_owned / < "$REPO/dconf/desktop.ini")
 P=/org/gnome/terminal/legacy/profiles:
 UUID=1c6cc4b5-337a-4598-99c0-0d083e494fba
-run dconf load "$P/:$UUID/" < "$REPO/dconf/terminal-profile.ini"
+run dconf load "$P/:$UUID/" < <(dconf_without_owned "$P/:$UUID/" < "$REPO/dconf/terminal-profile.ini")
 list=$(dconf read "$P/list" || true)
 if [[ $list != *$UUID* ]]; then
     list=${list:-[]}; list=${list%]}; [[ $list == '[' ]] && list="['$UUID']" || list="$list, '$UUID']"
