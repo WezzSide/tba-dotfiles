@@ -22,6 +22,11 @@ Tested in the Zorin 18.1 VM (`docs/evidence/20261203-vm-zorin181-1.3.0-beta9/`);
 - `packaging/build-iso.sh` builds an installable ISO from a stock Zorin 18 ISO without Cubic; installed and
   booted in a VM with Secure Boot and encryption. The first-login setup does not run in an installer's live session.
 - Removal of all five packages was tested in the VM: stock splash, GRUB and login screen return.
+- Added on 7 December, after the VM test: while TBA BLACK VAULT (the separate `tba-black-vault` component) is
+  active, `tba theme` leaves the icon theme alone and `install.sh` skips the files, fonts and dconf keys it
+  owns; `tba theme black-vault ...`, `tba fonts` and `tba icons` hand over to it. The kitty config includes
+  `tba-typography.conf` last, so the BLACK VAULT terminal font wins. Without BLACK VAULT nothing changes.
+  These two changes are in `tba-os-desktop` only and were not part of the VM test.
 
 ## 1.3.0~beta8 (2026-12-02)
 
