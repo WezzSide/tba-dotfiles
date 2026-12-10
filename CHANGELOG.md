@@ -4,6 +4,14 @@ All five packages (`tba-zorin-assets`, `tba-zorin-boot`, `tba-zorin-defaults`, `
 `tba-zorin-desktop`) share the version in `VERSION`. Releases are at
 <https://github.com/WezzSide/tba-releases/releases>.
 
+## 1.4.0 (unreleased, in progress)
+
+- TBA // Cipher desktop theme (`assets/cipher/`): the Cipher Seal / Redline design from the Obsidian theme on
+  the desktop. One token file drives GNOME Shell 46, GTK 3 and GTK 4 colours in four palettes (Redline default,
+  Signal, Blackout, Void Black), plus desktop, lock-screen, GRUB, Plymouth and login artwork. Preview it per user
+  with `tba theme cipher [palette]`, undo with `tba theme cipher revert`. Not packaged and not wired into
+  boot or login yet.
+
 ## 1.3.0~beta9 (2026-12-03)
 
 Tested in the Zorin 18.1 VM (`docs/evidence/20261203-vm-zorin181-1.3.0-beta9/`); not installed on any machine.
