@@ -21,6 +21,14 @@ block. Anything not formally decided is listed under `assumed` there.
 Rebuild: `pip install cairosvg`, Chakra Petch and JetBrains Mono installed, then
 `python3 assets/cipher/build.py && python3 assets/cipher/preview.py`.
 
+## App icons
+
+`icons.py` draws Obsidian, Terminal, Files, Claude and Codex as one family (canvas tile, 1px frame, accent
+HUD corners, core-ink glyph with one accent detail; original glyphs, not the apps' logos) into
+`generated/icons/<palette>/`. `install-icons.sh [palette]` points the launchers at them (absolute `Icon=`
+path, existing launchers backed up, system launchers copied to `~/.local/share/applications` first) and adds
+a `Codex` launcher (kitty). `install-icons.sh --revert` undoes it.
+
 ## Try it (user level, reversible)
 
 ```bash
@@ -42,4 +50,4 @@ shell theme (User Themes extension), desktop and lock wallpaper. It saves the ol
   reboot test with Wes at the keyboard (LUKS + Secure Boot).
 - **Seal lettering:** the seal SVGs are the 2026-12-09 study with DejaVu outlines, not yet rebuilt with
   Chakra Petch; silhouette and lettering still wait for acceptance.
-- **Icons:** Cipher reuses the 1.1 TBA icon and cursor themes; no Cipher-specific icon set.
+- **Icons:** five app icons exist; the rest of the icon and cursor theme is still the 1.1 TBA set.
