@@ -9,7 +9,8 @@
  */
 @import url("file:///usr/share/themes/$base/gnome-shell/gnome-shell.css");
 
-stage { font-family: "$font_ui", "DejaVu Sans Condensed", sans-serif; color: $core; }
+/* St (GNOME 46) warns "Couldn't parse family" on fallback lists here, so each rule names one family. */
+stage { font-family: "$font_ui"; color: $core; }
 
 /* ---- top bar ------------------------------------------------------------ */
 #panel, #panel.solid, #panel:overview {
@@ -24,7 +25,7 @@ stage { font-family: "$font_ui", "DejaVu Sans Condensed", sans-serif; color: $co
 #panel .panel-button:active, #panel .panel-button:checked, #panel .panel-button:overview {
   background-color: $dim; border-color: $accent; color: $core; box-shadow: inset 0 -2px $accent;
 }
-#panel .panel-button.clock-display .clock { border-radius: 0; font-family: "$font_mono", "$font_mono_fb", monospace; letter-spacing: 1px; }
+#panel .panel-button.clock-display .clock { border-radius: 0; font-family: "$font_mono"; letter-spacing: 1px; }
 #panel .panel-button.clock-display:hover .clock, #panel .panel-button.clock-display:active .clock,
 #panel .panel-button.clock-display:checked .clock { background-color: transparent; box-shadow: none; }
 #panel .workspace-dot { background-color: $faint; border-radius: 0; }
