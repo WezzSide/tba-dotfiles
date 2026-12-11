@@ -51,3 +51,11 @@ shell theme (User Themes extension), desktop and lock wallpaper. It saves the ol
 - **Seal lettering:** the seal SVGs are the 2026-12-09 study with DejaVu outlines, not yet rebuilt with
   Chakra Petch; silhouette and lettering still wait for acceptance.
 - **Icons:** five app icons exist; the rest of the icon and cursor theme is still the 1.1 TBA set.
+
+## LibreOffice
+
+`libreoffice/` holds the Cipher house style for LibreOffice as one extension (`TBA-Cipher.oxt`): Writer
+templates (letter, memo, report, blank default), Calc (sheet, invoice, blank default), an Impress deck, the
+`TBA-Cipher.soc` palette, the "TBA Cipher" application colour scheme and the brand fonts as defaults for new
+documents. Documents use the R4 `paper` profile (print); the deck is dark Redline. Install with
+`libreoffice/install.sh`, undo with `--revert`. Details in `libreoffice/README.md` (Dutch).
