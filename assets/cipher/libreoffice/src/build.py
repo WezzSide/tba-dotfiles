@@ -14,7 +14,7 @@ from xml.sax.saxutils import escape
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "assets")
 DIST = os.path.join(HERE, "..", "dist")
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 
 # ---------------------------------------------------------------- tokens
 PAPER = dict(canvas="#FFFFFF", surface="#F2F4F6", ink="#171B20", secondary="#404956",
@@ -439,7 +439,20 @@ def build_rapport():
     write_odf(os.path.join(DIST, "templates", "TBA Cipher - Rapport.ott"), "ott", writer_content(body, auto), styles,
               meta("TBA Rapport", "Rapport met omslag en inhoudsopgave"), ["mark-paper.svg"])
 
-# ---------------------------------------------------------------- Leeg (default for new documents)
+# ---------------------------------------------------------------- Document (THE default for new Writer documents)
+def build_document():
+    layouts = page_layout("pmStd")
+    masters = master("Standard", "Default Page Style", "pmStd", STD_HEADER, STD_FOOTER)
+    styles = writer_styles_xml(masters, layouts, CELLS, outline=True)
+    body = (p("TBA_20_Label", f'Document  //  TBA-{ph("JJJJ-NNN")}')
+            + p("Title", ph("Titel"))
+            + p("Subtitle", ph("Ondertitel, datum of versie"))
+            + p("TBA_20_Lijn")
+            + p("Text_20_body", ph("Begin hier. Koppen: Heading 1 tot 3. Opmaak via F11: TBA Callout, TBA Code, TBA Label, TBA Mono, TBA Status.")))
+    write_odf(os.path.join(DIST, "templates", "TBA Cipher - Document.ott"), "ott", writer_content(body), styles,
+              meta("", "Standaard TBA-document"), ["mark-paper.svg"])
+
+# ---------------------------------------------------------------- Leeg (styles only)
 def build_leeg():
     layouts = page_layout("pmStd", top="2.0cm", bottom="2.0cm", header=False, footer=False)
     masters = master("Standard", "Default Page Style", "pmStd")
@@ -751,6 +764,12 @@ def build_impress():
                f'<office:body><office:presentation>{slides}</office:presentation></office:body></office:document-content>')
     write_odf(os.path.join(DIST, "templates", "TBA Cipher - Presentatie.otp"), "otp", content, styles,
               meta("TBA Presentatie", "16:9 presentatie, donker met lichte printmaster"), ["micro-dark.svg", "micro-paper.svg", "seal-redline.svg"])
+    # Start deck: the default for new presentations (title slide + one content slide, same masters)
+    start = (slide("Titel", "TBA-Titel", "<text:p>Titel van de presentatie</text:p>", "<text:p>Ondertitel  ·  datum</text:p>", tpos=POS["TBA-Titel"][0], opos=POS["TBA-Titel"][1])
+             + slide("Inhoud", "TBA-Inhoud", "<text:p>Kernboodschap in één regel</text:p>", bullets(["Eerste punt"]), tpos=POS["TBA-Inhoud"][0], opos=POS["TBA-Inhoud"][1]))
+    content2 = content.replace(slides, start)
+    write_odf(os.path.join(DIST, "templates", "TBA Cipher - Presentatie start.otp"), "otp", content2, styles,
+              meta("", "Standaard startdeck"), ["micro-dark.svg", "micro-paper.svg", "seal-redline.svg"])
 
 # ================================================================ palette, colour scheme, extension
 def build_palette():
@@ -826,7 +845,8 @@ def fonts_xcus():
 DEFAULTS_XCU = """<?xml version="1.0" encoding="UTF-8"?>
 <oor:component-data xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema" oor:name="Setup" oor:package="org.openoffice">
  <node oor:name="Office"><node oor:name="Factories">
-  <node oor:name="com.sun.star.text.TextDocument" oor:op="fuse"><prop oor:name="ooSetupFactoryTemplateFile" oor:op="fuse"><value>$(user)/config/tba-cipher/TBA Cipher - Leeg.ott</value></prop></node>
+  <node oor:name="com.sun.star.text.TextDocument" oor:op="fuse"><prop oor:name="ooSetupFactoryTemplateFile" oor:op="fuse"><value>$(user)/config/tba-cipher/TBA Cipher - Document.ott</value></prop></node>
+  <node oor:name="com.sun.star.presentation.PresentationDocument" oor:op="fuse"><prop oor:name="ooSetupFactoryTemplateFile" oor:op="fuse"><value>$(user)/config/tba-cipher/TBA Cipher - Presentatie start.otp</value></prop></node>
   <node oor:name="com.sun.star.sheet.SpreadsheetDocument" oor:op="fuse"><prop oor:name="ooSetupFactoryTemplateFile" oor:op="fuse"><value>$(user)/config/tba-cipher/TBA Cipher - Leeg.ots</value></prop></node>
  </node></node>
 </oor:component-data>
@@ -877,7 +897,7 @@ if __name__ == "__main__":
         print(build_oxt()); raise SystemExit
     if os.path.isdir(DIST):
         shutil.rmtree(DIST)
-    build_brief(); build_memo(); build_rapport(); build_leeg()
+    build_brief(); build_memo(); build_rapport(); build_leeg(); build_document()
     build_calc_sheet(); build_calc_factuur(); build_calc_leeg()
     build_impress()
     n = build_palette()

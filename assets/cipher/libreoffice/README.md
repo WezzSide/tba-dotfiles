@@ -1,6 +1,6 @@
 # TBA // Cipher voor LibreOffice
 
-Versie 1.2.0 · 11 december 2026 · gebouwd uit de Cipher R4-tokens (`foundation/tokens.json`, profielen `paper` en `redline`).
+Versie 1.3.0 · 11 december 2026 · gebouwd uit de Cipher R4-tokens (`foundation/tokens.json`, profielen `paper` en `redline`).
 
 Eén extensie, `TBA-Cipher.oxt`, levert alles: sjablonen, kleurenpalet, een applicatiekleurschema en de TBA-fonts als standaard. Installeren en terugdraaien gaan met `install.sh` en raken alleen het gebruikersprofiel.
 
@@ -21,7 +21,9 @@ Eén extensie, `TBA-Cipher.oxt`, levert alles: sjablonen, kleurenpalet, een appl
 | **Factuur** (`.ots`) | idem | Formules voor regels, subtotaal, btw (per regel) en totaal; vervaldatum = factuurdatum + 14. |
 | **Presentatie** (`.otp`) | idem | 16:9. Masters TBA-Titel (seal), TBA-Inhoud, TBA-Sectie (groot nummer) donker in Redline, plus **TBA-Papier** licht voor print. |
 | **Palet** `TBA-Cipher.soc` | Elke kleurkiezer › Palet | 39 kleuren: papier- en donkerprofiel, vier accenten, statuskleuren (scherm en papier). |
-| **Leeg** (`.ott`, `.ots`) | Bestand › Nieuw › Tekstdocument / Werkblad | Standaardsjabloon: elk nieuw leeg document heeft meteen alle TBA-stijlen, zonder kop of voettekst. |
+| **Document** (`.ott`) | Bestand › Nieuw › Tekstdocument | **Het standaard TBA-sjabloon.** Elk nieuw tekstdocument begint hiermee: kop met merk en classificatie, voettekst met titel en paginanummer, titelblok (kenmerk, titel, ondertitel) en alle TBA-stijlen. |
+| **Presentatie start** (`.otp`) | Bestand › Nieuw › Presentatie | Standaard voor nieuwe presentaties: titeldia en één inhoudsdia met de TBA-masters. |
+| **Leeg** (`.ott`, `.ots`) | Sjablonen › TBA Cipher; Calc: Bestand › Nieuw › Werkblad | Alleen de TBA-stijlen, zonder kop of voettekst. Het lege werkblad is de standaard voor Calc. |
 | **Standaardfonts** | Nieuwe lege documenten in Writer, Calc en Impress | Tekst Liberation Sans (was Liberation Serif in Writer), koppen Chakra Petch, vaste breedte Iosevka Nerd Font Mono. Zichtbaar onder Extra › Opties › Writer › Standaardlettertypen. |
 | **Kleurschema** *TBA Cipher* | Extra › Opties › LibreOffice › Toepassingskleuren | Donkere werkruimte rond witte pagina's, accentkleur voor pagina-einden en markeringen. |
 
@@ -41,7 +43,7 @@ Klikbare velden tussen `<haken>` zijn plaatshouders: klik en typ. Ze worden niet
 
 ## Standaardfonts
 
-De lege sjablonen worden door `install.sh` gekopieerd naar `~/.config/libreoffice/4/user/config/tba-cipher/` en de extensie (`Defaults.xcu`) wijst daarheen. `--revert` verwijdert beide.
+De standaardsjablonen (Document, Presentatie start, Leeg.ots) worden door `install.sh` gekopieerd naar `~/.config/libreoffice/4/user/config/tba-cipher/` en de extensie (`Defaults.xcu`) wijst daarheen. `--revert` verwijdert beide.
 
 De fonts staan in de extensie (`FontsWriter.xcu` en `FontsVCL.xcu`), dus `--revert` zet ook die terug. Heb je zelf ooit in Opties een standaardfont gekozen, dan wint jouw eigen instelling. Zet hem dan onder Extra › Opties › Writer › Standaardlettertypen op *Standaard*. Bestaande documenten veranderen niet.
 

@@ -55,7 +55,7 @@ shell theme (User Themes extension), desktop and lock wallpaper. It saves the ol
 ## LibreOffice
 
 `libreoffice/` holds the Cipher house style for LibreOffice as one extension (`TBA-Cipher.oxt`): Writer
-templates (letter, memo, report, blank default), Calc (sheet, invoice, blank default), an Impress deck, the
+templates (standard TBA document as the default for new documents, letter, memo, report, blank), Calc (sheet, invoice, blank default), an Impress deck plus a start deck as the default, the
 `TBA-Cipher.soc` palette, the "TBA Cipher" application colour scheme and the brand fonts as defaults for new
 documents. Documents use the R4 `paper` profile (print); the deck is dark Redline. Install with
 `libreoffice/install.sh`, undo with `--revert`. Details in `libreoffice/README.md` (Dutch).

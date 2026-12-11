@@ -27,12 +27,12 @@ case "${1:-}" in
   --check)
     list="$(unopkg list 2>/dev/null || true)"
     case "$list" in *"$ID"*) echo "extensie: geinstalleerd" ;; *) echo "extensie: niet geinstalleerd" ;; esac
-    [ -f "$DEFDIR/TBA Cipher - Leeg.ott" ] && echo "standaardsjablonen: aanwezig" || echo "standaardsjablonen: ontbreken"
+    [ -f "$DEFDIR/TBA Cipher - Document.ott" ] && echo "standaardsjablonen: aanwezig" || echo "standaardsjablonen: ontbreken"
     fonts; exit 0 ;;
   --revert)
     running && { echo "Sluit eerst LibreOffice (soffice.bin draait)."; exit 1; }
     unopkg remove "$ID" && echo "TBA Cipher-extensie verwijderd."
-    [ -d "$DEFDIR" ] && rm -f "$DEFDIR"/*.ott "$DEFDIR"/*.ots && rmdir "$DEFDIR" 2>/dev/null; exit 0 ;;
+    [ -d "$DEFDIR" ] && rm -f "$DEFDIR"/*.ott "$DEFDIR"/*.ots "$DEFDIR"/*.otp && rmdir "$DEFDIR" 2>/dev/null; exit 0 ;;
   ""|--install) ;;
   *) echo "gebruik: $0 [--check|--revert]"; exit 2 ;;
 esac
@@ -40,14 +40,14 @@ esac
 running && { echo "Sluit eerst LibreOffice (soffice.bin draait)."; exit 1; }
 [ -f "$OXT" ] || { echo "TBA-Cipher.oxt ontbreekt naast dit script"; exit 1; }
 mkdir -p "$DEFDIR"
-cp "$HERE/templates/TBA Cipher - Leeg.ott" "$HERE/templates/TBA Cipher - Leeg.ots" "$DEFDIR/"
+cp "$HERE/templates/TBA Cipher - Document.ott" "$HERE/templates/TBA Cipher - Leeg.ots" "$HERE/templates/TBA Cipher - Presentatie start.otp" "$DEFDIR/"
 unopkg add --force --suppress-license "$OXT"
 echo "TBA Cipher-extensie geinstalleerd."
 fonts
 cat <<'TXT'
 Volgende stappen in LibreOffice:
   Sjablonen   Bestand > Sjablonen beheren > categorie "TBA Cipher"
-  Nieuw       Bestand > Nieuw > Tekstdocument of Werkblad start nu leeg met TBA-stijlen
+  Nieuw       Bestand > Nieuw > Tekstdocument of Werkblad start met het TBA-documentsjabloon
   Palet       kleurkiezer > Palet: TBA-Cipher
   App-kleuren Extra > Opties > LibreOffice > Toepassingskleuren > Schema: TBA Cipher
 Terugdraaien: ./install.sh --revert
