@@ -3,37 +3,126 @@
 
 GDM centres the user list, so the shield of the desktop wallpaper (right of centre at 16:9, nearer the middle
 when a 16:10 or 4:3 screen crops it) ends up behind the list (beta 8 VM test, finding 3). The login variant
-keeps the gradient, lines, arcs and the TBA // OS text and drops only the nested <svg> that holds the shield.
+keeps the gradient, lines, arcs and corner mark, drops the nested <svg> that holds the shield, and swaps the
+plain JetBrains Mono "TBA // OS" for a tactical stencil-style lockup: the letters are outlined to paths from an
+OFL font in assets/fonts (so the render does not depend on installed fonts) and worn through a grunge mask.
 
-  tools/login-background            writes wallpapers/void-black-login-4k.svg and renders the PNG with Inkscape
-  tools/login-background --svg-only writes only the SVG
+  tools/login-background                    writes wallpapers/void-black-login-4k.svg and renders the PNG with Inkscape
+  tools/login-background --svg-only         writes only the SVG
+  tools/login-background --font blackops    other lettering: chakra (default), blackops, rajdhani
+  tools/login-background --clean            no wear on the letters
+  tools/login-background --out FILE.svg     write somewhere else (previews); implies --svg-only
 
-Render with Inkscape 1.4 like the other wallpapers, so gradients are dithered (build 1.3, E1).
+Needs python3-fonttools. Render with Inkscape 1.4 like the other wallpapers, so gradients are dithered (build 1.3, E1).
 """
+import argparse
 import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-WALL = Path(__file__).resolve().parent.parent / "assets/collection/desktop/wallpapers"
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.ttLib import TTFont
+
+ROOT = Path(__file__).resolve().parent.parent
+WALL = ROOT / "assets/collection/desktop/wallpapers"
+FONTS = ROOT / "assets/fonts"
 SRC = WALL / "void-black-vector-4k.svg"
 SVG = WALL / "void-black-login-4k.svg"
 PNG = WALL / "void-black-login-4k.png"
 
-text = SRC.read_text()
-# the shield is the only nested <svg ...>...</svg> inside the root element
-shield = re.compile(r"\n<svg x=[^>]*>.*?</svg>", re.S)
-if len(shield.findall(text)) != 1:
-    sys.exit(f"expected exactly one nested <svg> (the shield) in {SRC.name}")
-text = shield.sub("", text, count=1)
-text = text.replace("Void Black vector desktop wallpaper", "Void Black login screen background", 1)
-SVG.write_text(text)
-print(f"wrote {SVG.relative_to(WALL.parent.parent.parent.parent)}")
+# name: (file, size in px at 4K, tracking in em)
+LETTERING = {
+    "chakra": ("chakra-petch/ChakraPetch-Bold.ttf", 150, 0.10),
+    "blackops": ("black-ops-one/BlackOpsOne-Regular.ttf", 140, 0.06),
+    "rajdhani": ("rajdhani/Rajdhani-Bold.ttf", 172, 0.12),
+}
+TEXT = "TBA // OS"
+X, BASELINE = 288.0, 1728.0
+LIGHT, RED = "#E5E7EB", "#FF1744"
 
-if "--svg-only" in sys.argv[1:]:
-    sys.exit(0)
-if not shutil.which("inkscape"):
-    sys.exit("inkscape not found; install it or run with --svg-only")
-subprocess.run(["inkscape", str(SVG), "--export-type=png", f"--export-filename={PNG}", "--export-width=3840"], check=True)
-print(f"wrote {PNG.name}")
+
+def outline(font_file, size, tracking):
+    """Return (svg <path> elements, advance width) for TEXT, slashes in red."""
+    font = TTFont(font_file)
+    cmap, glyphs, hmtx = font.getBestCmap(), font.getGlyphSet(), font["hmtx"]
+    scale = size / font["head"].unitsPerEm
+    x, parts = X, []
+    for ch in TEXT:
+        name = cmap[ord(ch)]
+        pen = SVGPathPen(glyphs)
+        glyphs[name].draw(TransformPen(pen, (scale, 0, 0, -scale, x, BASELINE)))
+        d = pen.getCommands()
+        if d:
+            parts.append(f'<path d="{d}" fill="{RED if ch == "/" else LIGHT}"/>')
+        x += hmtx[name][0] * scale + tracking * size
+    return parts, x - X - tracking * size
+
+
+def lockup(name, clean):
+    file, size, tracking = LETTERING[name]
+    parts, width = outline(FONTS / file, size, tracking)
+    top = BASELINE - size
+    # thin rule + serial under the word, the same detail line as the v2 logotype
+    rule = (f'<path d="M{X},{BASELINE + 44}h{width:.1f}" stroke="#6b7280" stroke-width="2" opacity=".55"/>'
+            f'<path d="M{X + width + 18:.1f},{BASELINE + 44}h48" stroke="{RED}" stroke-width="4"/>'
+            f'<text x="{X}" y="{BASELINE + 92}" font-family="JetBrains Mono,DejaVu Sans Mono,monospace" '
+            f'font-size="26" letter-spacing="9" fill="#6b7280">THE BLACK AGENCY · AUTHORISED ACCESS ONLY</text>')
+    if clean:
+        return f'<g id="lockup">{"".join(parts)}</g>\n{rule}'
+    # Grunge: two noise layers thresholded to hard specks (worn paint) plus a few dry scratches, cut out of the
+    # letters through a mask. The bounding box is padded so the noise covers every glyph.
+    pad = 40
+    bx, by, bw, bh = X - pad, top - pad, width + 2 * pad, size + 2 * pad
+    mask = f"""<filter id="wear" x="{bx}" y="{by}" width="{bw:.1f}" height="{bh}" filterUnits="userSpaceOnUse">
+  <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="fine"/>
+  <feComponentTransfer in="fine" result="specks"><feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 1 1 1"/></feComponentTransfer>
+  <feTurbulence type="fractalNoise" baseFrequency=".035 .12" numOctaves="3" seed="23" result="coarse"/>
+  <feComponentTransfer in="coarse" result="patches"><feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 .9 1 1"/></feComponentTransfer>
+  <feTurbulence type="turbulence" baseFrequency=".006 .35" numOctaves="2" seed="3" result="streak"/>
+  <feComponentTransfer in="streak" result="scratches"><feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 1 1 1"/></feComponentTransfer>
+  <feMerge result="holes"><feMergeNode in="specks"/><feMergeNode in="patches"/><feMergeNode in="scratches"/></feMerge>
+  <feFlood flood-color="#fff" result="white"/>
+  <feComposite in="white" in2="holes" operator="out"/>
+</filter>
+<mask id="worn" maskUnits="userSpaceOnUse" x="{bx}" y="{by}" width="{bw:.1f}" height="{bh}">
+  <rect x="{bx}" y="{by}" width="{bw:.1f}" height="{bh}" fill="#fff" filter="url(#wear)"/>
+</mask>"""
+    return f'{mask}\n<g id="lockup" mask="url(#worn)">{"".join(parts)}</g>\n{rule}'
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--font", choices=LETTERING, default="chakra")
+    ap.add_argument("--clean", action="store_true")
+    ap.add_argument("--svg-only", action="store_true")
+    ap.add_argument("--out", type=Path)
+    a = ap.parse_args()
+
+    text = SRC.read_text()
+    # the shield is the only nested <svg ...>...</svg> inside the root element
+    shield = re.compile(r"\n<svg x=[^>]*>.*?</svg>", re.S)
+    if len(shield.findall(text)) != 1:
+        sys.exit(f"expected exactly one nested <svg> (the shield) in {SRC.name}")
+    text = shield.sub("", text, count=1)
+    text = text.replace("Void Black vector desktop wallpaper", "Void Black login screen background", 1)
+    word = re.compile(r'<text [^>]*>TBA // OS</text>')
+    if len(word.findall(text)) != 1:
+        sys.exit(f"expected exactly one TBA // OS <text> in {SRC.name}")
+    text = word.sub(lambda _: lockup(a.font, a.clean), text, count=1)
+
+    out = a.out or SVG
+    out.write_text(text)
+    print(f"wrote {out}")
+    if a.svg_only or a.out:
+        return
+    if not shutil.which("inkscape"):
+        sys.exit("inkscape not found; install it or run with --svg-only")
+    subprocess.run(["inkscape", str(SVG), "--export-type=png", f"--export-filename={PNG}", "--export-width=3840"], check=True)
+    print(f"wrote {PNG.name}")
+
+
+if __name__ == "__main__":
+    main()
