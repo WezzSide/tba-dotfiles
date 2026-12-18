@@ -15,8 +15,8 @@ STATE=${XDG_STATE_HOME:-$HOME/.local/state}/tba-cipher
 BACKUP=$STATE/backup.tsv
 THEMES=$HOME/.local/share/themes
 WALLS=$HOME/.local/share/backgrounds/tba-cipher
-declare -A NAMES=([redline]=TBA-Cipher [signal]=TBA-Cipher-Signal [blackout]=TBA-Cipher-Blackout [void-black]=TBA-Cipher-Void-Black)
-declare -A ICONS=([redline]=TBA-Redline [signal]=TBA-Signal [blackout]=TBA-Blackout [void-black]=TBA-Void-Black)
+declare -A NAMES=([redline]=TBA-Cipher [signal]=TBA-Cipher-Signal [blackout]=TBA-Cipher-Blackout [void-black]=TBA-Cipher-Void-Black [purple]=TBA-Cipher-Purple)
+declare -A ICONS=([redline]=TBA-Redline [signal]=TBA-Signal [blackout]=TBA-Blackout [void-black]=TBA-Void-Black [purple]=TBA-Void-Black)
 KEYS=(
     "org.gnome.desktop.interface gtk-theme"
     "org.gnome.desktop.interface icon-theme"
@@ -31,14 +31,14 @@ KEYS=(
 say() { printf '[tba-cipher] %s\n' "$*"; }
 [[ $EUID -ne 0 ]] || { echo "run as your desktop user, not root" >&2; exit 1; }
 
-palette=redline dry=0 icons=0 mode=apply
+palette=purple dry=0 icons=0 mode=apply
 for a in "$@"; do
     case $a in
         --dry-run) dry=1 ;;
         --icons) icons=1 ;;
         --revert) mode=revert ;;
         --status) mode=status ;;
-        redline|signal|blackout|void-black) palette=$a ;;
+        redline|signal|blackout|void-black|purple) palette=$a ;;
         *) echo "unknown argument: $a" >&2; exit 2 ;;
     esac
 done

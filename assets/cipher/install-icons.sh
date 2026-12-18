@@ -29,12 +29,12 @@ LAUNCHERS=(
 )
 SYSDIRS=(/usr/share/applications /var/lib/snapd/desktop/applications /var/lib/flatpak/exports/share/applications)
 
-palette=redline dry=0 mode=apply
+palette=purple dry=0 mode=apply
 for a in "$@"; do
     case $a in
         --dry-run) dry=1 ;;
         --revert) mode=revert ;;
-        redline|signal|blackout|void-black) palette=$a ;;
+        redline|signal|blackout|void-black|purple) palette=$a ;;
         *) echo "unknown argument: $a" >&2; exit 2 ;;
     esac
 done
