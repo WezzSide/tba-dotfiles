@@ -39,6 +39,7 @@ reloads the desktop settings and resets the wallpaper.
 | `packaging/` | `build-deb.sh` (tba-os-desktop), `build-assets.sh` (the tba-zorin packages), `test-install.sh` (install and remove in a container) and `iso-chroot.sh` (Cubic). |
 | `assets/` | Source of the tba-zorin packages; see `assets/README.md`. |
 | `design/v2/` | Lettering, font and boot artwork candidates; see `design/v2/README.md`. Not used by any package. |
+| `presets/` | Optional app sets on top of TBA // OS. `google-microsoft.sh`: Chrome, Edge, VS Code, Google and Microsoft 365 web apps, cloud CLIs and more; see below. |
 | `tools/` | `tba-tokens` (palette sync and lint), `contact-sheet` (artwork overview), `theme-shots/run` (widget gallery screenshots). |
 | `preview/` | Output of the two preview tools. |
 | `VERSION` | The one version all five packages are built at. |
@@ -55,6 +56,28 @@ reloads the desktop settings and resets the wallpaper.
 - `tba webui`: Open WebUI on top of Ollama at http://localhost:3000.
 - `tba update`: apt, Flatpak, Snap, uv and the release-binary tools. A weekly timer nudges you.
 - `tba boot status|pulse|classic|preview`: the boot splash.
+
+## Google and Microsoft apps
+
+`presets/google-microsoft.sh` installs Google and Microsoft apps. Run it as your own user; it asks for sudo.
+Which apps it installs is set in `presets/google-microsoft.conf` (1 = install, 0 = skip; copy it to
+`~/.config/tba/google-microsoft.conf` for your own choice). On by default: Chrome, Edge, VS Code, the
+Google and Microsoft 365 web apps (as app windows of Chrome and Edge), rclone for Drive and OneDrive,
+gcloud, Azure CLI, PowerShell, .NET SDK 8 and Remmina for Remote Desktop. Off by default: Android Studio,
+Flutter, Google Earth Pro, teams-for-linux, SQL Server and its tools, and Intune and Defender, which only
+belong on devices an employer manages.
+
+```bash
+presets/google-microsoft.sh --list                  # every app, on or off
+presets/google-microsoft.sh --check                 # what would change
+presets/google-microsoft.sh                         # install
+presets/google-microsoft.sh --only chrome,vscode    # just these
+presets/google-microsoft.sh --with flutter --without gcloud
+```
+
+Running it again is safe: installed apps are left alone and apt sources are only rewritten when they differ.
+.NET stays on the Ubuntu archive: the Microsoft repo's .NET packages are pinned away
+(`/etc/apt/preferences.d/tba-dotnet-ubuntu`). Web app launchers are `~/.local/share/applications/tba-pwa-*.desktop`.
 
 ## Installing on another laptop
 
