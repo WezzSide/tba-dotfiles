@@ -26,6 +26,7 @@ ${R}${B}tba${Z} ${D}· THE BLACK AGENCY toolkit${Z}
   ${T}tba sync${Z}                       reapply TBA theming to Flatpak apps
   ${T}tba wallpaper${Z} ${D}day | static${Z}     Void Black that follows the time of day, or the plain one
   ${T}tba theme${Z} ${D}status | void-black | redline | signal | blackout${Z}  one profile on every surface
+  ${T}tba theme cipher${Z} ${D}[redline|signal|blackout|void-black] | revert${Z}  TBA // Cipher preview (user level)
   ${T}tba theme black-vault${Z} ${D}status | apply | profile <a-f|name> | verify | doctor | rollback${Z}
   ${T}tba fonts${Z} ${D}status | verify${Z}        BLACK VAULT fonts
   ${T}tba icons${Z} ${D}status${Z}                 BLACK VAULT icon theme
@@ -185,8 +186,13 @@ theme() {
         say "wallpaper: ${T}$(gsettings get org.gnome.desktop.background picture-uri-dark)${Z}"
         return
     fi
+    if [[ $profile == cipher ]]; then  # 1.4: Cipher Seal desktop theme, user level and reversible (assets/cipher)
+        local ci=$HOME/tba-dotfiles/assets/cipher/install-user.sh
+        [[ -x $ci ]] || { echo "missing $ci (needs the 1.4 Cipher work in ~/tba-dotfiles)" >&2; exit 1; }
+        case $dry in revert|--revert) exec "$ci" --revert ;; "") exec "$ci" redline ;; *) exec "$ci" "$dry" "${@:3}" ;; esac
+    fi
     name=${names[$profile]:-}
-    [[ -n $name ]] || { echo "use: tba theme status | void-black | redline | signal | blackout [--dry-run]" >&2; exit 2; }
+    [[ -n $name ]] || { echo "use: tba theme status | void-black | redline | signal | blackout | cipher [--dry-run]" >&2; exit 2; }
     wall=/usr/share/backgrounds/tba/$profile-vector-4k.png
     [[ -d /usr/share/themes/$name && -d /usr/share/icons/$name && -r $wall ]] \
         || { echo "profile $name is not installed (package tba-zorin-assets)" >&2; exit 1; }
