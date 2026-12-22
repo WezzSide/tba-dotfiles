@@ -15,6 +15,7 @@ PLY = "usr/share/plymouth/themes/tba-void"
 GDM = "usr/share/gnome-shell/theme/TBA-Void-Black/gnome-shell-theme.gresource"
 GRUB_THEME_DIR = "boot/grub/tba-zorin"
 SLIDE = "usr/share/ubiquity-slideshow/slides/welcome.html"
+GDM_DCONF = "etc/dconf/db/gdm.d/95-tba-login"
 
 THEME = """[Plymouth Theme]
 Name=TBA Void Black
@@ -157,7 +158,13 @@ GRUB_TIMEOUT=5
 GRUB_THEME=/{GRUB_THEME_DIR}/theme.txt
 GRUB_FONT=/{GRUB_THEME_DIR}/unicode.pf2
 """)
-        gdm_resource(root, work, wallpapers / "void-black-vector-4k.png")
+        # The login variant has no shield behind GDM's centred user list (tools/login-background, VM finding 3)
+        login = wallpapers / "void-black-login-4k.png"
+        gdm_resource(root, work, login if login.is_file() else wallpapers / "void-black-vector-4k.png")
+        # Hide the distribution logo under the user list. The gdm dconf profile reads system-db:gdm before the
+        # greeter defaults, so this key wins over the one Zorin ships. dconf update runs in postinst and postrm.
+        write(root, GDM_DCONF, "# TBA // OS: no distribution logo on the login screen (tba-zorin-boot)\n"
+              "[org/gnome/login-screen]\nlogo=''\n")
         write(root, SLIDE, """<div class="header"><h1 class="slidetitle">TBA // OS</h1></div>
 <div class="main wide"><img class="background" alt="" src="screenshots/tba-void.png" /></div>
 """)
@@ -190,6 +197,7 @@ set -eu
 if [ "$1" = configure ]; then
     update-alternatives --install /usr/share/plymouth/themes/default.plymouth default.plymouth /{PLY}/tba-void.plymouth 240 --slave /usr/share/plymouth/themes/default.grub default.plymouth.grub /{PLY}/tba-void.grub
     update-alternatives --install /usr/share/gnome-shell/gdm-theme.gresource gdm-theme.gresource /{GDM} 30
+    if command -v dconf >/dev/null; then dconf update; fi
     if test -e /boot/grub/grub.cfg; then update-grub; fi
     dpkg-trigger --no-await update-initramfs
 fi
@@ -200,6 +208,7 @@ case "$1" in
  remove|abort-install|disappear)
     update-alternatives --remove default.plymouth /{PLY}/tba-void.plymouth
     update-alternatives --remove gdm-theme.gresource /{GDM}
+    if command -v dconf >/dev/null; then dconf update; fi
     dpkg-divert --package tba-zorin-boot --rename --remove /{SLIDE}
     if test -e /boot/grub/grub.cfg; then update-grub; fi
     if command -v update-initramfs >/dev/null; then dpkg-trigger --no-await update-initramfs; fi
