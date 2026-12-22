@@ -23,8 +23,8 @@ jobs:
         run: tools/tba-tokens lint
       - name: Shell syntax
         run: |
-          bash -n install.sh packaging/*.sh home/.local/bin/tba home/.local/bin/tba-backup tools/theme-shots/run
-          shellcheck -S error install.sh packaging/*.sh
+          bash -n install.sh packaging/*.sh home/.local/bin/tba home/.local/bin/tba-backup tools/theme-shots/run presets/*.sh assets/cipher/*.sh assets/cipher/libreoffice/install.sh
+          shellcheck -S error install.sh packaging/*.sh presets/*.sh assets/cipher/*.sh
       - name: Collection manifest and tests
         working-directory: assets/collection/desktop
         run: |

@@ -1,4 +1,4 @@
-# TBA // Cipher desktop theme (1.4 work)
+# TBA // Cipher desktop theme
 
 The Cipher Seal / Redline design (Design Study 03, 2026-12-09) on the Zorin 18 desktop, matching the
 TBA Cipher Obsidian theme. Rules: 0px radius, 1px lines, no shadows, no gradients, dark only, Chakra Petch,
@@ -50,8 +50,8 @@ icons need Lawnchair because Pixel Launcher has no icon-pack support. Steps and 
 
 ## Not done yet (deliberately)
 
-- **Packaging:** the themes and wallpapers are not in `tba-zorin-assets` yet. The 1.1.0 kit checks a fixed
-  manifest and wallpaper count, so adding them means a kit change plus a build on Zorin.
+- **System-wide themes:** `tba-os-desktop` ships Cipher in `/usr/share/tba-os/cipher` and `tba theme cipher`
+  copies it per user. It is not in `tba-zorin-assets`, whose kit checks a fixed manifest and wallpaper count.
 - **Boot / login wiring:** GRUB theme, Plymouth script and GDM logo for Cipher. System-level, needs a
   reboot test with Wes at the keyboard (LUKS + Secure Boot).
 - **Seal lettering:** the seal SVGs are the 2026-12-09 study with DejaVu outlines, not yet rebuilt with

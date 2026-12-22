@@ -12,6 +12,8 @@ export TBA_VERSION=${1:-$(cat "$REPO/VERSION")}
 export TBA_MAINTAINER=${TBA_MAINTAINER:-THE BLACK AGENCY <wesley@bolk.dev>}
 KIT=$REPO/assets/collection/integration/kit-1.1.0
 export PYTHONDONTWRITEBYTECODE=1
+# Without this PNG the login screen would silently get the old background with the shield (VM finding 3)
+[[ -f $REPO/assets/collection/desktop/wallpapers/void-black-login-4k.png ]] || "$REPO/tools/login-background"
 B=$(mktemp -d); trap 'rm -rf "$B"' EXIT
 
 python3 "$KIT/build_assets_deb.py" --assets-root "$REPO/assets/collection/desktop" --output-dir "$B/out" >/dev/null

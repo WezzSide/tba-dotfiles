@@ -25,8 +25,9 @@ sudo apt install ./tba-*_all.deb
 ~/tba-dotfiles/install.sh              # only if the list is what you expect
 ```
 
-On a machine that already has the user layer, skip the two `install.sh` lines; the package does not touch
-an existing `~/tba-dotfiles`.
+On a machine that already has the user layer, run `tba-os-setup --refresh` instead of the two `install.sh`
+lines (5.0 and later). It keeps the old `~/tba-dotfiles` next to the new one, and refuses if that folder is a
+git checkout: update that one with git, then run its `install.sh`.
 
 ## First reboot
 

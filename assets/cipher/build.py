@@ -156,7 +156,7 @@ def wallpaper_svg(p, w, h, kind):
         body.append(label(w - m - 40 * u, m + 120 * u, "TBA // INTERNAL", 18 * u, p["faint"], disp, "end", 500))
         body.append(label(m + 40 * u, h - m - 120 * u, "SHA-256 " + TOK["digest"]["sha256"], 13 * u, p["faint"], mono,
                           weight=400, spacing=0.08))
-        body.append(label(w - m - 40 * u, h - m - 120 * u, p["pname"].upper() + "  //  1.4", 18 * u, p["muted"], disp, "end", 500))
+        body.append(label(w - m - 40 * u, h - m - 120 * u, p["pname"].upper() + "  //  5.0", 18 * u, p["muted"], disp, "end", 500))
     if kind == "desktop":
         s = min(w, h) * 0.40
         cx, cy = w / 2, h / 2
