@@ -1,11 +1,20 @@
 # Checks that need no Zorin system: palette lint, shell syntax, generated files in sync, Plymouth size.
 # The packages themselves are not built here: boot and defaults are generated against a Zorin system.
-# Not run yet: the repository has no remote (build 1.3 task list, H2 and I3).
+# Run by hand from the Actions tab with "Run workflow" (workflow_dispatch).
 name: checks
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   checks:
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Tools
@@ -14,8 +23,8 @@ jobs:
         run: tools/tba-tokens lint
       - name: Shell syntax
         run: |
-          bash -n install.sh packaging/*.sh home/.local/bin/tba home/.local/bin/tba-backup tools/theme-shots/run
-          shellcheck -S error install.sh packaging/*.sh
+          bash -n install.sh packaging/*.sh home/.local/bin/tba home/.local/bin/tba-backup tools/theme-shots/run presets/*.sh assets/cipher/*.sh assets/cipher/libreoffice/install.sh
+          shellcheck -S error install.sh packaging/*.sh presets/*.sh assets/cipher/*.sh
       - name: Collection manifest and tests
         working-directory: assets/collection/desktop
         run: |
