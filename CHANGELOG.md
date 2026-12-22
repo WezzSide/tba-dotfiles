@@ -12,6 +12,21 @@ All five packages (`tba-zorin-assets`, `tba-zorin-boot`, `tba-zorin-defaults`, `
   with `tba theme cipher [palette]`, undo with `tba theme cipher revert`. Not packaged and not wired into
   boot or login yet.
 
+## 1.3.0~beta10 (unreleased)
+
+Not built, installed or boot-tested yet. beta 9 was never published, so this is the first release with its
+passphrase fix; build it on a Zorin 18.1 machine with `packaging/build-assets.sh`.
+
+- Login screen (VM finding 3 of beta 8): GDM gets a background without the skull shield, which sat behind the
+  user list (`tools/login-background` writes `void-black-login-4k.svg`; render the PNG with Inkscape before
+  building, otherwise the old background is used). `tba-zorin-boot` sets `org.gnome.login-screen logo=''` in
+  `/etc/dconf/db/gdm.d/95-tba-login` to hide the Zorin logo and runs `dconf update`; not yet seen on a login screen.
+- Wallpaper (finding 8): `install.sh` sets both wallpaper keys to the static Void Black image before the day
+  cycle runs, so the dark key no longer names `Zorin-Dark.jpg` during the first login.
+- From 7 December: while TBA BLACK VAULT (the separate `tba-black-vault` component) is active, `tba theme`
+  leaves the icon theme alone and `install.sh` skips the files, fonts and dconf keys it owns. The kitty config
+  includes `tba-typography.conf` last, so the BLACK VAULT terminal font wins. Without BLACK VAULT nothing changes.
+
 ## 1.3.0~beta9 (2026-12-03)
 
 Tested in the Zorin 18.1 VM (`docs/evidence/20261203-vm-zorin181-1.3.0-beta9/`); not installed on any machine.

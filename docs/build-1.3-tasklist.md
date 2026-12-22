@@ -34,6 +34,17 @@ OLD=/home/gebruiker/Development/Projects/tba-os/hp-probook-i5/dotfiles/tba-dotfi
 
 Figures that changed since the 1.3 audit: 181 visible launchers, 148 without a TBA icon (coverage 18 %).
 
+## Status on 9 December
+
+- The source now has a private remote, `WezzSide/tba-dotfiles` (default branch `build-1.3-beta9`), so H2 is
+  done for the source as well; the notes below that say "no remote" are from before that.
+- I3: `checks` has run on GitHub twice, both `startup_failure` with no job started. The workflow file parses.
+  A startup failure with no job usually points at the repository's Actions settings or the account's Actions
+  minutes for private repos, not at the YAML (not confirmed).
+- beta 9 is still not a release: the newest on `tba-releases` is `v1.3.0-beta8`. The commits of 7 December
+  (BLACK VAULT preservation, terminal typography) are on top of beta 9 without a version bump.
+- Drafted, not built or booted: beta 8 findings 3 (login screen) and 8 (dark wallpaper key). See I1.
+
 ## Decisions that are yours
 
 - [ ] **D-0 Blue-grey neutrals.** Replace them with the neutral scale in `tokens.json` (changes how surfaces look in all four profiles), or keep them.
@@ -269,7 +280,13 @@ Before any item here: phase 1 done, fallback kernel present, and this check list
 - [ ] **I1** `tba-zorin-*` 1.3.0 and `tba-os-desktop` 1.3.0 built from the repo (M, P0). Done when `apt install ./dist/*.deb` works on a clean Zorin 18.1 VM.
   - Note 2 December: built as `1.3.0~beta1`. `packaging/test-install.sh` installs and removes all five in a clean Ubuntu 24.04 container without errors (`docs/evidence/20261202-container-install-1.3.0-beta1.log`). A Zorin 18.1 VM and a real boot are still open, so this stays unticked.
   - Note 3 December (beta8): installed on a clean Zorin 18.1 VM with Secure Boot and LUKS (`tools/vm-test/`). Install, GRUB, the passphrase prompt, login, first-login setup, recovery and the fallback kernel work. Eight findings, the first being that Escape at the Pulse passphrase prompt shows the passphrase in clear text; see `docs/evidence/20261203-vm-zorin181-1.3.0-beta8/README.md`. Unticked until those are judged and removal and the upgrade path are tested.
-  - Note 3 December (beta9): findings 1, 2, 4, 5 and 6 are fixed and re-tested in the VM, and removal of all five packages was tested (`docs/evidence/20261203-vm-zorin181-1.3.0-beta9/README.md`). Open: findings 3, 7 (now reported by `tba boot status`, not changed) and 8, a first login on beta 9, and the upgrade from the installed 1.1.0-1/1.2.0 packages. beta 9 is built in `dist/` but not published as a release. Until it is installed on the ProBook, Escape at the passphrase prompt there still shows what is typed.
+  - Note 3 December (beta9): findings 1, 2, 4, 5 and 6 are fixed and re-tested in the VM, and removal of all five packages was tested (`docs/evidence/20261203-vm-zorin181-1.3.0-beta9/README.md`). Open: findings 3, 7 (now reported by `tba boot status`, not changed) and 8, a first login on beta 9, and the upgrade from the installed 1.1.0-1/1.2.0 packages. beta 9 is built in `dist/` but not published as a release.
+  - Note 9 December (draft): finding 3: `tba-zorin-boot` uses a login background without the shield
+    (`tools/login-background` writes `void-black-login-4k.svg`; the PNG still has to be rendered with Inkscape) and
+    sets `org.gnome.login-screen logo=''` in `/etc/dconf/db/gdm.d/95-tba-login`. That the gdm system db wins over
+    Zorin's logo is an assumption to check in the VM. Finding 8: `dconf/desktop.ini` sets both wallpaper keys to the
+    static Void Black image before the day cycle runs. Finding 7 (recovery entries and the fallback kernel boot
+    without the splash) is yours to accept or reverse. Until it is installed on the ProBook, Escape at the passphrase prompt there still shows what is typed.
 - [x] **N12 Rebuild the defaults against Zorin 18.1** (S): `build-report.json` records a Zorin 17.3 image. Done when the new report names 18.1 and lists the same session names.
   - Result 2 December: the report names Zorin OS 18.1, session `zorin` / `zorin:GNOME`, 16 effective-default checks. The builder needed a fix for a malformed schema file that Zorin 18 ships.
 - [ ] **I2** Apply decision D-3 (S, P1). Expected saving about 75 MB.
