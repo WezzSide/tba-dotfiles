@@ -27,7 +27,8 @@ ${R}${B}tba${Z} ${D}· THE BLACK AGENCY toolkit${Z}
   ${T}tba wallpaper${Z} ${D}day | static${Z}     Void Black that follows the time of day, or the plain one
   ${T}tba theme${Z} ${D}status | void-black | redline | signal | blackout${Z}  one profile on every surface
   ${T}tba theme cipher${Z} ${D}[purple|redline|signal|blackout|void-black] | revert${Z}  TBA // Cipher preview (user level)
-  ${T}tba defend menu${Z} ${D}[--revert]${Z}      TBA // Defend menu: blue-team tools by NIST CSF function (1.4)
+  ${T}tba defend${Z} ${D}status | extras | openscap${Z}  blue-team posture by NIST CSF function (1.4, tba-defend-desktop)
+  ${T}tba defend menu${Z} ${D}[--revert]${Z}      TBA // Defend menu folder for this user
   ${T}tba theme black-vault${Z} ${D}status | apply | profile <a-f|name> | verify | doctor | rollback${Z}
   ${T}tba fonts${Z} ${D}status | verify${Z}        BLACK VAULT fonts
   ${T}tba icons${Z} ${D}status${Z}                 BLACK VAULT icon theme
@@ -316,8 +317,12 @@ case ${1:-help} in
     present) present "${2:-status}" ;;
     defend)
         dm=$HOME/tba-dotfiles/defend/menu/install-menu.sh
-        [[ -x $dm ]] || { echo "missing $dm (needs the 1.4 work in ~/tba-dotfiles)" >&2; exit 1; }
-        case ${2:-} in menu) shift 2; exec "$dm" "$@" ;; *) echo "use: tba defend menu [--revert|--dry-run]" >&2; exit 2 ;; esac ;;
+        [[ ${2:-} != menu || -x $dm ]] || { echo "missing $dm (needs the 1.4 work in ~/tba-dotfiles)" >&2; exit 1; }
+        case ${2:-status} in
+            menu) shift 2; exec "$dm" "$@" ;;
+            *) command -v tba-defend >/dev/null || { echo "tba-defend is not installed (package tba-defend-desktop)" >&2; exit 1; }
+               shift; exec tba-defend "$@" ;;
+        esac ;;
     webui) shift; webui "$@" ;;
     help|-h|--help) usage ;;
     *) usage; exit 2 ;;

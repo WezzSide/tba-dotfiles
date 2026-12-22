@@ -17,7 +17,8 @@ FUNCS = [  # id, label, comment, icon
 RUN = "tba-defend-run"  # terminal tools: Exec=kitty --hold tba-defend-run <id> (desktop Exec quoting stays trivial)
 # func, file id, name, comment, tryexec, exec, terminal-only (wrapped in kitty), icon
 TOOLS = [
-    ("govern", "openscap", "OpenSCAP Workbench", "Check the machine against a security policy", "scap-workbench", "scap-workbench", False, "scap-workbench"),
+    ("govern", "openscap", "OpenSCAP", "Check the machine against a security policy (SCAP content)", "oscap", "tba-defend openscap", True, "utilities-terminal"),
+    ("govern", "posture", "TBA posture report", "tba defend status: all six functions at a glance", "tba-defend", "tba-defend status", True, "security-high"),
     ("govern", "lynis-baseline", "Lynis baseline", "Full system audit as a baseline report", "lynis", "sudo lynis audit system", True, "utilities-terminal"),
     ("identify", "zenmap", "Zenmap", "Network scanner (nmap) with a GUI", "zenmap", "zenmap", False, "zenmap"),
     ("identify", "nmap-local", "nmap: local network", "Ping sweep of the local networks", "nmap", "ip -4 -o addr show scope global | awk '{print $4}' | xargs -r nmap -sn", True, "utilities-terminal"),

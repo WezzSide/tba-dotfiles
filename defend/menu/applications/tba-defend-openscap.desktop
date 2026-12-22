@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=OpenSCAP Workbench
-Comment=Check the machine against a security policy
-TryExec=scap-workbench
-Exec=scap-workbench
-Icon=scap-workbench
+Name=OpenSCAP
+Comment=Check the machine against a security policy (SCAP content)
+TryExec=oscap
+Exec=kitty --hold tba-defend-run openscap
+Icon=utilities-terminal
 Terminal=false
 Categories=X-TBA-Defend;X-TBA-Defend-Govern;
 Keywords=tba;defend;govern;security;

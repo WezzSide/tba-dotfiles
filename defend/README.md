@@ -19,4 +19,5 @@ tba defend menu               # launchers, Zorin menu submenu, "TBA // Defend" a
 tba defend menu --revert      # remove exactly what was added
 ```
 
-Not done yet: installing the tools (package), `tba defend status`, CyberChef offline, the SOC-stack launchers.
+Package: `packaging/build-defend.sh` builds `tba-defend-desktop` (tools, system-wide menu, `tba-defend`).
+Not done yet: CyberChef offline, the SOC-stack launchers, the Wazuh agent (needs the ZBook manager).

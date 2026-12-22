@@ -21,6 +21,12 @@ All five packages (`tba-zorin-assets`, `tba-zorin-boot`, `tba-zorin-defaults`, `
   functions (Govern, Identify, Protect, Detect, Respond, Recover) in the Zorin menu and as an app-grid folder.
   A launcher only shows once its tool is installed. The tools themselves come with the `tba-defend-desktop`
   package (next step); the Wazuh SOC stack goes on the ZBook via tba-beheertool.
+- New package **tba-defend-desktop** (`packaging/build-defend.sh`, architecture all): nmap, arp-scan, Lynis,
+  OpenSCAP + SCAP Security Guide, ufw/gufw, AppArmor utils, ClamAV, YARA, rkhunter, Wireshark/tshark, Timeshift,
+  restic, TestDisk/PhotoRec (Depends); Zenmap, fail2ban, Suricata, ClamAV daemon (Recommends); USBGuard (Suggests,
+  it blocks new USB devices). Installs the TBA // Defend menu system-wide and `tba-defend`
+  (`tba defend status | extras | openscap`). It does not switch the firewall on (that would block tailnet
+  services); `status` flags it. Install-tested in an Ubuntu 24.04 container with `--no-install-recommends`.
 - kitty: `tba-colors.conf` is now included after the Void Black defaults, so a palette's colours win.
 - Mock-ups of the three layout candidates: `design/purple-1.4/` (A // Console chosen).
 
