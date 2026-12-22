@@ -16,7 +16,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      # plain git, so the workflow needs no action from outside this repository
+      - name: Checkout
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init -q .
+          git fetch -q --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" "$GITHUB_REF"
+          git checkout -q FETCH_HEAD
       - name: Tools
         run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck python3-pil python3-fonttools
       - name: Palette lint
