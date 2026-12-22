@@ -18,7 +18,8 @@ TOK = json.loads((HERE / "tokens.json").read_text())
 ONLY_CSS = "--only-css" in sys.argv
 
 THEME_NAMES = {"redline": "TBA-Cipher", "signal": "TBA-Cipher-Signal",
-               "blackout": "TBA-Cipher-Blackout", "void-black": "TBA-Cipher-Void-Black"}
+               "blackout": "TBA-Cipher-Blackout", "void-black": "TBA-Cipher-Void-Black",
+               "purple": "TBA-Cipher-Purple"}
 SIZES = {"4k": (3840, 2160), "ultrawide": (3440, 1440), "16x10": (2560, 1600),
          "portrait": (2160, 3840), "lock-4k": (3840, 2160)}
 
