@@ -17,6 +17,9 @@ build() {
     [[ -f $NOTES ]] || die "missing $NOTES"
     [[ ! -e $OUT ]] || die "$OUT exists already; move it away or raise VERSION"
     command -v inkscape >/dev/null || die "inkscape is missing (sudo apt install inkscape)"
+    local ink; ink=$(inkscape --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+' | head -1)
+    [[ $(printf '%s\n' 1.4 "$ink" | sort -V | head -1) == 1.4 ]] \
+        || echo "release: Inkscape $ink is older than 1.4, the login background can show colour bands" >&2
     python3 -c 'import fontTools' 2>/dev/null || die "fontTools is missing (sudo apt install python3-fonttools)"
     B=$(mktemp -d); trap 'rm -rf "$B"' EXIT
     git -C "$REPO" archive HEAD | tar -x -C "$B"      # ignored and untracked files stay out of the packages
