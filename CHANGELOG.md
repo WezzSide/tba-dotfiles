@@ -4,14 +4,9 @@ All five packages (`tba-zorin-assets`, `tba-zorin-boot`, `tba-zorin-defaults`, `
 `tba-zorin-desktop`) share the version in `VERSION`. Releases are at
 <https://github.com/WezzSide/tba-releases/releases>.
 
-## 1.4.0 (unreleased, in progress)
+## Unreleased (after 5.0.0~rc1)
 
-- TBA // Cipher desktop theme (`assets/cipher/`): the Cipher Seal / Redline design from the Obsidian theme on
-  the desktop. One token file drives GNOME Shell 46, GTK 3 and GTK 4 colours in four palettes (Redline default,
-  Signal, Blackout, Void Black), plus desktop, lock-screen, GRUB, Plymouth and login artwork. Preview it per user
-  with `tba theme cipher [palette]`, undo with `tba theme cipher revert`. Not packaged and not wired into
-  boot or login yet.
-- 1.4 "Purple" direction (towards Kali Purple, decided 2026-12-18/22): a fifth palette, **Purple**, is now the
+- "Purple" direction (towards Kali Purple, decided 2026-12-18/22): a fifth palette, **Purple**, is now the
   default (indigo-black, violet `#9D4EFF`). Purple loosens the Cipher rules: 4px controls, 8px panels and popovers,
   pill switches, a violet focus glow, a 38px bar and Inter for UI text (Chakra Petch stays for the bar and
   headings; needs `fonts-inter`). The other palettes keep 0px. For Purple, `tba theme cipher` also sets the
@@ -29,6 +24,42 @@ All five packages (`tba-zorin-assets`, `tba-zorin-boot`, `tba-zorin-defaults`, `
   services); `status` flags it. Install-tested in an Ubuntu 24.04 container with `--no-install-recommends`.
 - kitty: `tba-colors.conf` is now included after the Void Black defaults, so a palette's colours win.
 - Mock-ups of the three layout candidates: `design/purple-1.4/` (A // Console chosen).
+
+## 5.0.0~rc1 (unreleased)
+
+Replaces the planned 1.3.0~rc2 and 1.4.0, which were never built. Not yet built on Zorin, installed on a machine
+or boot-tested. Also contains everything under 1.3.0~rc2 below.
+
+- Default shell theme is TBA-Redline, as in 1.3.0~rc1. GTK, icons and cursor stay on Void Black.
+- Login screen: the background carries the worn v2 wordmark. `packaging/build-assets.sh` renders the PNG itself
+  and stops when Inkscape is missing, where it used to fall back to the old background.
+- `tba-os-desktop` carries TBA // Cipher in `/usr/share/tba-os/cipher`: `tba theme cipher [palette]` for the
+  look, `tba cipher icons` for five app icons and `tba cipher libreoffice` for the templates. All optional, per
+  user and reversible.
+- `tba preset google-microsoft` installs the Google and Microsoft apps switched on in its conf file.
+- `tba-os-setup --refresh` replaces an older `~/tba-dotfiles` after an upgrade and keeps the previous copy
+  (beta 9 finding 2). It refuses to touch a git checkout.
+- `packaging/release.sh` builds, tests, checksums and publishes a release from the Zorin machine.
+- Android artwork (`assets/cipher/ANDROID.md`) is in the source only, not in the packages.
+- TBA // Cipher desktop theme (`assets/cipher/`): the Cipher Seal / Redline design from the Obsidian theme on
+  the desktop. One token file drives GNOME Shell 46, GTK 3 and GTK 4 colours in five palettes (Purple default,
+  Redline, Signal, Blackout, Void Black), plus desktop, lock-screen, GRUB, Plymouth and login artwork. Preview it per user
+  with `tba theme cipher [palette]`, undo with `tba theme cipher revert`. Not wired into boot or login yet.
+
+## 1.3.0~rc2 (not released, part of 5.0.0~rc1)
+
+Not built, installed or boot-tested yet; build it on a Zorin 18.1 machine with `packaging/build-assets.sh`.
+Named rc2 because apt sorts `1.3.0~beta10` below `1.3.0~rc1`, which was built without the two fixes below.
+
+- Login screen (VM finding 3 of beta 8): GDM gets a background without the skull shield, which sat behind the
+  user list (`tools/login-background` writes `void-black-login-4k.svg`; render the PNG with Inkscape before
+  building, otherwise the old background is used). `tba-zorin-boot` sets `org.gnome.login-screen logo=''` in
+  `/etc/dconf/db/gdm.d/95-tba-login` to hide the Zorin logo and runs `dconf update`; not yet seen on a login screen.
+- Wallpaper (finding 8): `install.sh` sets both wallpaper keys to the static Void Black image before the day
+  cycle runs, so the dark key no longer names `Zorin-Dark.jpg` during the first login.
+- From 7 December: while TBA BLACK VAULT (the separate `tba-black-vault` component) is active, `tba theme`
+  leaves the icon theme alone and `install.sh` skips the files, fonts and dconf keys it owns. The kitty config
+  includes `tba-typography.conf` last, so the BLACK VAULT terminal font wins. Without BLACK VAULT nothing changes.
 
 ## 1.3.0~beta9 (2026-12-03)
 

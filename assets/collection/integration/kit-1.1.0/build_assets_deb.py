@@ -125,7 +125,8 @@ def build(source: Path, output: Path) -> dict:
                 else:
                     first[content] = entry
         copy_tree('sounds/TBA', 'usr/share/sounds/TBA')
-        wallpapers = sorted((source / 'wallpapers').glob('*.png'))
+        # the login screen background is compiled into tba-zorin-boot, it is not a desktop wallpaper
+        wallpapers = sorted(p for p in (source / 'wallpapers').glob('*.png') if p.name != 'void-black-login-4k.png')
         if len(wallpapers) != 23:
             raise ValueError(f'Expected 23 wallpaper PNGs from release 1.1.0, found {len(wallpapers)}')
         for wallpaper in wallpapers:

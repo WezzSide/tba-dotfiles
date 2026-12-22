@@ -1,4 +1,4 @@
-# TBA // Cipher desktop theme (1.4 work)
+# TBA // Cipher desktop theme
 
 The Cipher Seal / Redline design (Design Study 03, 2026-12-09) on the Zorin 18 desktop, matching the
 TBA Cipher Obsidian theme. Rules: 0px radius, 1px lines, no shadows, no gradients, dark only, Chakra Petch,
@@ -42,12 +42,26 @@ Or `tba theme cipher [palette]` / `tba theme cipher revert`. The installer copie
 shell theme (User Themes extension), desktop and lock wallpaper. It saves the old values once to
 `~/.local/state/tba-cipher/backup.tsv`. It never touches boot, GRUB, Plymouth, GDM or `~/.config/gtk-4.0`.
 
+## Android (Pixel 10 Pro)
+
+`android.py` + `android-iconpack.sh` make phone wallpapers (1280 x 2856, home + lock), 23 phone icons in the
+same tile and a sideloadable icon pack APK per palette, into `generated/android/`. Stock unrooted Pixel; the
+icons need Lawnchair because Pixel Launcher has no icon-pack support. Steps and caveats: [ANDROID.md](ANDROID.md).
+
 ## Not done yet (deliberately)
 
-- **Packaging:** the themes and wallpapers are not in `tba-zorin-assets` yet. The 1.1.0 kit checks a fixed
-  manifest and wallpaper count, so adding them means a kit change plus a build on Zorin.
+- **System-wide themes:** `tba-os-desktop` ships Cipher in `/usr/share/tba-os/cipher` and `tba theme cipher`
+  copies it per user. It is not in `tba-zorin-assets`, whose kit checks a fixed manifest and wallpaper count.
 - **Boot / login wiring:** GRUB theme, Plymouth script and GDM logo for Cipher. System-level, needs a
   reboot test with Wes at the keyboard (LUKS + Secure Boot).
 - **Seal lettering:** the seal SVGs are the 2026-12-09 study with DejaVu outlines, not yet rebuilt with
   Chakra Petch; silhouette and lettering still wait for acceptance.
 - **Icons:** five app icons exist; the rest of the icon and cursor theme is still the 1.1 TBA set.
+
+## LibreOffice
+
+`libreoffice/` holds the Cipher house style for LibreOffice as one extension (`TBA-Cipher.oxt`): Writer
+templates (standard TBA document as the default for new documents, letter, memo, report, blank), Calc (sheet, invoice, blank default), an Impress deck plus a start deck as the default, the
+`TBA-Cipher.soc` palette, the "TBA Cipher" application colour scheme and the brand fonts as defaults for new
+documents. Documents use the R4 `paper` profile (print); the deck is dark Redline. Install with
+`libreoffice/install.sh`, undo with `--revert`. Details in `libreoffice/README.md` (Dutch).

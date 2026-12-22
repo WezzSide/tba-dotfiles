@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ooo:color-table xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:svg="http://www.w3.org/2000/svg" xmlns:ooo="http://openoffice.org/2004/office">
+ <draw:color draw:name="TBA Papier Ink" draw:color="#171b20"/>
+ <draw:color draw:name="TBA Papier Secundair" draw:color="#404956"/>
+ <draw:color draw:name="TBA Papier Rand" draw:color="#75808c"/>
+ <draw:color draw:name="TBA Papier Control" draw:color="#536170"/>
+ <draw:color draw:name="TBA Papier Vlak" draw:color="#f2f4f6"/>
+ <draw:color draw:name="TBA Papier Hover" draw:color="#e2e9f0"/>
+ <draw:color draw:name="TBA Papier Accent" draw:color="#9c1632"/>
+ <draw:color draw:name="TBA Papier Link" draw:color="#00546a"/>
+ <draw:color draw:name="TBA Papier Alert" draw:color="#98203b"/>
+ <draw:color draw:name="TBA Wit" draw:color="#ffffff"/>
+ <draw:color draw:name="TBA Canvas" draw:color="#050608"/>
+ <draw:color draw:name="TBA Surface" draw:color="#121317"/>
+ <draw:color draw:name="TBA Hover" draw:color="#252b35"/>
+ <draw:color draw:name="TBA Border" draw:color="#48515f"/>
+ <draw:color draw:name="TBA Control" draw:color="#737e8c"/>
+ <draw:color draw:name="TBA Secondary" draw:color="#b1bac7"/>
+ <draw:color draw:name="TBA Ink" draw:color="#e5e7eb"/>
+ <draw:color draw:name="TBA Focus" draw:color="#67e8f9"/>
+ <draw:color draw:name="TBA Link" draw:color="#70e8f9"/>
+ <draw:color draw:name="TBA Alert" draw:color="#ff6781"/>
+ <draw:color draw:name="TBA Accent Redline" draw:color="#ff1744"/>
+ <draw:color draw:name="TBA Accent Signal" draw:color="#00e5ff"/>
+ <draw:color draw:name="TBA Accent Blackout" draw:color="#d1d5db"/>
+ <draw:color draw:name="TBA Accent Void Black" draw:color="#00ff41"/>
+ <draw:color draw:name="TBA Status Nominal" draw:color="#65d68b"/>
+ <draw:color draw:name="TBA Status Inference active" draw:color="#00ff41"/>
+ <draw:color draw:name="TBA Status Approval required" draw:color="#ffd166"/>
+ <draw:color draw:name="TBA Status Alert" draw:color="#ff6781"/>
+ <draw:color draw:name="TBA Status Unknown / Offline" draw:color="#b1bac7"/>
+ <draw:color draw:name="TBA Status Nominaal (papier)" draw:color="#1d6b3a"/>
+ <draw:color draw:name="TBA Status Actief (papier)" draw:color="#0b5e2b"/>
+ <draw:color draw:name="TBA Status Goedkeuring (papier)" draw:color="#7a5200"/>
+ <draw:color draw:name="TBA Status Alarm (papier)" draw:color="#98203b"/>
+ <draw:color draw:name="TBA Status Onbekend (papier)" draw:color="#404956"/>
+ <draw:color draw:name="TBA Status Nominaal (papier vlak)" draw:color="#e3f3e8"/>
+ <draw:color draw:name="TBA Status Actief (papier vlak)" draw:color="#d9f7e2"/>
+ <draw:color draw:name="TBA Status Goedkeuring (papier vlak)" draw:color="#fff1cc"/>
+ <draw:color draw:name="TBA Status Alarm (papier vlak)" draw:color="#fbe3e8"/>
+ <draw:color draw:name="TBA Status Onbekend (papier vlak)" draw:color="#eceef1"/>
+</ooo:color-table>

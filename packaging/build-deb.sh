@@ -14,6 +14,9 @@ mkdir -p "$P/DEBIAN" "$P/usr/share/tba-os" "$P/usr/bin" "$P/etc/xdg/autostart" "
 # holds this machine's plans and handoffs. None of it is user layer.
 rsync -a --exclude .git --exclude .github --exclude dist --exclude packaging --exclude assets --exclude design --exclude preview \
     --include docs/iso.md --exclude 'docs/*' "$REPO/" "$P/usr/share/tba-os/dotfiles/"
+# TBA // Cipher runs from here (tba theme cipher): one shared copy, not one in every home directory
+rsync -aR "$REPO"/assets/cipher/./{install-user.sh,install-icons.sh,generated/themes,generated/wallpapers,generated/icons,generated/terminal} \
+    "$REPO"/assets/cipher/./libreoffice/{install.sh,TBA-Cipher.oxt,templates} "$P/usr/share/tba-os/cipher/"
 cp -a "$REPO/system/plymouth/tba-void-pulse" "$P/usr/share/plymouth/themes/"
 # console echo off before the passphrase prompt, back on for the rescue shell (see the script)
 for d in init-top panic; do
@@ -23,10 +26,19 @@ done
 cat > "$P/usr/bin/tba-os-setup" <<'SH'
 #!/bin/sh
 # Applies the TBA // OS user layer to the current account. --first-login runs it only once.
+# --refresh replaces an older ~/tba-dotfiles with the packaged one after an upgrade. The old copy is kept next
+# to it, and a git checkout is never touched.
 marker="${XDG_STATE_HOME:-$HOME/.local/state}/tba/os-setup.done"
 [ "${1:-}" = --first-login ] && [ -e "$marker" ] && exit 0
 # not in the live session of an installer ISO: it would download tools into RAM before the install
 [ "${1:-}" = --first-login ] && [ -d /cdrom/casper ] && exit 0
+if [ "${1:-}" = --refresh ] && [ -e "$HOME/tba-dotfiles" ]; then
+    if [ -L "$HOME/tba-dotfiles" ] || [ -e "$HOME/tba-dotfiles/.git" ]; then
+        echo "~/tba-dotfiles is your own checkout; update it with git instead" >&2; exit 1
+    fi
+    old="$HOME/tba-dotfiles.voor-$(cat /usr/share/tba-os/dotfiles/VERSION)-$(date +%Y%m%d-%H%M%S)"
+    mv "$HOME/tba-dotfiles" "$old" && echo "previous copy kept in $old"
+fi
 # links point into a per-user copy, so the user can still edit and commit their own dotfiles
 [ -d "$HOME/tba-dotfiles" ] || cp -a /usr/share/tba-os/dotfiles "$HOME/tba-dotfiles"
 "$HOME/tba-dotfiles/install.sh" && mkdir -p "$(dirname "$marker")" && touch "$marker"
@@ -50,11 +62,12 @@ Section: x11
 Priority: optional
 Architecture: all
 Maintainer: $MAINTAINER
-Depends: tba-zorin-assets (>= 1.1.0), tba-zorin-boot (>= 1.1.0), plymouth, grub-common, python3-pil, chafa, eza, bat, fzf, zoxide, fd-find, btop, git-delta, kitty, direnv, gh, rsync, curl, unzip, libnotify-bin, gir1.2-gtop-2.0
+Depends: tba-zorin-assets (>= 1.1.0), tba-zorin-boot (>= 1.1.0), plymouth, grub-common, python3-pil, chafa, eza, bat, fzf, zoxide, fd-find, btop, git-delta, kitty, direnv, git, gh, rsync, curl, unzip, libnotify-bin, gir1.2-gtop-2.0
 Recommends: docker.io | docker-ce, cubic
 Description: TBA // OS desktop layer (Void Black)
  User layer (shell, banner, tool themes, kitty, Starship, atuin, lazygit, yazi, mise,
- presentation mode, day-cycle wallpaper, weekly update check), the animated Pulse
+ presentation mode, day-cycle wallpaper, weekly update check), the optional Cipher
+ look, app presets, the animated Pulse
  boot splash and the Pulse GRUB theme. Every account gets the user layer at its next login.
 CTL
 

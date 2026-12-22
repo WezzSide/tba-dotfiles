@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""Write the login screen background: the Void Black 4K wallpaper without the skull shield.
+
+GDM centres the user list, so the shield of the desktop wallpaper (right of centre at 16:9, nearer the middle
+when a 16:10 or 4:3 screen crops it) ends up behind the list (beta 8 VM test, finding 3). The login variant
+keeps the gradient, lines, arcs and corner mark, drops the nested <svg> that holds the shield, and swaps the
+plain JetBrains Mono "TBA // OS" for a tactical stencil-style lockup: the letters are outlined to paths from an
+OFL font in assets/fonts (so the render does not depend on installed fonts) and worn through a grunge mask.
+
+  tools/login-background                    writes wallpapers/void-black-login-4k.svg and renders the PNG with Inkscape
+  tools/login-background --svg-only         writes only the SVG
+  tools/login-background --font blackops    other lettering: chakra (default), blackops, rajdhani
+  tools/login-background --style plate      other layouts: wordmark (default), type, plate, stacked, ghost, hud
+  tools/login-background --clean            no wear on the letters
+  tools/login-background --out FILE.svg     write somewhere else (previews); implies --svg-only
+
+Needs python3-fonttools. Render with Inkscape 1.4 like the other wallpapers, so gradients are dithered (build 1.3, E1).
+"""
+import argparse
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.ttLib import TTFont
+
+ROOT = Path(__file__).resolve().parent.parent
+WALL = ROOT / "assets/collection/desktop/wallpapers"
+FONTS = ROOT / "assets/fonts"
+SRC = WALL / "void-black-vector-4k.svg"
+SVG = WALL / "void-black-login-4k.svg"
+PNG = WALL / "void-black-login-4k.png"
+
+# name: (file, size in px at 4K, tracking in em)
+LETTERING = {
+    "chakra": ("chakra-petch/ChakraPetch-Bold.ttf", 150, 0.10),
+    "blackops": ("black-ops-one/BlackOpsOne-Regular.ttf", 140, 0.06),
+    "rajdhani": ("rajdhani/Rajdhani-Bold.ttf", 172, 0.12),
+}
+STYLES = ("type", "wordmark", "plate", "stacked", "ghost", "hud")
+TEXT = "TBA // OS"
+X, BASELINE = 288.0, 1728.0
+LIGHT, RED, GREY = "#E5E7EB", "#FF1744", "#6b7280"
+MONO = 'font-family="JetBrains Mono,DejaVu Sans Mono,monospace"'
+LOGO = ROOT / "design/v2/logotype/primary.svg"  # v2 wordmark, viewBox 4226.22 x 700
+# the area every lockup lives in; the wear mask covers all of it
+AREA = (0, 1000, 2600, 1160)
+
+
+def outline(text, font, size, x, baseline, tracking=0.0, fill=lambda ch: RED if ch == "/" else LIGHT):
+    """Return (svg <path> elements, advance width) for text set in an OFL font from assets/fonts."""
+    font = TTFont(FONTS / LETTERING[font][0]) if font in LETTERING else TTFont(font)
+    cmap, glyphs, hmtx = font.getBestCmap(), font.getGlyphSet(), font["hmtx"]
+    scale = size / font["head"].unitsPerEm
+    x0, parts = x, []
+    for ch in text:
+        name = cmap[ord(ch)]
+        pen = SVGPathPen(glyphs)
+        glyphs[name].draw(TransformPen(pen, (scale, 0, 0, -scale, x, baseline)))
+        if pen.getCommands():
+            parts.append(f'<path d="{pen.getCommands()}" fill="{fill(ch)}"/>')
+        x += hmtx[name][0] * scale + tracking * size
+    return parts, x - x0 - tracking * size
+
+
+def mono(x, y, text, size=26, spacing=9, fill=GREY, extra=""):
+    return f'<text x="{x:.1f}" y="{y:.1f}" {MONO} font-size="{size}" letter-spacing="{spacing}" fill="{fill}"{extra}>{text}</text>'
+
+
+def detail(width, y):
+    """Thin rule, red tick and serial under a word, like the v2 logotype detail line."""
+    return (f'<path d="M{X},{y}h{width:.1f}" stroke="{GREY}" stroke-width="2" opacity=".55"/>'
+            f'<path d="M{X + width + 18:.1f},{y}h48" stroke="{RED}" stroke-width="4"/>'
+            + mono(X, y + 48, "THE BLACK AGENCY · AUTHORISED ACCESS ONLY"))
+
+
+def style_type(font):
+    """The font lockup: TBA // OS in a tactical face, detail line underneath."""
+    size = LETTERING[font][1]
+    parts, width = outline(TEXT, font, size, X, BASELINE, LETTERING[font][2])
+    return "".join(parts), detail(width, BASELINE + 44)
+
+
+def style_wordmark(_):
+    """The custom v2 logotype (design/v2/logotype) instead of a font, worn like the rest."""
+    src = LOGO.read_text()
+    paths = "".join(re.findall(r"<path [^>]*/>", src))
+    h = 150
+    k = h / 700
+    width = 4226.22 * k
+    word = f'<g transform="translate({X} {BASELINE - h}) scale({k:.5f})">{paths}</g>'
+    return word, detail(width, BASELINE + 44)
+
+
+def style_plate(_):
+    """Stencilled equipment plate: notched frame, rivets, header and serial, Black Ops One inside."""
+    size = 128
+    pad_x, pad_top, pad_bot = 72, 96, 92
+    parts, width = outline(TEXT, "blackops", size, X + pad_x, BASELINE, 0.06)
+    x0, y0 = X, BASELINE - size - pad_top
+    w, h = width + 2 * pad_x, size + pad_top + pad_bot
+    c = 28  # chamfer
+    frame = (f'<path d="M{x0 + c},{y0}H{x0 + w - c}L{x0 + w},{y0 + c}V{y0 + h - c}L{x0 + w - c},{y0 + h}'
+             f'H{x0 + c}L{x0},{y0 + h - c}V{y0 + c}Z" fill="#E5E7EB" fill-opacity=".035" stroke="{LIGHT}" stroke-width="5"/>')
+    rivets = "".join(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="9" fill="none" stroke="{GREY}" stroke-width="4"/>'
+                     for cx in (x0 + 40, x0 + w - 40) for cy in (y0 + 40, y0 + h - 40))
+    head = (mono(x0 + 80, y0 + 52, "UNIT 01 · TBA", 26, 10, LIGHT)
+            + f'<rect x="{x0 + w - 330:.1f}" y="{y0 + 22}" width="250" height="40" fill="{RED}"/>'
+            + mono(x0 + w - 314, y0 + 52, "RESTRICTED", 24, 6, "#050608", ' font-weight="700"'))
+    foot = mono(x0 + 80, y0 + h - 32, "S/N TBA-OS-1.3 · LOT 0614", 22, 8)
+    return frame + "".join(parts) + head + foot, ""
+
+
+def style_stacked(_):
+    """Big TBA, OS knocked out of a red block underneath, callsign to the right."""
+    size = 300
+    top_base = BASELINE - 60
+    parts, width = outline("TBA", "chakra", size, X, top_base, 0.04)
+    bh = 96
+    by = top_base + 36
+    os_parts, os_w = outline("OS", "chakra", 76, 0, 0, 0.18)
+    bw = os_w + 96
+    block = f'<rect x="{X}" y="{by}" width="{bw:.1f}" height="{bh}" fill="{RED}"/>'
+    os_word = outline("OS", "chakra", 76, X + 48, by + bh / 2 + 76 * 0.36, 0.18, fill=lambda _: "#050608")[0]
+    slashes = outline("//", "chakra", 76, X + bw + 28, by + bh / 2 + 76 * 0.36, 0, fill=lambda _: RED)[0]
+    call = mono(X + bw + 150, by + 44, "THE BLACK AGENCY", 30, 12, LIGHT) + mono(X + bw + 150, by + 84, "OPERATING SYSTEM · BUILD 1.3", 24, 9)
+    return "".join(parts) + block + "".join(os_word) + "".join(slashes), call
+
+
+def style_ghost(_):
+    """A huge outlined TBA bleeding off the left edge, the small crisp lockup on top of it."""
+    big, _w = outline("TBA", "chakra", 900, -60, 1990, 0.02, fill=lambda _: "none")
+    big = "".join(p.replace('fill="none"', f'fill="none" stroke="{LIGHT}" stroke-width="3" stroke-opacity=".10"') for p in big)
+    parts, width = outline(TEXT, "chakra", 120, X, BASELINE, 0.10)
+    return "".join(parts), big + detail(width, BASELINE + 40)
+
+
+def style_hud(_):
+    """Targeting-HUD lockup: corner brackets, crosshair, telemetry readouts in Rajdhani."""
+    size = 150
+    parts, width = outline(TEXT, "rajdhani", size, X + 60, BASELINE, 0.14)
+    x0, y0, x1, y1 = X, BASELINE - size - 50, X + width + 120, BASELINE + 50
+    L = 46
+    br = "".join(f'<path d="M{a},{b + s * L}V{b}H{a + t * L}" fill="none" stroke="{LIGHT}" stroke-width="4"/>'
+                 for a, t in ((x0, 1), (x1, -1)) for b, s in ((y0, 1), (y1, -1)) )
+    cx, cy = x1 + 120, (y0 + y1) / 2
+    cross = (f'<circle cx="{cx}" cy="{cy}" r="34" fill="none" stroke="{RED}" stroke-width="3"/>'
+             f'<path d="M{cx - 54},{cy}h36M{cx + 18},{cy}h36M{cx},{cy - 54}v36M{cx},{cy + 18}v36" stroke="{RED}" stroke-width="3"/>'
+             f'<circle cx="{cx}" cy="{cy}" r="4" fill="{RED}"/>')
+    tele = (mono(x0, y0 - 28, "[ SYS ] TBA//OS 1.3 · SECURE BOOT OK · LUKS ARMED", 24, 8, GREY)
+            + mono(x0, y1 + 56, "AUTH REQUIRED", 26, 10, RED)
+            + mono(x0 + 390, y1 + 56, "GRID 31U · NODE 01 · LINK STABLE", 24, 8, GREY))
+    ticks = "".join(f'<path d="M{x0 + i * 40},{y1 + 14}v{14 if i % 5 else 24}" stroke="{GREY}" stroke-width="2"/>'
+                    for i in range(int((x1 - x0) / 40) + 1))
+    return "".join(parts), br + cross + tele + ticks
+
+
+WEAR = """<filter id="wear" x="{x}" y="{y}" width="{w}" height="{h}" filterUnits="userSpaceOnUse">
+  <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="fine"/>
+  <feComponentTransfer in="fine" result="specks"><feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 1 1 1"/></feComponentTransfer>
+  <feTurbulence type="fractalNoise" baseFrequency=".035 .12" numOctaves="3" seed="23" result="coarse"/>
+  <feComponentTransfer in="coarse" result="patches"><feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 .9 1 1"/></feComponentTransfer>
+  <feTurbulence type="turbulence" baseFrequency=".006 .35" numOctaves="2" seed="3" result="streak"/>
+  <feComponentTransfer in="streak" result="scratches"><feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 1 1 1"/></feComponentTransfer>
+  <feMerge result="holes"><feMergeNode in="specks"/><feMergeNode in="patches"/><feMergeNode in="scratches"/></feMerge>
+  <feFlood flood-color="#fff" result="white"/>
+  <feComposite in="white" in2="holes" operator="out"/>
+</filter>
+<mask id="worn" maskUnits="userSpaceOnUse" x="{x}" y="{y}" width="{w}" height="{h}">
+  <rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#fff" filter="url(#wear)"/>
+</mask>"""
+
+
+def lockup(style, font, clean):
+    """worn: the part that gets the grunge mask (letters); crisp: detail lines and readouts that stay sharp."""
+    worn, crisp = globals()[f"style_{style}"](font)
+    if clean:
+        return f'<g id="lockup">{worn}</g>\n{crisp}'
+    x, y, w, h = AREA
+    # Grunge: hard specks (worn paint), coarse paint loss and dry scratches, cut out of the letters by a mask.
+    return f'{WEAR.format(x=x, y=y, w=w, h=h)}\n<g id="lockup" mask="url(#worn)">{worn}</g>\n{crisp}'
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--style", choices=STYLES, default="wordmark")
+    ap.add_argument("--font", choices=LETTERING, default="chakra")
+    ap.add_argument("--clean", action="store_true")
+    ap.add_argument("--svg-only", action="store_true")
+    ap.add_argument("--out", type=Path)
+    a = ap.parse_args()
+
+    text = SRC.read_text()
+    # the shield is the only nested <svg ...>...</svg> inside the root element
+    shield = re.compile(r"\n<svg x=[^>]*>.*?</svg>", re.S)
+    if len(shield.findall(text)) != 1:
+        sys.exit(f"expected exactly one nested <svg> (the shield) in {SRC.name}")
+    text = shield.sub("", text, count=1)
+    text = text.replace("Void Black vector desktop wallpaper", "Void Black login screen background", 1)
+    word = re.compile(r'<text [^>]*>TBA // OS</text>')
+    if len(word.findall(text)) != 1:
+        sys.exit(f"expected exactly one TBA // OS <text> in {SRC.name}")
+    text = word.sub(lambda _: lockup(a.style, a.font, a.clean), text, count=1)
+
+    out = a.out or SVG
+    out.write_text(text)
+    print(f"wrote {out}")
+    if a.svg_only or a.out:
+        return
+    if not shutil.which("inkscape"):
+        sys.exit("inkscape not found; install it or run with --svg-only")
+    subprocess.run(["inkscape", str(SVG), "--export-type=png", f"--export-filename={PNG}", "--export-width=3840"], check=True)
+    print(f"wrote {PNG.name}")
+
+
+if __name__ == "__main__":
+    main()
