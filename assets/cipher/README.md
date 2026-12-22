@@ -42,6 +42,12 @@ Or `tba theme cipher [palette]` / `tba theme cipher revert`. The installer copie
 shell theme (User Themes extension), desktop and lock wallpaper. It saves the old values once to
 `~/.local/state/tba-cipher/backup.tsv`. It never touches boot, GRUB, Plymouth, GDM or `~/.config/gtk-4.0`.
 
+## Android (Pixel 10 Pro)
+
+`android.py` + `android-iconpack.sh` make phone wallpapers (1280 x 2856, home + lock), 23 phone icons in the
+same tile and a sideloadable icon pack APK per palette, into `generated/android/`. Stock unrooted Pixel; the
+icons need Lawnchair because Pixel Launcher has no icon-pack support. Steps and caveats: [ANDROID.md](ANDROID.md).
+
 ## Not done yet (deliberately)
 
 - **Packaging:** the themes and wallpapers are not in `tba-zorin-assets` yet. The 1.1.0 kit checks a fixed
