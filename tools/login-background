@@ -10,7 +10,7 @@ OFL font in assets/fonts (so the render does not depend on installed fonts) and 
   tools/login-background                    writes wallpapers/void-black-login-4k.svg and renders the PNG with Inkscape
   tools/login-background --svg-only         writes only the SVG
   tools/login-background --font blackops    other lettering: chakra (default), blackops, rajdhani
-  tools/login-background --style plate      other layouts: type (default), wordmark, plate, stacked, ghost, hud
+  tools/login-background --style plate      other layouts: wordmark (default), type, plate, stacked, ghost, hud
   tools/login-background --clean            no wear on the letters
   tools/login-background --out FILE.svg     write somewhere else (previews); implies --svg-only
 
@@ -186,7 +186,7 @@ def lockup(style, font, clean):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--style", choices=STYLES, default="type")
+    ap.add_argument("--style", choices=STYLES, default="wordmark")
     ap.add_argument("--font", choices=LETTERING, default="chakra")
     ap.add_argument("--clean", action="store_true")
     ap.add_argument("--svg-only", action="store_true")
