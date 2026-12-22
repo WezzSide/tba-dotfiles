@@ -17,6 +17,8 @@ mkdir -p /etc/dconf/db/local.d /etc/dconf/profile
 grep -v '^#' /usr/share/tba-os/dotfiles/dconf/desktop.ini > /etc/dconf/db/local.d/10-tba-os
 dconf update
 
+if [ -x profile/chroot.sh ]; then profile/chroot.sh; fi
+
 apt-get clean
 rm -f ./*.deb
 echo "✔ TBA // OS layer is in the image."

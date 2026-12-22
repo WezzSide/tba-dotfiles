@@ -23,13 +23,15 @@ jobs:
         run: tools/tba-tokens lint
       - name: Shell syntax
         run: |
-          bash -n install.sh packaging/*.sh home/.local/bin/tba home/.local/bin/tba-backup tools/theme-shots/run presets/*.sh assets/cipher/*.sh assets/cipher/libreoffice/install.sh
-          shellcheck -S error install.sh packaging/*.sh presets/*.sh assets/cipher/*.sh
+          bash -n install.sh packaging/*.sh packaging/profiles/*/*.sh home/.local/bin/tba home/.local/bin/tba-backup tools/theme-shots/run presets/*.sh assets/cipher/*.sh assets/cipher/libreoffice/install.sh
+          shellcheck -S error install.sh packaging/*.sh packaging/profiles/*/*.sh presets/*.sh assets/cipher/*.sh
       - name: Collection manifest and tests
         working-directory: assets/collection/desktop
         run: |
           sha256sum -c SHA256SUMS --quiet
           python3 -m unittest discover -s tests
+      - name: Disk guard of the ZBook ISO
+        run: python3 packaging/tests/test_target_disk.py
       - name: Logotype files match the generator
         run: python3 design/v2/logotype/build_logotype.py --check
       - name: Plymouth themes stay under 2 MB

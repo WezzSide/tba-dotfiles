@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Shows whether every part of the ZBook Fury 15 G8 has its driver. Works in the live session and after the
+# install, changes nothing. Exit code 1 when something is missing.
+set -u
+bad=0
+ok()   { printf '  ok    %s\n' "$*"; }
+miss() { printf '  MISS  %s\n' "$*"; bad=1; }
+note() { printf '  --    %s\n' "$*"; }
+check() { local name=$1; shift; if "$@" >/dev/null 2>&1; then ok "$name"; else miss "$name"; fi; }
+driver() { lspci -nnk | grep -A3 -E "$1" | grep -q "Kernel driver in use: $2"; }
+
+echo "TBA // ZBook check: $(cat /sys/class/dmi/id/product_name 2>/dev/null), kernel $(uname -r)"
+check "Intel UHD graphics (i915)"           driver 'VGA|Display' i915
+check "NVIDIA T1200 (nvidia)"               driver 'VGA|3D|Display' nvidia
+check "NVIDIA answers (nvidia-smi)"         nvidia-smi -L
+check "Wi-Fi (iwlwifi)"                     driver 'Network controller' iwlwifi
+check "Ethernet (e1000e)"                   driver 'Ethernet controller' e1000e
+check "Bluetooth"                           test -d /sys/class/bluetooth/hci0
+check "Sound card"                          grep -q '\[' /proc/asound/cards
+check "Webcam"                              test -e /dev/video0
+check "TPM 2.0"                             grep -qx 2 /sys/class/tpm/tpm0/tpm_version_major
+check "Thunderbolt"                         test -e /sys/bus/thunderbolt/devices/domain0
+check "Hardware video (VA-API)"             vainfo --display drm
+check "Suspend"                             grep -q mem /sys/power/state
+if fprintd-list "${SUDO_USER:-$USER}" 2>/dev/null | grep -q 'device at'; then ok "Fingerprint reader"; else note "Fingerprint reader not found or not supported"; fi
+note "$(mokutil --sb-state 2>/dev/null | head -1 || echo 'Secure Boot state unknown')"
+note "Memory: $(awk '/MemTotal/ {printf "%.0f GiB", $2/1048576}' /proc/meminfo)"
+
+if [ ! -d /cdrom/casper ]; then
+    echo "Installed system"
+    check "Disk encryption (LUKS)"          sh -c 'lsblk -rno FSTYPE | grep -q crypto_LUKS'
+    check "Docker runs"                     systemctl is-active docker
+    check "Virtual machines (KVM)"          test -e /dev/kvm
+    check "vm.max_map_count for Wazuh"      sh -c '[ "$(sysctl -n vm.max_map_count)" -ge 262144 ]'
+    check "Firewall on"                     systemctl is-active ufw
+    if tailscale ip -4 >/dev/null 2>&1; then ok "Tailscale connected"; else note "Tailscale not connected yet: sudo tailscale up"; fi
+fi
+exit $bad

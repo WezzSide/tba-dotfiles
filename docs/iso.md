@@ -14,6 +14,9 @@ for every account, and the full user layer applied at each user's first login.
 4. Test it in a VM: `TBA_VM_DIR=~/.local/share/tba-vm/iso-test TBA_VM_ISO=<the iso> tools/vm-test/run --iso`.
    The last test is in `docs/evidence/20261203-iso-1.3.0-beta9/`.
 
+An ISO for one specific machine: `packaging/build-iso.sh --profile <name>`, with the profiles in
+`packaging/profiles/`. The first one is the ZBook, see [zbook-dual-boot.md](zbook-dual-boot.md).
+
 ## Install from a Ventoy stick
 
 1. Copy the `.iso` onto the Ventoy partition and check it: `sha256sum` against the `.sha256` file.

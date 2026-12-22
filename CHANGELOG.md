@@ -18,6 +18,9 @@ or boot-tested. Also contains everything under 1.3.0~rc2 below.
 - `tba preset google-microsoft` installs the Google and Microsoft apps switched on in its conf file.
 - `tba-os-setup --refresh` replaces an older `~/tba-dotfiles` after an upgrade and keeps the previous copy
   (beta 9 finding 2). It refuses to touch a git checkout.
+- `packaging/build-iso.sh --profile <name>` builds an ISO for one machine. First profile: `zbook-fury-15-g8`, with the
+  signed NVIDIA 595 driver, the SOC host tools and a disk guard that hides the Windows disks from the installer
+  (`docs/zbook-dual-boot.md`).
 - `packaging/release.sh` builds, tests, checksums and publishes a release from the Zorin machine.
 - Android artwork (`assets/cipher/ANDROID.md`) is in the source only, not in the packages.
 - TBA // Cipher desktop theme (`assets/cipher/`): the Cipher Seal / Redline design from the Obsidian theme on
