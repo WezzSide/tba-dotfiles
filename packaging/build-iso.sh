@@ -56,7 +56,7 @@ if [ -n "$PROFILE" ]; then
     sudo chown "$(id -u):$(id -g)" "$X/casper/vmlinuz" "$X/casper/initrd.zstd"
     chmod 644 "$X/casper/vmlinuz" "$X/casper/initrd.zstd"
     "$PROFILE/iso.sh" "$X"
-    for f in casper/vmlinuz casper/initrd.zstd boot/grub/grub.cfg; do extra+=(-map "$X/$f" "/$f"); done
+    for f in casper/vmlinuz casper/initrd.zstd boot/grub/grub.cfg boot/grub/loopback.cfg; do extra+=(-map "$X/$f" "/$f"); done
 fi
 sudo rm -rf "$ROOT/usr/sbin/policy-rc.d" "$ROOT/tmp/tba" "$ROOT"/var/lib/apt/lists/*_Packages
 unmount
