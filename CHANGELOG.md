@@ -4,10 +4,10 @@ All five packages (`tba-zorin-assets`, `tba-zorin-boot`, `tba-zorin-defaults`, `
 `tba-zorin-desktop`) share the version in `VERSION`. Releases are at
 <https://github.com/WezzSide/tba-releases/releases>.
 
-## 1.3.0~beta10 (unreleased)
+## 1.3.0~rc2 (unreleased)
 
-Not built, installed or boot-tested yet. beta 9 was never published, so this is the first release with its
-passphrase fix; build it on a Zorin 18.1 machine with `packaging/build-assets.sh`.
+Not built, installed or boot-tested yet; build it on a Zorin 18.1 machine with `packaging/build-assets.sh`.
+Named rc2 because apt sorts `1.3.0~beta10` below `1.3.0~rc1`, which was built without the two fixes below.
 
 - Login screen (VM finding 3 of beta 8): GDM gets a background without the skull shield, which sat behind the
   user list (`tools/login-background` writes `void-black-login-4k.svg`; render the PNG with Inkscape before
