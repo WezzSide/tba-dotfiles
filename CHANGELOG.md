@@ -15,7 +15,7 @@ All five packages (`tba-zorin-assets`, `tba-zorin-boot`, `tba-zorin-defaults`, `
   default (indigo-black, violet `#9D4EFF`). Purple loosens the Cipher rules: 4px controls, 8px panels and popovers,
   pill switches, a violet focus glow, a 38px bar and Inter for UI text (Chakra Petch stays for the bar and
   headings; needs `fonts-inter`). The other palettes keep 0px. For Purple, `tba theme cipher` also sets the
-  "Console" layout (one full-width top bar on the Zorin taskbar, no favourites dock), kitty colours and a
+  "Console" layout (GNOME's full-width top bar with the Zorin menu; Zorin dash and taskbar off), kitty colours and a
   two-line Kali-style Starship prompt; all of it is undone by `tba theme cipher revert`.
 - TBA // Defend menu (`defend/menu/`, `tba defend menu`): blue-team launchers grouped by the six NIST CSF 2.0
   functions (Govern, Identify, Protect, Detect, Respond, Recover) in the Zorin menu and as an app-grid folder.

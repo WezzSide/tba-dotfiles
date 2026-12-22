@@ -6,8 +6,8 @@
 # Copies generated/themes/<theme> to ~/.local/share/themes and the palette's wallpapers to
 # ~/.local/share/backgrounds/tba-cipher, then sets the GTK theme, the shell theme (User Themes) and the
 # desktop + lock wallpaper. Icons and cursor stay as they are unless --icons is given.
-# --layout (default for purple) sets the 1.4 "Console" layout on the Zorin taskbar: one full-width top bar,
-# menu and running apps left, clock centre, tray right, no favourites dock. Purple also sets the UI font to Inter.
+# --layout (default for purple) sets the 1.4 "Console" layout: GNOME's full-width top bar with the Zorin menu,
+# no Zorin dash (dock) and no Zorin taskbar. Purple also sets the UI font to Inter.
 # --terminal (default for purple) installs the palette's kitty colours (~/.config/kitty/tba-colors.conf) and the
 # two-line Starship prompt (~/.config/starship.toml). The files they replace (symlinks too) are moved to
 # ~/.local/state/tba-cipher/files/ once and moved back by --revert.
@@ -32,14 +32,9 @@ KEYS=(
     "org.gnome.desktop.background picture-options"
     "org.gnome.desktop.screensaver picture-uri"
     "org.gnome.desktop.interface font-name"
-    "org.gnome.shell.extensions.zorin-taskbar panel-positions"
-    "org.gnome.shell.extensions.zorin-taskbar panel-element-positions"
-    "org.gnome.shell.extensions.zorin-taskbar panel-sizes"
-    "org.gnome.shell.extensions.zorin-taskbar global-border-radius"
-    "org.gnome.shell.extensions.zorin-taskbar show-favorites"
-    "org.gnome.shell.extensions.zorin-taskbar trans-use-border"
+    "org.gnome.shell enabled-extensions"
+    "org.gnome.shell disabled-extensions"
 )
-TB=org.gnome.shell.extensions.zorin-taskbar
 
 say() { printf '[tba-cipher] %s\n' "$*"; }
 [[ $EUID -ne 0 ]] || { echo "run as your desktop user, not root" >&2; exit 1; }
@@ -142,28 +137,22 @@ if [[ $palette == purple ]]; then
 fi
 [[ -n $layout ]] || { [[ $palette == purple ]] && layout=1 || layout=0; }
 if [[ $layout == 1 ]]; then
-    if gsettings list-keys $TB >/dev/null 2>&1; then
-        # one entry per monitor key Zorin already uses ("0" when it has none yet)
-        read -r pos els sizes < <(python3 - "$(gsettings get $TB panel-positions)" <<'PY'
-import ast, json, sys
-cur = json.loads(ast.literal_eval(sys.argv[1]) or "{}") or {"0": "BOTTOM"}
-order = [("leftBox", True, "stackedTL"), ("showAppsButton", True, "stackedTL"), ("activitiesButton", False, "stackedTL"),
-         ("taskbar", True, "stackedTL"), ("centerBox", True, "centered"), ("dateMenu", True, "centered"),
-         ("rightBox", True, "stackedBR"), ("systemMenu", True, "stackedBR"), ("desktopButton", False, "stackedBR")]
-els = [{"element": e, "visible": v, "position": p} for e, v, p in order]
-d = lambda o: json.dumps(o, separators=(",", ":"))
-print(d({k: "TOP" for k in cur}), d({k: els for k in cur}), d({k: 38 for k in cur}))
+    # Console: GNOME's own top bar (Purple CSS makes it 38px) + Zorin menu, no dock and no bottom taskbar.
+    # Done with extensions, so it works whichever Zorin layout was active before.
+    read -r en dis < <(python3 - "$(gsettings get org.gnome.shell enabled-extensions)" "$(gsettings get org.gnome.shell disabled-extensions)" <<'PY'
+import ast, sys
+parse = lambda v: ast.literal_eval(v.replace("@as ", ""))
+en, dis = parse(sys.argv[1]), parse(sys.argv[2])
+off = ["zorin-dash@zorinos.com", "zorin-taskbar@zorinos.com"]
+on = ["zorin-menu@zorinos.com", "user-theme@gnome-shell-extensions.gcampax.github.com", "zorin-hide-activities-move-clock@zorinos.com"]
+en = [e for e in en if e not in off] + [e for e in on if e not in en]
+dis = [d for d in dis if d not in on] + [d for d in off if d not in dis]
+fmt = lambda l: "[" + ",".join(repr(x) for x in l) + "]"
+print(fmt(en), fmt(dis))
 PY
 )
-        gset $TB panel-positions "$pos"
-        gset $TB panel-element-positions "$els"
-        gset $TB panel-sizes "$sizes"
-        gset $TB global-border-radius 1
-        gset $TB show-favorites false
-        gset $TB trans-use-border true
-    else
-        say "Zorin taskbar schema not found: layout left as it is"
-    fi
+    gset org.gnome.shell enabled-extensions "$en"
+    gset org.gnome.shell disabled-extensions "$dis"
 fi
 [[ -n $terminal ]] || { [[ $palette == purple ]] && terminal=1 || terminal=0; }
 if [[ $terminal == 1 ]]; then
