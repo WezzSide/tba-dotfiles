@@ -1,0 +1,72 @@
+<!doctype html><meta charset="utf-8"><style>*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;font:15px/1.35 Inter,sans-serif;color:#E7E4F2;
+ background:#0A0912 url('file:///home/user/tba-dotfiles/assets/cipher/generated/wallpapers/cipher-purple-16x10.png') center/cover;position:relative}
+h,.bar,.lbl,.tb,.cat,.btn{font-family:'Chakra Petch',sans-serif}
+.bar{position:absolute;display:flex;align-items:center;gap:6px;padding:0 10px;height:38px;background:#0A0912;border:1px solid #252038;z-index:5;font-size:14px;letter-spacing:.04em}
+.bar .logo{background:#9D4EFF;color:#0A0912;font-weight:700;padding:5px 12px;border-radius:4px}
+.bar .ws{display:flex;gap:4px}.bar .ws i{width:22px;height:8px;border-radius:4px;background:#3A3354}.bar .ws i.on{background:#9D4EFF;width:34px}
+.bar .tk{padding:5px 12px;border-radius:4px;color:#A49DBD}.bar .tk.on{background:#231540;color:#E7E4F2;box-shadow:inset 0 -2px #9D4EFF}
+.bar .clock{position:absolute;left:50%;transform:translateX(-50%);font-family:'JetBrains Mono';font-size:13px}
+.bar .tray{margin-left:auto;display:flex;gap:14px;color:#A49DBD;font-family:'JetBrains Mono';font-size:12px}.bar .tray b{color:#00FF41}
+.menu{position:absolute;width:640px;background:#110F1C;border:1px solid #3A3354;border-radius:8px;z-index:6;box-shadow:0 0 0 1px #9D4EFF22,0 0 24px #9D4EFF22}
+.menu .search{margin:14px;padding:10px 12px;border:1px solid #9D4EFF;border-radius:4px;color:#A49DBD;background:#0A0912;box-shadow:0 0 0 3px #9D4EFF33}
+.cols{display:flex;border-top:1px solid #252038}.cats{width:250px;border-right:1px solid #252038;padding:8px}.tools{flex:1;padding:8px}
+.lbl{font-size:11px;letter-spacing:.14em;color:#5F5878;padding:8px 10px 6px}
+.cat{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:4px;font-size:15px}
+.cat b{width:22px;height:22px;display:grid;place-items:center;border:1px solid #3A3354;border-radius:4px;font-size:12px;color:#B98AFF}
+.cat em{margin-left:auto;font-style:normal;color:#5F5878;font-size:12px}
+.cat.on{background:#231540;box-shadow:inset 2px 0 #9D4EFF}.cat.on b{background:#9D4EFF;color:#0A0912;border-color:#9D4EFF}
+.tool{padding:8px 10px;border-radius:4px;display:flex;justify-content:space-between}.tool:first-of-type{background:#171426}
+.tool small{font-family:'JetBrains Mono';font-size:10px;color:#B98AFF;border:1px solid #9D4EFF55;border-radius:3px;padding:1px 5px}
+.sep{height:1px;background:#252038;margin:8px 4px}
+.foot{display:flex;justify-content:space-between;padding:10px 16px;border-top:1px solid #252038;color:#A49DBD;font-family:'JetBrains Mono';font-size:12px}
+.win{position:absolute;background:#110F1C;border:1px solid #3A3354;border-radius:8px;overflow:hidden}
+.tb{height:38px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid #252038;background:#0A0912;font-size:13px;letter-spacing:.06em;color:#A49DBD}
+.wc{display:flex;gap:8px}.wc i{width:12px;height:12px;border-radius:50%;background:#3A3354}.wc i.x{background:#9D4EFF}
+.term pre{padding:14px 16px;font:14px/1.55 'JetBrains Mono',monospace;color:#E7E4F2;background:#0A0912;height:100%}
+.term .d{color:#9D4EFF}.term .u{color:#B98AFF;font-weight:700}.term .p{color:#E7E4F2}.term .a{color:#00FF41}.term .m{color:#5F5878}
+.term .ok{color:#00FF41}.term .ap{color:#FFB000}.term .un{color:#B9C1CD}.cur{background:#B98AFF}
+.body{padding:16px;display:flex;flex-direction:column;gap:14px}.row{display:flex;gap:10px;align-items:center}
+.en{flex:1;padding:9px 12px;border:1px solid #9D4EFF;border-radius:4px;background:#0A0912;box-shadow:0 0 0 3px #9D4EFF33}
+.btn{padding:9px 16px;border:1px solid #3A3354;border-radius:4px;font-weight:600}.btn.s{background:#9D4EFF;border-color:#9D4EFF;color:#0A0912}
+.btn.danger{color:#FF1744;border-color:#FF174477}
+.sw{width:40px;height:22px;border-radius:11px;background:#3A3354;position:relative;margin-left:8px}.sw::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#E7E4F2}
+.sw.on{background:#9D4EFF}.sw.on::after{left:21px}
+.list{border:1px solid #252038;border-radius:6px;overflow:hidden}.li{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid #252038}
+.li.sel{background:#9D4EFF;color:#0A0912;font-weight:600}
+.chip{font:11px 'JetBrains Mono';letter-spacing:.08em;padding:3px 8px;border:1px solid;border-radius:3px;display:inline-flex;gap:6px;align-items:center}.chip i{width:6px;height:6px}
+.note{position:absolute;width:400px;background:#110F1C;border:1px solid #3A3354;border-radius:8px;padding:12px 14px;display:flex;gap:12px;z-index:6}
+.note .ic{width:36px;height:36px;border-radius:6px;background:#2B1F08;border:1px solid #FFB000;color:#FFB000;display:grid;place-items:center;font-weight:700}
+.note b{font-family:'Chakra Petch';letter-spacing:.05em}.note p{color:#A49DBD;font-size:13px}
+.dock{position:absolute;display:flex;gap:8px;padding:8px;background:#0A0912;border:1px solid #252038;z-index:5}
+.dock span{width:44px;height:44px;border:1px solid #3A3354;border-radius:8px;background:#110F1C;display:grid;place-items:center;color:#B98AFF;font:700 14px 'Chakra Petch'}
+.dock span.r{box-shadow:inset 0 -3px #9D4EFF}
+.cap{position:absolute;left:28px;bottom:70px;z-index:4}
+.cap h{display:block;font-size:44px;font-weight:700;letter-spacing:.08em}.cap p{color:#A49DBD;max-width:420px;display:inline-block}
+.mk{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:11px 'JetBrains Mono';letter-spacing:.2em;color:#5F5878;z-index:3}
+</style><body><div class="bar" style="bottom:0;left:0;right:0;height:46px;border-width:1px 0 0">
+  <span class="logo">TBA</span><span class="tk on">&gt;_ Terminal</span><span class="tk on">TBA // Defend</span><span class="tk">Obsidian</span><span class="tk">Bestanden</span>
+  <span class="tray"><span>IDS <b>●</b></span><span>WAZUH <b>●</b></span><span>◐ 82%</span><span style="color:#E7E4F2">14:05<br>22-12</span></span></div>
+  <div style="position:absolute;bottom:52px;left:8px"><div class="menu" style="position:relative">
+  <div class="search">Zoek apps en tools…</div>
+  <div class="cols"><div class="cats"><div class="lbl">TBA // DEFEND · NIST CSF 2.0</div><div class="cat"><b>G</b>Govern<em>3</em></div><div class="cat"><b>I</b>Identify<em>4</em></div><div class="cat"><b>P</b>Protect<em>5</em></div><div class="cat on"><b>D</b>Detect<em>5</em></div><div class="cat"><b>R</b>Respond<em>4</em></div><div class="cat"><b>R</b>Recover<em>3</em></div>
+    <div class="sep"></div><div class="cat"><b>·</b>Kantoor</div><div class="cat"><b>·</b>Internet</div><div class="cat"><b>·</b>Systeem</div></div>
+  <div class="tools"><div class="lbl">DETECT · OP DEZE WERKPLEK</div><div class="tool">Suricata (local IDS)</div><div class="tool">Wazuh agent</div><div class="tool">YARA scan</div><div class="tool">Sigma rules</div><div class="tool">rkhunter</div><div class="lbl" style="margin-top:14px">SOC-STACK</div><div class="tool soc">Wazuh dashboard<small>ZBOOK</small></div><div class="tool soc">Velociraptor server<small>ZBOOK</small></div><div class="tool soc">Suricata + Zeek sensor<small>ZBOOK</small></div></div></div>
+  <div class="foot"><span>wes@probook-i5</span><span>⏻</span></div></div></div>
+  <div class="note" style="bottom:60px;right:12px"><div class="ic">!</div><div><b>USBGUARD</b><p>Onbekend USB-apparaat geblokkeerd. Review in TBA // Defend.</p></div></div>
+  <div style="position:absolute;left:700px;top:40px;width:840px;height:420px"><div class="win term" style="position:relative;width:100%;height:100%"><div class="tb"><span>Terminal — ~/cases/2026-12-22</span><span class="wc"><i></i><i></i><i class="x"></i></span></div>
+<pre><span class="d">┌──(</span><span class="u">wes㉿probook-i5</span><span class="d">)-[</span><span class="p">~/cases/2026-12-22</span><span class="d">]-[</span><span class="a">DETECT</span><span class="d">]</span>
+<span class="d">└─</span><span class="u">$</span> sudo suricata-update &amp;&amp; tba defend status
+<span class="m">  » 48 211 rules loaded · 3 disabled</span>
+  govern    <span class="ok">■ ok</span>        openscap profile: cis-l1 (92%)
+  identify  <span class="ok">■ ok</span>        last nmap sweep 08:14
+  protect   <span class="ap">■ review</span>    usbguard: 1 device waiting
+  detect    <span class="ok">■ ok</span>        wazuh-agent → zbook:1514
+  respond   <span class="un">■ idle</span>      no open cases
+  recover   <span class="ok">■ ok</span>        restic snapshot 02:00
+<span class="d">┌──(</span><span class="u">wes㉿probook-i5</span><span class="d">)-[</span><span class="p">~/cases/2026-12-22</span><span class="d">]</span>
+<span class="d">└─</span><span class="u">$</span> <span class="cur"> </span></pre></div></div>
+  <div style="position:absolute;left:760px;top:490px;width:660px;height:400px"><div class="win app" style="position:relative;width:100%;height:100%"><div class="tb"><span>TBA // Defend</span><span class="wc"><i></i><i></i><i class="x"></i></span></div>
+<div class="body"><div class="row"><div class="en">zoek host of alert_</div><div class="btn">Annuleer</div><div class="btn s">Scan starten</div></div>
+<div class="row"><span class="sw on"></span>IDS live<span class="sw"></span>Auto-quarantaine<span style="flex:1"></span><div class="btn danger">Isoleer host</div></div>
+<div class="list"><div class="li"><span>vps3</span><span class="chip" style="color:#00FF41;background:#0A2412;border-color:#00FF4155"><i style="background:#00FF41"></i>ACTIVE</span></div><div class="li sel"><span>probook-i5</span><span>deze machine</span></div><div class="li"><span>rasp4b</span><span class="chip" style="color:#B9C1CD;background:#20242C;border-color:#B9C1CD55"><i style="background:#B9C1CD"></i>OFFLINE</span></div><div class="li"><span>zbook · SOC</span><span class="chip" style="color:#FFB000;background:#2B1F08;border-color:#FFB00055"><i style="background:#FFB000"></i>REVIEW</span></div></div></div></div></div><div class="cap" style="left:auto;right:28px;bottom:auto;top:480px;text-align:right"><h>C // Classic</h><p>Taakbalk onderaan met startmenu, zoals nu in Zorin. Vertrouwd voor nieuwe gebruikers.</p></div><div class="mk" style="bottom:56px">MOCK-UP · TBA OS 1.4 PURPLE · GEEN SCREENSHOT · VOORBEELDDATA</div></body>
