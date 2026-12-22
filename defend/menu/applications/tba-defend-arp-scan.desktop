@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=arp-scan
+Comment=Every device on the local link
+TryExec=arp-scan
+Exec=kitty --hold tba-defend-run arp-scan
+Icon=utilities-terminal
+Terminal=false
+Categories=X-TBA-Defend;X-TBA-Defend-Identify;
+Keywords=tba;defend;identify;security;

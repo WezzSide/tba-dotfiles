@@ -11,6 +11,18 @@ All five packages (`tba-zorin-assets`, `tba-zorin-boot`, `tba-zorin-defaults`, `
   Signal, Blackout, Void Black), plus desktop, lock-screen, GRUB, Plymouth and login artwork. Preview it per user
   with `tba theme cipher [palette]`, undo with `tba theme cipher revert`. Not packaged and not wired into
   boot or login yet.
+- 1.4 "Purple" direction (towards Kali Purple, decided 2026-12-18/22): a fifth palette, **Purple**, is now the
+  default (indigo-black, violet `#9D4EFF`). Purple loosens the Cipher rules: 4px controls, 8px panels and popovers,
+  pill switches, a violet focus glow, a 38px bar and Inter for UI text (Chakra Petch stays for the bar and
+  headings; needs `fonts-inter`). The other palettes keep 0px. For Purple, `tba theme cipher` also sets the
+  "Console" layout (one full-width top bar on the Zorin taskbar, no favourites dock), kitty colours and a
+  two-line Kali-style Starship prompt; all of it is undone by `tba theme cipher revert`.
+- TBA // Defend menu (`defend/menu/`, `tba defend menu`): blue-team launchers grouped by the six NIST CSF 2.0
+  functions (Govern, Identify, Protect, Detect, Respond, Recover) in the Zorin menu and as an app-grid folder.
+  A launcher only shows once its tool is installed. The tools themselves come with the `tba-defend-desktop`
+  package (next step); the Wazuh SOC stack goes on the ZBook via tba-beheertool.
+- kitty: `tba-colors.conf` is now included after the Void Black defaults, so a palette's colours win.
+- Mock-ups of the three layout candidates: `design/purple-1.4/` (A // Console chosen).
 
 ## 1.3.0~beta9 (2026-12-03)
 

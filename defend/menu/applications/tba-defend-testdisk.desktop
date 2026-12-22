@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=TestDisk
+Comment=Recover lost partitions
+TryExec=testdisk
+Exec=kitty --hold tba-defend-run testdisk
+Icon=utilities-terminal
+Terminal=false
+Categories=X-TBA-Defend;X-TBA-Defend-Recover;
+Keywords=tba;defend;recover;security;

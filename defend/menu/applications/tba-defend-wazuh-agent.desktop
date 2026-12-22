@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Wazuh agent
+Comment=State of the Wazuh agent on this machine
+TryExec=/var/ossec/bin/wazuh-control
+Exec=kitty --hold tba-defend-run wazuh-agent
+Icon=utilities-terminal
+Terminal=false
+Categories=X-TBA-Defend;X-TBA-Defend-Detect;
+Keywords=tba;defend;detect;security;

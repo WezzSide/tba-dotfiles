@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Suricata alerts
+Comment=Live local IDS alerts (fast.log)
+TryExec=suricata
+Exec=kitty --hold tba-defend-run suricata
+Icon=utilities-terminal
+Terminal=false
+Categories=X-TBA-Defend;X-TBA-Defend-Detect;
+Keywords=tba;defend;detect;security;

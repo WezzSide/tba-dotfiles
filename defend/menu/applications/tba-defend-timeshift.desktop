@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Timeshift
+Comment=System snapshots
+TryExec=timeshift-launcher
+Exec=timeshift-launcher
+Icon=timeshift
+Terminal=false
+Categories=X-TBA-Defend;X-TBA-Defend-Recover;
+Keywords=tba;defend;recover;security;

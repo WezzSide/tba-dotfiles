@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Firewall
+Comment=Firewall rules (ufw)
+TryExec=gufw
+Exec=gufw
+Icon=gufw
+Terminal=false
+Categories=X-TBA-Defend;X-TBA-Defend-Protect;
+Keywords=tba;defend;protect;security;

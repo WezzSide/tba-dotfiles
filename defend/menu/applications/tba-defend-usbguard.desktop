@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=USBGuard devices
+Comment=USB devices and whether they are allowed
+TryExec=usbguard
+Exec=kitty --hold tba-defend-run usbguard
+Icon=utilities-terminal
+Terminal=false
+Categories=X-TBA-Defend;X-TBA-Defend-Protect;
+Keywords=tba;defend;protect;security;

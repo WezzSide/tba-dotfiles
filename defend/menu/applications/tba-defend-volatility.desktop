@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Volatility 3
+Comment=Memory forensics (shell)
+TryExec=vol
+Exec=kitty --hold tba-defend-run volatility
+Icon=utilities-terminal
+Terminal=false
+Categories=X-TBA-Defend;X-TBA-Defend-Respond;
+Keywords=tba;defend;respond;security;

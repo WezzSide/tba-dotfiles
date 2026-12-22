@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=YARA scan
+Comment=Scan a folder with YARA rules (shell)
+TryExec=yara
+Exec=kitty --hold tba-defend-run yara
+Icon=utilities-terminal
+Terminal=false
+Categories=X-TBA-Defend;X-TBA-Defend-Detect;
+Keywords=tba;defend;detect;security;

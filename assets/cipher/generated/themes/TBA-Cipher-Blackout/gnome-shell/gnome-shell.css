@@ -4,7 +4,8 @@
  *
  * Built for GNOME Shell 46 (Zorin OS 18). Zorin's own complete stylesheet (ZorinGrey-Dark) is imported
  * first, so every surface the overrides below miss still renders correctly; the overrides apply the
- * Cipher rules: 0px radius, 1px lines, no shadows, no gradients, Chakra Petch, fixed posture colours.
+ * Cipher rules: 1px lines, no gradients, fixed posture colours. Radius, focus glow, bar height and the UI font
+ * come from the palette geometry (0px and Chakra Petch everywhere except Purple: 4/8px, glow, Inter body text).
  * Needs the User Themes extension (enabled on probook-I5). GDM is not touched.
  */
 @import url("file:///usr/share/themes/ZorinGrey-Dark/gnome-shell/gnome-shell.css");
@@ -13,6 +14,7 @@
 stage { font-family: "Chakra Petch"; color: #D1D5DB; }
 
 /* ---- top bar ------------------------------------------------------------ */
+#panel { font-family: "Chakra Petch"; }
 #panel, #panel.solid, #panel:overview {
   background-color: #050608; border-bottom: 1px solid #1E232B; box-shadow: none;
   font-weight: 600; height: 32px;
@@ -76,7 +78,7 @@ stage { font-family: "Chakra Petch"; color: #D1D5DB; }
   background-color: #0C0E12; color: #D1D5DB; border: 1px solid #323A47; border-radius: 0; box-shadow: none;
 }
 .modal-dialog .modal-dialog-content-box { padding: 24px; }
-.modal-dialog-button-box { background-color: #050608; border-top: 1px solid #1E232B; border-radius: 0; }
+.modal-dialog-button-box { background-color: #050608; border-top: 1px solid #1E232B; border-radius: 0 0 0 0; }
 .modal-dialog-linked-button, .modal-dialog .modal-dialog-linked-button {
   border-radius: 0; background-color: #11141A; border: 1px solid #1E232B; color: #D1D5DB; box-shadow: none; padding: 12px;
   font-weight: 600; letter-spacing: 1px;

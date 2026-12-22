@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
 # TBA // CIPHER: user-level preview of the desktop theme. No sudo, no system files, fully reversible.
-#   install-user.sh [redline|signal|blackout|void-black] [--icons] [--dry-run]
+#   install-user.sh [purple|redline|signal|blackout|void-black] [--icons] [--layout|--no-layout] [--terminal|--no-terminal] [--dry-run]
 #   install-user.sh --revert      put back every setting exactly as it was before the first apply
 #   install-user.sh --status
 # Copies generated/themes/<theme> to ~/.local/share/themes and the palette's wallpapers to
 # ~/.local/share/backgrounds/tba-cipher, then sets the GTK theme, the shell theme (User Themes) and the
 # desktop + lock wallpaper. Icons and cursor stay as they are unless --icons is given.
+# --layout (default for purple) sets the 1.4 "Console" layout on the Zorin taskbar: one full-width top bar,
+# menu and running apps left, clock centre, tray right, no favourites dock. Purple also sets the UI font to Inter.
+# --terminal (default for purple) installs the palette's kitty colours (~/.config/kitty/tba-colors.conf) and the
+# two-line Starship prompt (~/.config/starship.toml). The files they replace (symlinks too) are moved to
+# ~/.local/state/tba-cipher/files/ once and moved back by --revert.
 # The first apply saves the old values to ~/.local/state/tba-cipher/backup.tsv; later applies keep that file,
 # so --revert always returns to the pre-Cipher state. Boot, GRUB, Plymouth and the login screen are not touched.
 set -euo pipefail
@@ -26,16 +31,28 @@ KEYS=(
     "org.gnome.desktop.background picture-uri-dark"
     "org.gnome.desktop.background picture-options"
     "org.gnome.desktop.screensaver picture-uri"
+    "org.gnome.desktop.interface font-name"
+    "org.gnome.shell.extensions.zorin-taskbar panel-positions"
+    "org.gnome.shell.extensions.zorin-taskbar panel-element-positions"
+    "org.gnome.shell.extensions.zorin-taskbar panel-sizes"
+    "org.gnome.shell.extensions.zorin-taskbar global-border-radius"
+    "org.gnome.shell.extensions.zorin-taskbar show-favorites"
+    "org.gnome.shell.extensions.zorin-taskbar trans-use-border"
 )
+TB=org.gnome.shell.extensions.zorin-taskbar
 
 say() { printf '[tba-cipher] %s\n' "$*"; }
 [[ $EUID -ne 0 ]] || { echo "run as your desktop user, not root" >&2; exit 1; }
 
-palette=purple dry=0 icons=0 mode=apply
+palette=purple dry=0 icons=0 mode=apply layout='' terminal=''
 for a in "$@"; do
     case $a in
         --dry-run) dry=1 ;;
         --icons) icons=1 ;;
+        --layout) layout=1 ;;
+        --no-layout) layout=0 ;;
+        --terminal) terminal=1 ;;
+        --no-terminal) terminal=0 ;;
         --revert) mode=revert ;;
         --status) mode=status ;;
         redline|signal|blackout|void-black|purple) palette=$a ;;
@@ -44,6 +61,26 @@ for a in "$@"; do
 done
 
 run() { if [[ $dry == 1 ]]; then say "would: $*"; else "$@"; fi; }
+FILES=$STATE/files
+# swap_in SRC DEST: keep the original DEST (file or symlink) once in $FILES, then copy SRC over it
+swap_in() {
+    local src=$1 dest=$2 keep
+    keep=$FILES/$(basename "$2")
+    run mkdir -p "$FILES" "$(dirname "$dest")"
+    if [[ ! -e $keep && ! -L $keep ]]; then
+        if [[ -e $dest || -L $dest ]]; then run mv "$dest" "$keep"; else [[ $dry == 1 ]] || : >"$keep.absent"; fi
+    fi
+    run rm -f "$dest"
+    run cp "$src" "$dest"
+}
+restore_files() {
+    local dest keep
+    for dest in "$HOME/.config/kitty/tba-colors.conf" "$HOME/.config/starship.toml"; do
+        keep=$FILES/$(basename "$dest")
+        if [[ -e $keep || -L $keep ]]; then run rm -f "$dest"; run mv "$keep" "$dest"
+        elif [[ -e $keep.absent ]]; then run rm -f "$dest" "$keep.absent"; fi
+    done
+}
 gset() { run gsettings set "$1" "$2" "$3"; }
 
 case $mode in
@@ -57,6 +94,7 @@ revert)
         [[ -n $s ]] || continue
         gset "$s" "$key" "$val"
     done <"$BACKUP"
+    restore_files
     [[ $dry == 1 ]] || mv "$BACKUP" "$BACKUP.reverted-$(date +%Y%m%d-%H%M%S)"
     say "reverted to the settings from before Cipher (theme files stay in $THEMES; remove TBA-Cipher* there if you like)"
     exit 0 ;;
@@ -68,19 +106,18 @@ if ! gsettings list-keys org.gnome.shell.extensions.user-theme >/dev/null 2>&1; 
     say "User Themes extension schema not found: the shell theme will not apply (GTK and wallpaper still will)"
 fi
 
-if [[ ! -f $BACKUP ]]; then
-    run mkdir -p "$STATE"
-    if [[ $dry == 0 ]]; then
-        for k in "${KEYS[@]}"; do
-            read -r s key <<<"$k"
-            v=$(gsettings get "$s" "$key" 2>/dev/null) || continue
-            printf '%s\t%s\t%s\n' "$s" "$key" "$v"
-        done >"$BACKUP"
-        say "saved current settings to $BACKUP"
-    else
-        say "would: save current settings to $BACKUP"
-    fi
-fi
+# Save each key's pre-Cipher value once. Keys added in a later version (font, layout) are appended to an
+# existing backup the first time they are about to change, so --revert still restores them.
+run mkdir -p "$STATE"
+added=0
+for k in "${KEYS[@]}"; do
+    read -r s key <<<"$k"
+    [[ -f $BACKUP ]] && grep -q "^$s"$'\t'"$key"$'\t' "$BACKUP" && continue
+    v=$(gsettings get "$s" "$key" 2>/dev/null) || continue
+    if [[ $dry == 0 ]]; then printf '%s\t%s\t%s\n' "$s" "$key" "$v" >>"$BACKUP"; fi
+    added=$((added + 1))
+done
+(( added == 0 )) || say "$([[ $dry == 1 ]] && echo 'would save' || echo saved) $added current setting(s) to $BACKUP"
 
 run mkdir -p "$THEMES" "$WALLS"
 run rm -rf "${THEMES:?}/$name"
@@ -98,6 +135,41 @@ gset org.gnome.desktop.screensaver picture-uri "file://$lock"
 if [[ $icons == 1 ]]; then
     gset org.gnome.desktop.interface icon-theme "${ICONS[$palette]}"
     gset org.gnome.desktop.interface cursor-theme "${ICONS[$palette]}"
+fi
+if [[ $palette == purple ]]; then
+    if grep -qix 'Inter' < <(fc-list : family 2>/dev/null); then gset org.gnome.desktop.interface font-name 'Inter 11'
+    else say "Inter font not installed (apt install fonts-inter): UI font left as it is"; fi
+fi
+[[ -n $layout ]] || { [[ $palette == purple ]] && layout=1 || layout=0; }
+if [[ $layout == 1 ]]; then
+    if gsettings list-keys $TB >/dev/null 2>&1; then
+        # one entry per monitor key Zorin already uses ("0" when it has none yet)
+        read -r pos els sizes < <(python3 - "$(gsettings get $TB panel-positions)" <<'PY'
+import ast, json, sys
+cur = json.loads(ast.literal_eval(sys.argv[1]) or "{}") or {"0": "BOTTOM"}
+order = [("leftBox", True, "stackedTL"), ("showAppsButton", True, "stackedTL"), ("activitiesButton", False, "stackedTL"),
+         ("taskbar", True, "stackedTL"), ("centerBox", True, "centered"), ("dateMenu", True, "centered"),
+         ("rightBox", True, "stackedBR"), ("systemMenu", True, "stackedBR"), ("desktopButton", False, "stackedBR")]
+els = [{"element": e, "visible": v, "position": p} for e, v, p in order]
+d = lambda o: json.dumps(o, separators=(",", ":"))
+print(d({k: "TOP" for k in cur}), d({k: els for k in cur}), d({k: 38 for k in cur}))
+PY
+)
+        gset $TB panel-positions "$pos"
+        gset $TB panel-element-positions "$els"
+        gset $TB panel-sizes "$sizes"
+        gset $TB global-border-radius 1
+        gset $TB show-favorites false
+        gset $TB trans-use-border true
+    else
+        say "Zorin taskbar schema not found: layout left as it is"
+    fi
+fi
+[[ -n $terminal ]] || { [[ $palette == purple ]] && terminal=1 || terminal=0; }
+if [[ $terminal == 1 ]]; then
+    swap_in "$DIST/terminal/kitty-$palette.conf" "$HOME/.config/kitty/tba-colors.conf"
+    swap_in "$DIST/terminal/starship-$palette.toml" "$HOME/.config/starship.toml"
+    say "terminal: kitty colours and two-line prompt for $palette (open a new terminal to see them)"
 fi
 if systemctl --user is-active --quiet 'tba-wallpaper*.timer' 2>/dev/null; then
     say "note: the TBA wallpaper day-cycle timer is active and will replace the wallpaper; stop it with: tba wallpaper static"
