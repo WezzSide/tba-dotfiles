@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Lynis baseline
+Comment=Full system audit as a baseline report
+TryExec=lynis
+Exec=kitty --hold tba-defend-run lynis-baseline
+Icon=utilities-terminal
+Terminal=false
+Categories=X-TBA-Defend;X-TBA-Defend-Govern;
+Keywords=tba;defend;govern;security;

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=nmap: local network
+Comment=Ping sweep of the local networks
+TryExec=nmap
+Exec=kitty --hold tba-defend-run nmap-local
+Icon=utilities-terminal
+Terminal=false
+Categories=X-TBA-Defend;X-TBA-Defend-Identify;
+Keywords=tba;defend;identify;security;

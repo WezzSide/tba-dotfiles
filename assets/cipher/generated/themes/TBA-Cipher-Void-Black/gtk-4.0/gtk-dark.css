@@ -36,3 +36,6 @@
 @define-color destructive_color #FF1744;
 @define-color destructive_bg_color #FF1744;
 @define-color destructive_fg_color #0A0A0A;
+
+/* focus ring follows the palette accent */
+*:focus-visible { outline-color: alpha(@accent_color, 0.6); }

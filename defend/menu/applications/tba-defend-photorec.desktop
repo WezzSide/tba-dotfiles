@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=PhotoRec
+Comment=Recover deleted files
+TryExec=photorec
+Exec=kitty --hold tba-defend-run photorec
+Icon=utilities-terminal
+Terminal=false
+Categories=X-TBA-Defend;X-TBA-Defend-Recover;
+Keywords=tba;defend;recover;security;

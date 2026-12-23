@@ -4,6 +4,27 @@ All five packages (`tba-zorin-assets`, `tba-zorin-boot`, `tba-zorin-defaults`, `
 `tba-zorin-desktop`) share the version in `VERSION`. Releases are at
 <https://github.com/WezzSide/tba-releases/releases>.
 
+## Unreleased (after 5.0.0~rc1)
+
+- "Purple" direction (towards Kali Purple, decided 2026-12-18/22): a fifth palette, **Purple**, is now the
+  default (indigo-black, violet `#9D4EFF`). Purple loosens the Cipher rules: 4px controls, 8px panels and popovers,
+  pill switches, a violet focus glow, a 38px bar and Inter for UI text (Chakra Petch stays for the bar and
+  headings; needs `fonts-inter`). The other palettes keep 0px. For Purple, `tba theme cipher` also sets the
+  "Console" layout (GNOME's full-width top bar with the Zorin menu; Zorin dash and taskbar off), kitty colours and a
+  two-line Kali-style Starship prompt; all of it is undone by `tba theme cipher revert`.
+- TBA // Defend menu (`defend/menu/`, `tba defend menu`): blue-team launchers grouped by the six NIST CSF 2.0
+  functions (Govern, Identify, Protect, Detect, Respond, Recover) in the Zorin menu and as an app-grid folder.
+  A launcher only shows once its tool is installed. The tools themselves come with the `tba-defend-desktop`
+  package (next step); the Wazuh SOC stack goes on the ZBook via tba-beheertool.
+- New package **tba-defend-desktop** (`packaging/build-defend.sh`, architecture all): nmap, arp-scan, Lynis,
+  OpenSCAP + SCAP Security Guide, ufw/gufw, AppArmor utils, ClamAV, YARA, rkhunter, Wireshark/tshark, Timeshift,
+  restic, TestDisk/PhotoRec (Depends); Zenmap, fail2ban, Suricata, ClamAV daemon (Recommends); USBGuard (Suggests,
+  it blocks new USB devices). Installs the TBA // Defend menu system-wide and `tba-defend`
+  (`tba defend status | extras | openscap`). It does not switch the firewall on (that would block tailnet
+  services); `status` flags it. Install-tested in an Ubuntu 24.04 container with `--no-install-recommends`.
+- kitty: `tba-colors.conf` is now included after the Void Black defaults, so a palette's colours win.
+- Mock-ups of the three layout candidates: `design/purple-1.4/` (A // Console chosen).
+
 ## 5.0.0~rc1 (unreleased)
 
 Replaces the planned 1.3.0~rc2 and 1.4.0, which were never built. Not yet built on Zorin, installed on a machine

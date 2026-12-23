@@ -15,7 +15,7 @@ mkdir -p "$P/DEBIAN" "$P/usr/share/tba-os" "$P/usr/bin" "$P/etc/xdg/autostart" "
 rsync -a --exclude .git --exclude .github --exclude dist --exclude packaging --exclude assets --exclude design --exclude preview \
     --include docs/iso.md --exclude 'docs/*' "$REPO/" "$P/usr/share/tba-os/dotfiles/"
 # TBA // Cipher runs from here (tba theme cipher): one shared copy, not one in every home directory
-rsync -aR "$REPO"/assets/cipher/./{install-user.sh,install-icons.sh,generated/themes,generated/wallpapers,generated/icons} \
+rsync -aR "$REPO"/assets/cipher/./{install-user.sh,install-icons.sh,generated/themes,generated/wallpapers,generated/icons,generated/terminal} \
     "$REPO"/assets/cipher/./libreoffice/{install.sh,TBA-Cipher.oxt,templates} "$P/usr/share/tba-os/cipher/"
 cp -a "$REPO/system/plymouth/tba-void-pulse" "$P/usr/share/plymouth/themes/"
 # console echo off before the passphrase prompt, back on for the rescue shell (see the script)

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=AppArmor profiles
+Comment=Loaded profiles and their mode
+TryExec=aa-status
+Exec=kitty --hold tba-defend-run apparmor
+Icon=utilities-terminal
+Terminal=false
+Categories=X-TBA-Defend;X-TBA-Defend-Protect;
+Keywords=tba;defend;protect;security;

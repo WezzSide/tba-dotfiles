@@ -30,6 +30,8 @@ ${R}${B}tba${Z} ${D}· THE BLACK AGENCY toolkit${Z}
   ${T}tba cipher icons${Z} ${D}[palette] | --revert${Z}       Cipher icons for Obsidian, Terminal, Files, Claude and Codex
   ${T}tba cipher libreoffice${Z} ${D}[--check | --revert]${Z}  Cipher templates and colours for LibreOffice
   ${T}tba preset${Z} ${D}[google-microsoft [--check | --list | ...]]${Z}  install a set of apps
+  ${T}tba defend${Z} ${D}status | extras | openscap${Z}  blue-team posture by NIST CSF function (1.4, tba-defend-desktop)
+  ${T}tba defend menu${Z} ${D}[--revert]${Z}      TBA // Defend menu folder for this user
   ${T}tba theme black-vault${Z} ${D}status | apply | profile <a-f|name> | verify | doctor | rollback${Z}
   ${T}tba fonts${Z} ${D}status | verify${Z}        BLACK VAULT fonts
   ${T}tba icons${Z} ${D}status${Z}                 BLACK VAULT icon theme
@@ -346,6 +348,14 @@ case ${1:-help} in
     fonts) black_vault fonts "${2:-status}" ;;
     icons) black_vault icons "${2:-status}" ;;
     present) present "${2:-status}" ;;
+    defend)
+        dm=$HOME/tba-dotfiles/defend/menu/install-menu.sh
+        [[ ${2:-} != menu || -x $dm ]] || { echo "missing $dm (needs the 1.4 work in ~/tba-dotfiles)" >&2; exit 1; }
+        case ${2:-status} in
+            menu) shift 2; exec "$dm" "$@" ;;
+            *) command -v tba-defend >/dev/null || { echo "tba-defend is not installed (package tba-defend-desktop)" >&2; exit 1; }
+               shift; exec tba-defend "$@" ;;
+        esac ;;
     webui) shift; webui "$@" ;;
     help|-h|--help) usage ;;
     *) usage; exit 2 ;;

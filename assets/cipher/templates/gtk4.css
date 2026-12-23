@@ -36,3 +36,6 @@
 @define-color destructive_color $alert;
 @define-color destructive_bg_color $alert;
 @define-color destructive_fg_color $canvas;
+
+/* focus ring follows the palette accent */
+*:focus-visible { outline-color: alpha(@accent_color, 0.6); }

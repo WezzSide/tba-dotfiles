@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Sigma rules
+Comment=Convert Sigma rules (sigma-cli shell)
+TryExec=sigma
+Exec=kitty --hold tba-defend-run sigma
+Icon=utilities-terminal
+Terminal=false
+Categories=X-TBA-Defend;X-TBA-Defend-Detect;
+Keywords=tba;defend;detect;security;

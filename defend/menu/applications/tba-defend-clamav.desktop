@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=ClamAV scan (home)
+Comment=Scan the home folder for malware
+TryExec=clamscan
+Exec=kitty --hold tba-defend-run clamav
+Icon=utilities-terminal
+Terminal=false
+Categories=X-TBA-Defend;X-TBA-Defend-Protect;
+Keywords=tba;defend;protect;security;

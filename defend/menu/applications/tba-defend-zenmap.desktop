@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Zenmap
+Comment=Network scanner (nmap) with a GUI
+TryExec=zenmap
+Exec=zenmap
+Icon=zenmap
+Terminal=false
+Categories=X-TBA-Defend;X-TBA-Defend-Identify;
+Keywords=tba;defend;identify;security;

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Wireshark
+Comment=Packet analysis
+TryExec=wireshark
+Exec=wireshark
+Icon=org.wireshark.Wireshark
+Terminal=false
+Categories=X-TBA-Defend;X-TBA-Defend-Respond;
+Keywords=tba;defend;respond;security;

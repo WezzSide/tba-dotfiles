@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=TBA posture report
+Comment=tba defend status: all six functions at a glance
+TryExec=tba-defend
+Exec=kitty --hold tba-defend-run posture
+Icon=security-high
+Terminal=false
+Categories=X-TBA-Defend;X-TBA-Defend-Govern;
+Keywords=tba;defend;govern;security;

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=fail2ban status
+Comment=Banned addresses per jail
+TryExec=fail2ban-client
+Exec=kitty --hold tba-defend-run fail2ban
+Icon=utilities-terminal
+Terminal=false
+Categories=X-TBA-Defend;X-TBA-Defend-Protect;
+Keywords=tba;defend;protect;security;

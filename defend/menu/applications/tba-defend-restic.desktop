@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=restic snapshots
+Comment=Backups made by tba backup
+TryExec=restic
+Exec=kitty --hold tba-defend-run restic
+Icon=utilities-terminal
+Terminal=false
+Categories=X-TBA-Defend;X-TBA-Defend-Recover;
+Keywords=tba;defend;recover;security;

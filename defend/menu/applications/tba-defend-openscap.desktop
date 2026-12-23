@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=OpenSCAP
+Comment=Check the machine against a security policy (SCAP content)
+TryExec=oscap
+Exec=kitty --hold tba-defend-run openscap
+Icon=utilities-terminal
+Terminal=false
+Categories=X-TBA-Defend;X-TBA-Defend-Govern;
+Keywords=tba;defend;govern;security;

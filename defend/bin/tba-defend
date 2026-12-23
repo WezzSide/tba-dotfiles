@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# TBA // Defend (1.4): blue-team posture of this workstation by NIST CSF 2.0 function.
+#   tba-defend status      six functions at a glance (no root needed; read-only)
+#   tba-defend extras      volatility3 + sigma-cli for this user via pipx (not in the Ubuntu archive)
+#   tba-defend openscap    list the SCAP content on this machine and how to evaluate it
+#   tba-defend menu [...]  user-level menu folder (install-menu.sh), when the dotfiles are present
+set -uo pipefail
+if [[ -t 1 ]]; then A=$'\e[38;2;157;78;255m' G=$'\e[38;2;0;255;65m' Y=$'\e[38;2;255;176;0m' U=$'\e[38;2;185;193;205m' M=$'\e[38;2;95;88;120m' Z=$'\e[0m'
+else A='' G='' Y='' U='' M='' Z=''; fi
+have() { command -v "$1" >/dev/null 2>&1; }
+active() { systemctl is-active --quiet "$1" 2>/dev/null; }
+row() {  # function state detail   (state: ok | review | idle)
+    local c=$U; case $2 in ok) c=$G ;; review) c=$Y ;; esac
+    printf '  %-9s %s■ %-7s%s %s\n' "$1" "$c" "$2" "$Z" "$3"
+}
+
+status() {
+    printf '%s» TBA // DEFEND%s %s%s · %s%s\n' "$A" "$Z" "$M" "$(hostname)" "$(date '+%d %b %H:%M')" "$Z"
+    # govern: a Lynis baseline exists and how recent
+    local rep=/var/log/lynis-report.dat
+    if [[ -r $rep ]]; then
+        local hi; hi=$(sed -n 's/^hardening_index=//p' "$rep")
+        row govern ok "lynis hardening index ${hi:-?} ($(date -r "$rep" '+%d %b'))"
+    elif [[ -e $rep ]]; then row govern ok "lynis baseline from $(date -r "$rep" '+%d %b') (root-only report)"
+    elif have lynis; then row govern review "no baseline yet: menu > Govern > Lynis baseline"
+    else row govern idle "lynis not installed"; fi
+    # identify
+    if have nmap; then row identify ok "nmap $(nmap --version 2>/dev/null | sed -n '1s/.*version \([^ ]*\).*/\1/p'), arp-scan $(have arp-scan && echo yes || echo no)"
+    else row identify idle "nmap not installed"; fi
+    # protect: firewall, apparmor, malware signatures, fail2ban
+    local fw=off aa=off av=off; grep -qs '^ENABLED=yes' /etc/ufw/ufw.conf && fw=on
+    [[ $(cat /sys/module/apparmor/parameters/enabled 2>/dev/null) == Y ]] && aa=on
+    active clamav-freshclam && av=on
+    local p=ok; [[ $fw == on && $aa == on ]] || p=review
+    row protect $p "firewall $fw · apparmor $aa · clamav updates $av · fail2ban $(active fail2ban && echo on || echo off)"
+    # detect: local IDS and the Wazuh agent (manager on the ZBook)
+    local ids=off wz=off; active suricata && ids=on; active wazuh-agent && wz=on
+    if [[ $ids == on || $wz == on ]]; then row detect ok "suricata $ids · wazuh-agent $wz"
+    else row detect review "suricata $ids · wazuh-agent $wz"; fi
+    # respond: analysis tools at hand
+    local r=(); have wireshark && r+=(wireshark); have tshark && r+=(tshark); have vol && r+=(volatility3); have yara && r+=(yara)
+    if ((${#r[@]})); then row respond ok "${r[*]}"; else row respond idle "no analysis tools (tba-defend-desktop)"; fi
+    # recover
+    local rc=(); have timeshift && rc+=(timeshift); have restic && rc+=(restic); have testdisk && rc+=(testdisk)
+    if ((${#rc[@]})); then row recover ok "${rc[*]}"; else row recover idle "no recovery tools"; fi
+}
+
+case ${1:-status} in
+    status) status ;;
+    extras)
+        have pipx || { echo "pipx missing (apt install pipx)" >&2; exit 1; }
+        pipx install volatility3 && pipx install sigma-cli && echo "done: vol and sigma are in ~/.local/bin" ;;
+    openscap)
+        shopt -s nullglob; ds=(/usr/share/xml/scap/ssg/content/*-ds.xml)
+        ((${#ds[@]})) || { echo "no SCAP content found (apt install ssg-debderived)"; exit 0; }
+        printf 'SCAP content on this machine:\n'; printf '  %s\n' "${ds[@]}"
+        printf '\nprofiles:   oscap info %s\nevaluate:   sudo oscap xccdf eval --profile <id> --report ~/openscap-report.html %s\n' "${ds[-1]}" "${ds[-1]}" ;;
+    menu) shift; dm=$HOME/tba-dotfiles/defend/menu/install-menu.sh
+        [[ -x $dm ]] || { echo "missing $dm" >&2; exit 1; }; exec "$dm" "$@" ;;
+    -h|--help|help) sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//' ;;
+    *) echo "use: tba-defend status | extras | openscap | menu" >&2; exit 2 ;;
+esac

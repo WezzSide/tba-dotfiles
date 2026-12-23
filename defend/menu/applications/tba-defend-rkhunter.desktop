@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=rkhunter
+Comment=Rootkit check
+TryExec=rkhunter
+Exec=kitty --hold tba-defend-run rkhunter
+Icon=utilities-terminal
+Terminal=false
+Categories=X-TBA-Defend;X-TBA-Defend-Detect;
+Keywords=tba;defend;detect;security;
