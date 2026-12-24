@@ -136,7 +136,7 @@ ColorScheme=TBAVoidBlack
 Name=TBA Void Black
 shadeSortColumn=true
 font=Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
-fixed=JetBrainsMono Nerd Font Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+fixed=Iosevka Nerd Font Mono,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
 
 [KDE]
 contrast=4

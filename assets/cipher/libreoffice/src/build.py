@@ -14,7 +14,7 @@ from xml.sax.saxutils import escape
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "assets")
 DIST = os.path.join(HERE, "..", "dist")
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 
 # ---------------------------------------------------------------- tokens
 PAPER = dict(canvas="#FFFFFF", surface="#F2F4F6", ink="#171B20", secondary="#404956",
@@ -146,7 +146,7 @@ HAIR = f"0.5pt solid {P['border']}"
 RULE_INK = f"0.75pt solid {P['ink']}"
 RULE_ACC = f"2pt solid {P['accent']}"
 
-def heading(n, size, space_above, color, upper=True, font=F_DISPLAY, weight="600"):
+def heading(n, size, space_above, color, upper=False, font=F_DISPLAY, weight="600"):
     up = ' fo:text-transform="uppercase"' if upper else ""
     return pstyle(f"Heading_20_{n}", f"Heading {n}", "Heading", "text", "Text_20_body",
                   para=f'fo:margin-top="{space_above}" fo:margin-bottom="0.18cm" fo:keep-with-next="always"',
@@ -173,7 +173,7 @@ def writer_styles(outline_numbers=False):
     s.append(heading(4, 10, "0.3cm", P["secondary"], upper=False, font=F_TEXT, weight="bold"))
     s.append(pstyle("Title", None, "Heading", "chapter", "Subtitle",
                     para='fo:margin-top="0cm" fo:margin-bottom="0.15cm" fo:line-height="105%"',
-                    txt=f'style:font-name="{F_DISPLAY}" fo:font-size="30pt" fo:font-weight="600" fo:text-transform="uppercase" fo:letter-spacing="{ls(0.06, 30)}"'))
+                    txt=f'style:font-name="{F_DISPLAY}" fo:font-size="30pt" fo:font-weight="600" fo:letter-spacing="{ls(0.0, 30)}"'))
     s.append(pstyle("Subtitle", None, "Heading", "chapter", "Text_20_body",
                     para='fo:margin-top="0cm" fo:margin-bottom="0.5cm"',
                     txt=f'style:font-name="{F_TEXT}" fo:font-size="13pt" fo:font-weight="normal" fo:color="{P["secondary"]}"'))
@@ -212,7 +212,7 @@ def writer_styles(outline_numbers=False):
                     para=f'fo:line-height="120%" fo:padding-top="0.12cm" fo:border-top="{HAIR}" fo:border-bottom="none" fo:border-left="none" fo:border-right="none"',
                     tabs='<style:tab-stop style:position="16.5cm" style:type="right"/>',
                     txt=f'style:font-name="{F_MONO}" fo:font-size="7pt" fo:color="{P["secondary"]}" fo:letter-spacing="{ls(0.06, 7)}"'))
-    s.append(pstyle("Contents_20_Heading", "Contents Heading", "Heading", "index", txt='fo:font-size="12pt" fo:text-transform="uppercase"'))
+    s.append(pstyle("Contents_20_Heading", "Contents Heading", "Heading", "index", txt='fo:font-size="12pt"'))
     for i, ind in ((1, 0), (2, 0.6)):
         s.append(pstyle(f"Contents_20_{i}", f"Contents {i}", "Standard", "index",
                         para=f'fo:margin-left="{ind}cm" fo:margin-bottom="0.08cm"',
@@ -479,7 +479,7 @@ def calc_styles_xml(title_text):
     cs = [f'<style:default-style style:family="table-cell"><style:paragraph-properties style:tab-stop-distance="1.25cm"/>'
           f'<style:text-properties style:font-name="{F_TEXT}" fo:font-size="10pt" fo:language="nl" fo:country="NL" fo:color="{P["ink"]}"/></style:default-style>',
           calc_cell_style("Default", None, parent="", cell='style:vertical-align="middle"').replace(' style:parent-style-name=""', ""),
-          calc_cell_style("TBA_20_Titel", "TBA Titel", txt=f'style:font-name="{F_DISPLAY}" fo:font-size="20pt" fo:font-weight="600" fo:letter-spacing="{ls(0.06, 20)}"'),
+          calc_cell_style("TBA_20_Titel", "TBA Titel", txt=f'style:font-name="{F_DISPLAY}" fo:font-size="20pt" fo:font-weight="600" fo:letter-spacing="{ls(0.0, 20)}"'),
           calc_cell_style("TBA_20_Label", "TBA Label", txt=f'style:font-name="{F_MONO}" fo:font-size="7.5pt" fo:color="{P["accent"]}" fo:letter-spacing="{ls(0.12, 7.5)}"'),
           calc_cell_style("TBA_20_Kolomkop", "TBA Kolomkop", cell=f'fo:background-color="{P["surface"]}" fo:border-bottom="{hb}" fo:padding="0.1cm" style:vertical-align="bottom"',
                           txt=f'style:font-name="{F_MONO}" fo:font-size="8pt" fo:font-weight="bold" fo:letter-spacing="{ls(0.08, 8)}"'),
@@ -575,7 +575,7 @@ def build_calc_factuur():
     widths = [0.6, 2.4, 8.2, 2.2, 3.0, 2.0, 3.4]
     L, T, M = "TBA_20_Label", "TBA_20_Tekst", "TBA_20_Mono"
     r = [row([c("Default"), c(L, "THE BLACK AGENCY  //  AUTONOMOUS CYBER OPERATIONS", span=6)], 6),
-         row([c("Default"), c("TBA_20_Titel", "FACTUUR", span=6)], 12),
+         row([c("Default"), c("TBA_20_Titel", "Factuur", span=6)], 12),
          row([c("Default")]),
          row([c("Default"), c(L, "FACTUURNUMMER"), c(M, "TBA-2026-001"), c("Default"), c(L, "AAN", span=3)]),
          row([c("Default"), c(L, "FACTUURDATUM"), c("TBA_20_Datum", "2026-12-11", "date"), c("Default"), c(T, "Naam organisatie", span=3)]),
@@ -607,7 +607,7 @@ def pres_styles(master, dark=True):
     acc = DARK["accent"] if dark else PAPER["accent"]
     out = [f'<style:style style:name="{master}-title" style:family="presentation"><style:graphic-properties draw:stroke="none" draw:fill="none" draw:textarea-vertical-align="bottom"/>'
            f'<style:paragraph-properties fo:line-height="100%" fo:margin-bottom="0cm"/>'
-           f'<style:text-properties style:font-name="{F_DISPLAY}" fo:font-size="32pt" fo:font-weight="600" fo:color="{t["ink"]}" fo:text-transform="uppercase" fo:letter-spacing="{ls(0.05, 32)}"/></style:style>',
+           f'<style:text-properties style:font-name="{F_DISPLAY}" fo:font-size="32pt" fo:font-weight="600" fo:color="{t["ink"]}" fo:letter-spacing="{ls(0.0, 32)}"/></style:style>',
            f'<style:style style:name="{master}-subtitle" style:family="presentation"><style:graphic-properties draw:stroke="none" draw:fill="none"/>'
            f'<style:text-properties style:font-name="{F_TEXT}" fo:font-size="18pt" fo:color="{t["secondary"]}"/></style:style>',
            f'<style:style style:name="{master}-background" style:family="presentation"><style:graphic-properties draw:stroke="none" draw:fill="solid" draw:fill-color="{t["canvas"]}"/></style:style>',

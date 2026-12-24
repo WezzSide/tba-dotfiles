@@ -4,8 +4,9 @@
  *
  * Built for GNOME Shell 46 (Zorin OS 18). Zorin's own complete stylesheet ($base) is imported
  * first, so every surface the overrides below miss still renders correctly; the overrides apply the
- * Cipher rules: 1px lines, no gradients, fixed posture colours. Radius, focus glow, bar height and the UI font
- * come from the palette geometry (0px and Chakra Petch everywhere except Purple: 4/8px, glow, Inter body text).
+ * Cipher rules: 1px lines, no gradients, fixed posture colours. Radius, focus glow and bar height come from
+ * the palette geometry (0px everywhere except Purple: 4/8px, glow). Fonts are the same in every palette: Inter for
+ * interface text, Chakra Petch for the bar and headings, the mono for every clock (its digits share one width).
  * Needs the User Themes extension (enabled on probook-I5). GDM is not touched.
  */
 @import url("file:///usr/share/themes/$base/gnome-shell/gnome-shell.css");
@@ -158,7 +159,7 @@ StEntry StLabel.hint-text { color: $faint; }
 
 /* ---- lock screen -------------------------------------------------------- */
 .unlock-dialog-clock { color: $core; font-family: "$font_display"; }
-.unlock-dialog-clock-time { font-weight: 600; letter-spacing: 4px; }
+.unlock-dialog-clock-time { font-family: "$font_mono"; font-weight: 400; letter-spacing: 2px; }
 .unlock-dialog-clock-date { color: $muted; font-weight: 500; letter-spacing: 3px; }
 .unlock-dialog-clock-hint { color: $faint; letter-spacing: 2px; }
 .unlock-dialog .user-widget-label, .login-dialog .user-widget-label { font-family: "$font_display"; letter-spacing: 2px; }

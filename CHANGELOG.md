@@ -23,6 +23,22 @@ All five packages (`tba-zorin-assets`, `tba-zorin-boot`, `tba-zorin-defaults`, `
   (`tba defend status | extras | openscap`). It does not switch the firewall on (that would block tailnet
   services); `status` flags it. Install-tested in an Ubuntu 24.04 container with `--no-install-recommends`.
 - kitty: `tba-colors.conf` is now included after the Void Black defaults, so a palette's colours win.
+- Typography brought in line with the design system (decided 2026-12-24):
+  - Interface text is **Inter** in every Cipher palette, no longer only in Purple (the others used Chakra Petch for
+    everything). `tba theme cipher` sets it for each palette; needs `fonts-inter`. Chakra Petch stays for the bar
+    and headings.
+  - The mono is **Iosevka Nerd Font Mono**: kitty, GNOME's monospace font, the GNOME Terminal profile, KDE's fixed
+    font and `tokens.json`. `tba tools` now installs it (Regular, Bold and both italics) next to JetBrainsMono Nerd
+    Font, which stays as the reserve. Until `tba tools` has run, fontconfig falls back to the system mono.
+  - The lock-screen clock is set in the mono: Chakra Petch's digits have ten different widths, so the time shifted
+    every minute.
+  - Chakra Petch Regular, Medium and SemiBold are in `assets/fonts/chakra-petch/` next to Bold (OFL).
+    `tba theme cipher` copies them to `~/.local/share/fonts/tba-cipher`, and `tba-os-desktop` ships them, so the 600
+    the themes ask for is a real weight instead of a faked one.
+  - LibreOffice kit 1.4.0: headings, titles and slide titles in sentence case without tracking. Capitals stay for
+    the agency name, labels and classifications.
+  - Not changed: GRUB (still JetBrains Mono from Zorin's package; a boot screen needs a reboot test) and the
+    drawings that carry JetBrains Mono as outlines.
 - Mock-ups of the three layout candidates: `design/purple-1.4/` (A // Console chosen).
 
 ## 5.0.0~rc1 (unreleased)
