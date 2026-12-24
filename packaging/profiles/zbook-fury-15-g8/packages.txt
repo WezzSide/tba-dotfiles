@@ -1,0 +1,48 @@
+# What the HP ZBook Fury 15 G8 needs on top of Zorin OS 18 and the TBA packages. One package per line.
+# Hardware measured on 21 December 2026: i7-11800H, Intel UHD, NVIDIA T1200, 128 GB RAM, four NVMe disks, TPM 2.0.
+
+# NVIDIA T1200 (Turing). 595 is the branch Zorin itself installs. The linux-modules package holds modules that
+# Canonical built and signed, so nothing is compiled at a kernel update and Secure Boot can be switched on.
+linux-generic-hwe-24.04
+linux-modules-nvidia-595-generic-hwe-24.04
+nvidia-driver-595
+nvidia-prime
+nvidia-settings
+nvtop
+
+# Intel UHD: hardware video decoding and encoding
+intel-media-va-driver-non-free
+vainfo
+intel-gpu-tools
+
+# Firmware: Wi-Fi AX201, Bluetooth, sound (SOF), Thunderbolt, BIOS updates
+linux-firmware
+firmware-sof-signed
+fwupd-signed
+bolt
+
+# Sensors, fingerprint reader, disk health
+thermald
+lm-sensors
+smartmontools
+nvme-cli
+fprintd
+libpam-fprintd
+
+# SOC host: containers for Wazuh, virtual machines for the lab
+docker.io
+docker-compose-v2
+docker-buildx
+qemu-system-x86
+libvirt-daemon-system
+virt-manager
+ovmf
+swtpm-tools
+
+# Fleet management over the tailnet (tba-beheertool). tailscale comes from its own archive, see chroot.sh.
+openssh-server
+tailscale
+
+# Dual boot
+os-prober
+efibootmgr

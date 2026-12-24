@@ -1,0 +1,7 @@
+#!/bin/sh
+# The installer icon in the live session: first detach every disk but the target, then start the installer.
+if sudo /usr/local/sbin/tba-target-disk; then
+    exec ubiquity gtk_ui
+fi
+printf '\nThe installer was not started. Press Enter to close this window. '
+read -r _

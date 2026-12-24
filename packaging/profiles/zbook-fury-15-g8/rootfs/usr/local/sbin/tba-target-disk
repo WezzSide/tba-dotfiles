@@ -1,0 +1,161 @@
+#!/usr/bin/python3 -I
+"""Pick the one disk TBA // OS may be installed on and detach all others until the next reboot.
+
+The Ubuntu installer puts its boot loader on the first EFI partition it finds, also when another disk was
+chosen (Launchpad bug 1396379). With the Windows disks detached it cannot see them, let alone write to them.
+
+  sudo tba-target-disk             choose a disk and detach the rest
+  sudo tba-target-disk --list      only show the disks
+Only runs in the live session. Nothing is written to any disk; a reboot brings the detached disks back.
+"""
+import glob
+import json
+import os
+import subprocess
+import sys
+import time
+
+MIN_BYTES = 100 * 10**9
+WINDOWS_TYPES = {
+    "e3c9e316-0b5c-4db8-817d-f92df00215ae": "Microsoft reserved",
+    "ebd0a0a2-b9e5-4433-87c0-68b6b72699c7": "Windows data",
+    "de94bba4-06d1-4d40-a16a-bfd50179d6ac": "Windows recovery",
+}
+WINDOWS_FS = {"ntfs", "BitLocker", "ReFS", "refs"}
+
+
+def disks():
+    out = subprocess.run(
+        ["lsblk", "-J", "-b", "-o", "NAME,TYPE,SIZE,MODEL,TRAN,RO,FSTYPE,PARTTYPE,LABEL,MOUNTPOINTS"],
+        check=True, capture_output=True, text=True).stdout
+    # zram and empty card readers are no disks
+    return [d for d in json.loads(out)["blockdevices"]
+            if d["type"] == "disk" and int(d["size"] or 0) > 0 and not d["name"].startswith("zram")]
+
+
+def nodes(disk):
+    yield disk
+    for child in disk.get("children") or []:
+        yield from nodes(child)
+
+
+def is_live_medium(disk):
+    """The stick we booted from. Ventoy maps the ISO through device-mapper, so look at all layers."""
+    return any(m and (m == "/cdrom" or m.startswith("/cdrom/") or m == "/isodevice")
+               for n in nodes(disk) for m in n.get("mountpoints") or []) \
+        or any((n.get("label") or "") in ("Ventoy", "VTOYEFI") for n in nodes(disk))
+
+
+def windows_traces(disk):
+    found = []
+    for n in nodes(disk):
+        kind = WINDOWS_TYPES.get((n.get("parttype") or "").lower())
+        if n.get("fstype") in WINDOWS_FS:
+            found.append(f"{n['name']} {n['fstype']}")
+        elif kind:
+            found.append(f"{n['name']} {kind}")
+    return found
+
+
+def is_external(disk):
+    return disk.get("tran") == "usb"
+
+
+def refusal(disk):
+    """Why this disk cannot be the target, or None."""
+    if is_live_medium(disk):
+        return "the installer runs from it"
+    if disk.get("ro") in (True, 1, "1"):
+        return "read-only"
+    if int(disk["size"]) < MIN_BYTES:
+        return "smaller than 100 GB"
+    if any(m for n in nodes(disk) for m in n.get("mountpoints") or []):
+        return "in use (mounted)"
+    if windows_traces(disk) and not is_external(disk):
+        return "holds Windows partitions: " + ", ".join(windows_traces(disk))
+    return None
+
+
+def describe(disk):
+    where = "USB" if is_external(disk) else (disk.get("tran") or "?").upper()
+    return f"{(disk.get('model') or 'unknown').strip()}, {int(disk['size']) / 1e9:.0f} GB, {where} ({disk['name']})"
+
+
+def control_file(name, sysfs="/sys"):
+    """The sysfs file that detaches the whole device behind a block device."""
+    device = os.path.realpath(f"{sysfs}/block/{name}/device")
+    if name.startswith("nvme"):                 # .../0000:04:00.0/nvme/nvme0 -> the PCI device
+        if "nvme-subsys" in os.path.basename(device):   # multipath disks hang below a subsystem
+            device = (glob.glob(f"{device}/nvme[0-9]*/device") or [""])[0][:-len("/device")]
+        device = os.path.realpath(f"{device}/device")
+        return f"{device}/remove"
+    return f"{device}/delete"
+
+
+def detach(disk):
+    path = control_file(disk["name"])
+    if not os.path.exists(path):
+        return False
+    with open(path, "w", encoding="ascii") as f:
+        f.write("1")
+    for _ in range(50):
+        if not os.path.exists(f"/sys/block/{disk['name']}"):
+            return True
+        time.sleep(0.1)
+    return False
+
+
+def choose(all_disks):
+    usable = []
+    print("\nTBA // OS: which disk may be erased?\n")
+    for d in all_disks:
+        why = refusal(d)
+        if why:
+            print(f"   -  {describe(d)}\n      not possible: {why}")
+        else:
+            usable.append(d)
+            print(f"  [{len(usable)}] {describe(d)}")
+    if not usable:
+        sys.exit("\nNo suitable disk. Connect an empty SSD and start again. Nothing was changed.")
+    answer = input(f"\nNumber (1-{len(usable)}), or Enter to stop: ").strip()
+    if not answer.isdigit() or not 1 <= int(answer) <= len(usable):
+        sys.exit("Stopped. Nothing was changed.")
+    target = usable[int(answer) - 1]
+    if len(list(nodes(target))) > 1 or target.get("fstype"):
+        print(f"\nThis disk is not empty. The installer will erase {describe(target)}.")
+        if input("Type ERASE to go on: ").strip() != "ERASE":
+            sys.exit("Stopped. Nothing was changed.")
+    return target
+
+
+def main():
+    args = sys.argv[1:]
+    if args not in ([], ["--list"]):
+        sys.exit(__doc__)
+    found = disks()
+    if args == ["--list"]:
+        for d in found:
+            print(describe(d), "->", refusal(d) or "possible target")
+        return
+    if not os.path.isdir("/cdrom/casper"):
+        sys.exit("tba-target-disk only works in the live session of the installer stick.")
+    if os.geteuid() != 0:
+        sys.exit("Start it with sudo.")
+    target = choose(found)
+    for d in found:
+        if d["name"] == target["name"] or is_live_medium(d):
+            continue
+        print("detach", describe(d))
+        if not detach(d):
+            sys.exit(f"Could not detach {d['name']}. Do NOT install; reboot and report this.")
+    left = [d for d in disks() if not is_live_medium(d)]
+    if [d["name"] for d in left] != [target["name"]]:
+        sys.exit("Other disks are still visible. Do NOT install; reboot and report this.")
+    print(f"\nOnly {describe(target)} is left. The other disks return after a reboot.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (KeyboardInterrupt, EOFError):
+        sys.exit("\nStopped.")
