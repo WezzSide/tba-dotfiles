@@ -84,18 +84,22 @@ The 18.1 ISO is fine: the build replaces its kernel with the newest one. The res
 
 ## Install
 
-1. Start the ZBook from the stick: F9 at power-on, then "TBA // OS for ZBook Fury 15 G8".
+1. Start the ZBook from the stick: F9 at power-on, then "TBA // OS for ZBook Fury 15 G8". It must end in the live
+   desktop. If the installer opens by itself, stop: that is not this image.
 2. In the live desktop, open a terminal: `sudo tba-zbook-check`. Every line should say `ok`. If Wi-Fi, a graphics card
    or sound says `MISS`, stop here; nothing has been changed.
-3. Open the installer icon and pick the Samsung 980 PRO. The window must say that only that disk is left.
-4. In the installer: **Erase disk and install**, then **Advanced features > LVM with encryption**. It must show only the
+3. Open the installer icon (it is called "Install RELEASE") and pick the Samsung 980 PRO. The window must say that only that disk is left.
+4. In the installer, untick **Download updates** and **Install third-party software**. The NVIDIA driver is already
+   in the image, and with the box ticked the installer asks for a Secure Boot key password, which this image does not
+   need. Then: **Erase disk and install**, then **Advanced features > LVM with encryption**. It must show only the
    Samsung 980 PRO. If it shows another disk or mentions Windows, stop.
 5. Restart and remove the stick.
 
 ## After the first start
 
 1. `sudo update-grub`: the Windows disks are back, so the menu now gets a Windows entry.
-2. Keep Windows as the default: `efibootmgr` shows the entries; put Windows Boot Manager first with
+2. The installer puts Zorin OS first in the firmware's boot order. To keep Windows as the default: `efibootmgr`
+   shows the entries; put Windows Boot Manager first with
    `sudo efibootmgr -o <windows>,<ubuntu>`. Choose TBA // OS with F9.
 3. `sudo timedatectl set-local-rtc 1`, or both systems keep changing each other's clock.
 4. `sudo tba-zbook-check`, then `sudo tailscale up`.
@@ -107,6 +111,11 @@ The 18.1 ISO is fine: the build replaces its kernel with the newest one. The res
 Start Windows and format the disk as an empty data disk. What stays behind is one boot entry in the firmware
 (`bcdedit /enum firmware`, or delete it in the BIOS boot menu). The old contents only come back from the backup.
 
-## Not tested yet
+## Tested
 
-The steps above have not run on the ZBook. See the pull request for what was tested.
+On 22 December 2026 in a virtual machine on the ProBook, with Secure Boot on, a stand-in Windows disk and an empty
+target disk: the image starts the live desktop from both boot menus, the guard refuses the Windows disk and detaches
+it, the install with LVM and encryption ends on the target disk, the installed system starts, and the Windows disk is
+bit for bit the same afterwards.
+
+Not tested: a start from the Ventoy stick, the drivers on the real ZBook, and every step on the ZBook itself.
