@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Installs or updates the TBA // OS tools that do not come from apt: atuin, lazygit, yazi, mise
-# (GitHub releases, verified against GitHub's sha256 digest), JetBrainsMono Nerd Font and the
+# (GitHub releases, verified against GitHub's sha256 digest), the Iosevka and JetBrainsMono Nerd Fonts and the
 # Astra Monitor extension. Everything lands in ~/.local, so no sudo.
 #   tools.sh          install what is missing, update what is outdated
 #   tools.sh --check  list installed vs latest versions only
@@ -23,6 +23,7 @@ TOOLS=(
     "yazi|sxyazi/yazi|^yazi-x86_64-unknown-linux-gnu\.zip$|yazi ya"
     "mise|jdx/mise|-linux-x64\.tar\.gz$|mise"
     "nerd-font|ryanoasis/nerd-fonts|^JetBrainsMono\.tar\.xz$|"
+    "nerd-font-iosevka|ryanoasis/nerd-fonts|^Iosevka\.tar\.xz$|"
 )
 
 latest() { # repo regex -> "tag url sha256"
@@ -52,6 +53,11 @@ for entry in "${TOOLS[@]}"; do
     if [[ $name == nerd-font ]]; then
         dst=$HOME/.local/share/fonts/JetBrainsMonoNerd; rm -rf "$dst"; mkdir -p "$dst"
         find "$x" -name '*.ttf' -exec cp {} "$dst/" \;
+        fc-cache -f "$dst" >/dev/null
+    elif [[ $name == nerd-font-iosevka ]]; then
+        # the brand mono (terminal, clocks, documents); only the Mono family in four styles, the archive holds 81 files
+        dst=$HOME/.local/share/fonts/IosevkaNerd; rm -rf "$dst"; mkdir -p "$dst"
+        cp "$x"/IosevkaNerdFontMono-{Regular,Bold,Italic,BoldItalic}.ttf "$dst/"
         fc-cache -f "$dst" >/dev/null
     else
         for b in $bins; do install -m755 "$(find "$x" -type f -name "$b" -perm -u+x | head -1)" "$BIN/$b"; done

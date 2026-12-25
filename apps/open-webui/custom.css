@@ -29,5 +29,5 @@ html.dark, html.dark body { background: #050608; }
 html.dark *:focus-visible { outline-color: #ff1744; }
 /* the send button and primary buttons pick up the accent */
 html.dark button.bg-black, html.dark button.dark\:bg-white { background: #ff1744 !important; color: #050608 !important; }
-pre, code, kbd { font-family: "JetBrainsMono Nerd Font Mono", "JetBrainsMono Nerd Font", "JetBrains Mono", monospace !important; }
+pre, code, kbd { font-family: "Iosevka Nerd Font Mono", "JetBrainsMono Nerd Font Mono", "JetBrainsMono Nerd Font", "JetBrains Mono", monospace !important; }
 ::-webkit-scrollbar-thumb { background: #2a2d35; }

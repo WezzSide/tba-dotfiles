@@ -1,6 +1,6 @@
 # TBA // Cipher voor LibreOffice
 
-Versie 1.3.0 · 11 december 2026 · gebouwd uit de Cipher R4-tokens (`foundation/tokens.json`, profielen `paper` en `redline`).
+Versie 1.4.0 · 24 december 2026 · gebouwd uit de Cipher R4-tokens (`foundation/tokens.json`, profielen `paper` en `redline`).
 
 Eén extensie, `TBA-Cipher.oxt`, levert alles: sjablonen, kleurenpalet, een applicatiekleurschema en de TBA-fonts als standaard. Installeren en terugdraaien gaan met `install.sh` en raken alleen het gebruikersprofiel.
 
@@ -47,6 +47,12 @@ De standaardsjablonen (Document, Presentatie start, Leeg.ots) worden door `insta
 
 De fonts staan in de extensie (`FontsWriter.xcu` en `FontsVCL.xcu`), dus `--revert` zet ook die terug. Heb je zelf ooit in Opties een standaardfont gekozen, dan wint jouw eigen instelling. Zet hem dan onder Extra › Opties › Writer › Standaardlettertypen op *Standaard*. Bestaande documenten veranderen niet.
 
+## Koppen in gewone zin (1.4.0)
+
+Sinds 1.4.0 volgen de koppen het designsystem: Heading 1 tot 3, Title, de inhoudsopgave, de diatitels en *TBA Titel* in Calc staan in gewone zin, zonder hoofdletters en zonder extra letterafstand. Hoofdletters blijven voor de naam van het bureau, labels, classificaties en kenmerken. Bestaande documenten veranderen niet vanzelf: ze houden de stijlen waarmee ze gemaakt zijn.
+
+LibreOffice 24.2 zet gewicht 600 op papier met Chakra Petch Bold, ook als SemiBold is geinstalleerd (gezien in de ingesloten fonts van de PDF's).
+
 ## Herbouwen
 
 ```bash
@@ -63,7 +69,7 @@ Alle merkwaarden staan bovenin `build.py`.
 
 Getest in LibreOffice 24.2 (headless, Linux): alle XML is geldig, de zes sjablonen openen en exporteren naar PDF (zie `preview/`), formules rekenen goed (factuur € 1.754,50), de inhoudsopgave vult zich, en `install.sh` installeert, vervangt, controleert en verwijdert de extensie. Templatepad, paletpad en het kleurschema *TBA Cipher* zijn na installatie via UNO aangetoond.
 
-**Niet getest op de ProBook.** In de previews is Iosevka vervangen door JetBrains Mono; de echte weergave van fonts, de Sjablonenbeheerder en het kleurschema op het scherm moet daar nog bekeken worden.
+**Niet getest op de ProBook.** De previews van 1.4.0 zijn gemaakt met de echte fonts (Chakra Petch, Liberation Sans, Iosevka Nerd Font Mono); de weergave van fonts, de Sjablonenbeheerder en het kleurschema op het scherm moet daar nog bekeken worden.
 
 ## In deze repo
 

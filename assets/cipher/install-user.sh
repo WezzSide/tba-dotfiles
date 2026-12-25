@@ -7,7 +7,9 @@
 # ~/.local/share/backgrounds/tba-cipher, then sets the GTK theme, the shell theme (User Themes) and the
 # desktop + lock wallpaper. Icons and cursor stay as they are unless --icons is given.
 # --layout (default for purple) sets the 1.4 "Console" layout: GNOME's full-width top bar with the Zorin menu,
-# no Zorin dash (dock) and no Zorin taskbar. Purple also sets the UI font to Inter.
+# no Zorin dash (dock) and no Zorin taskbar.
+# Every palette sets the UI font to Inter and copies the Chakra Petch weights the theme asks for (400 to 700)
+# to ~/.local/share/fonts/tba-cipher, so no weight is faked.
 # --terminal (default for purple) installs the palette's kitty colours (~/.config/kitty/tba-colors.conf) and the
 # two-line Starship prompt (~/.config/starship.toml). The files they replace (symlinks too) are moved to
 # ~/.local/state/tba-cipher/files/ once and moved back by --revert.
@@ -131,10 +133,17 @@ if [[ $icons == 1 ]]; then
     gset org.gnome.desktop.interface icon-theme "${ICONS[$palette]}"
     gset org.gnome.desktop.interface cursor-theme "${ICONS[$palette]}"
 fi
-if [[ $palette == purple ]]; then
-    if grep -qix 'Inter' < <(fc-list : family 2>/dev/null); then gset org.gnome.desktop.interface font-name 'Inter 11'
-    else say "Inter font not installed (apt install fonts-inter): UI font left as it is"; fi
-fi
+# Fonts: the repo keeps them in assets/fonts, the tba-os-desktop package next to this script
+for fonts in "$HERE/fonts/chakra-petch" "$HERE/../fonts/chakra-petch"; do
+    [[ -d $fonts ]] || continue
+    run mkdir -p "$HOME/.local/share/fonts/tba-cipher"
+    run cp "$fonts"/ChakraPetch-*.ttf "$HOME/.local/share/fonts/tba-cipher/"
+    command -v fc-cache >/dev/null && run fc-cache -f "$HOME/.local/share/fonts/tba-cipher"
+    break
+done
+if grep -qix 'Inter' < <(fc-list : family 2>/dev/null); then gset org.gnome.desktop.interface font-name 'Inter 11'
+else say "Inter font not installed (apt install fonts-inter): UI font left as it is"; fi
+fc-list : family 2>/dev/null | grep -qi '^Iosevka Nerd Font Mono' || say "Iosevka Nerd Font Mono not installed (tba tools): clocks fall back to the system mono"
 [[ -n $layout ]] || { [[ $palette == purple ]] && layout=1 || layout=0; }
 if [[ $layout == 1 ]]; then
     # Console: GNOME's own top bar (Purple CSS makes it 38px) + Zorin menu, no dock and no bottom taskbar.

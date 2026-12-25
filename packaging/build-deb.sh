@@ -17,6 +17,8 @@ rsync -a --exclude .git --exclude .github --exclude dist --exclude packaging --e
 # TBA // Cipher runs from here (tba theme cipher): one shared copy, not one in every home directory
 rsync -aR "$REPO"/assets/cipher/./{install-user.sh,install-icons.sh,generated/themes,generated/wallpapers,generated/icons,generated/terminal} \
     "$REPO"/assets/cipher/./libreoffice/{install.sh,TBA-Cipher.oxt,templates} "$P/usr/share/tba-os/cipher/"
+# the Chakra Petch weights the theme asks for; install-user.sh copies them to the user's font folder
+install -D -m 644 -t "$P/usr/share/tba-os/cipher/fonts/chakra-petch" "$REPO"/assets/fonts/chakra-petch/{ChakraPetch-*.ttf,OFL.txt}
 cp -a "$REPO/system/plymouth/tba-void-pulse" "$P/usr/share/plymouth/themes/"
 # console echo off before the passphrase prompt, back on for the rescue shell (see the script)
 for d in init-top panic; do
