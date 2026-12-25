@@ -11,8 +11,10 @@ P=$B/tba-os-desktop
 
 mkdir -p "$P/DEBIAN" "$P/usr/share/tba-os" "$P/usr/bin" "$P/etc/xdg/autostart" "$P/usr/share/plymouth/themes"
 # assets/ is the source of the tba-zorin packages, design/ and preview/ are artwork in progress, and docs/
-# holds this machine's plans and handoffs. None of it is user layer.
+# holds this machine's plans and handoffs. None of it is user layer. The packages are public, so the theme plan and
+# system/dracut stay out too: they say where this machine's backups and LUKS header are kept.
 rsync -a --exclude .git --exclude .github --exclude dist --exclude packaging --exclude assets --exclude design --exclude preview \
+    --exclude /home/tba-thema-plan.md --exclude /system/dracut \
     --include docs/iso.md --exclude 'docs/*' "$REPO/" "$P/usr/share/tba-os/dotfiles/"
 # TBA // Cipher runs from here (tba theme cipher): one shared copy, not one in every home directory
 rsync -aR "$REPO"/assets/cipher/./{install-user.sh,install-icons.sh,generated/themes,generated/wallpapers,generated/icons,generated/terminal} \
