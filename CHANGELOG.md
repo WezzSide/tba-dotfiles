@@ -6,6 +6,8 @@ All five packages (`tba-zorin-assets`, `tba-zorin-boot`, `tba-zorin-defaults`, `
 
 ## Unreleased (after 5.0.0~rc1)
 
+- `tba-os-desktop` no longer contains `home/tba-thema-plan.md` and `system/dracut/`: notes and scripts for one
+  machine, including where its backups are kept. 5.0.0~rc1 and earlier packages do contain them.
 - "Purple" direction (towards Kali Purple, decided 2026-12-18/22): a fifth palette, **Purple**, is now the
   default (indigo-black, violet `#9D4EFF`). Purple loosens the Cipher rules: 4px controls, 8px panels and popovers,
   pill switches, a violet focus glow, a 38px bar and Inter for UI text (Chakra Petch stays for the bar and
